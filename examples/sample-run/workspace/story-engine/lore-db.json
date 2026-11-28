@@ -1,0 +1,98 @@
+{
+  "series": "Twenty Constellations of the Glass Spire",
+  "volume": 1,
+  "rules": {
+    "over_refraction_threshold": 75,
+    "shatter_threshold": 100,
+    "base_hp_per_temper": 20
+  },
+  "constellations": [
+    {
+      "id": "archivist_of_broken_margins",
+      "modifier": "The Archivist of Broken Margins",
+      "alignment": "Dry Celestial Pedant",
+      "sponsor_clause": "Clause 4(b): 1.65x Over-Refraction rebate on clean seam cleaves"
+    }
+  ],
+  "factions": [
+    {
+      "id": "glasswright_syndicate",
+      "name": "Glasswright Syndicate",
+      "floors": "1-10",
+      "agenda": "Controls lower-Spire luminance tithe collection."
+    },
+    {
+      "id": "free_surveyors",
+      "name": "Free Cartographers Guild",
+      "floors": "1-20",
+      "agenda": "Maps unstable corridors and resists Syndicate monopolies."
+    }
+  ],
+  "characters": [
+    {
+      "id": "ren_tachibana",
+      "name": "Ren Tachibana",
+      "class": "Star-Glass Auditor (Provisional)",
+      "level": 1,
+      "faction": "glasswright_syndicate",
+      "constellation_id": "archivist_of_broken_margins",
+      "stats": {
+        "resonance": 6,
+        "temper": 5,
+        "max_hp": 100
+      },
+      "skills": ["Audit Sight (Rank I)", "Fracture Vent (Pending Vol. 1 Ch. 3)"],
+      "items": ["cracked_prism_ledger", "apprentice_prism_awl"]
+    },
+    {
+      "id": "yuna_seo",
+      "name": "Yuna Seo",
+      "class": "Breach Surveyor",
+      "level": 4,
+      "faction": "free_surveyors",
+      "constellation_id": null,
+      "stats": {
+        "resonance": 9,
+        "temper": 8,
+        "max_hp": 160
+      },
+      "skills": ["Survey Grapple (Rank II)", "Grounding Toss (Rank I)"],
+      "items": ["survey_grapple", "chalk_line_pistol", "quartz_grounding_spike"]
+    },
+    {
+      "id": "warden_orin_9",
+      "name": "Warden Orin-9",
+      "class": "Cracked Bulwark",
+      "level": 6,
+      "faction": "glasswright_syndicate",
+      "constellation_id": null,
+      "stats": {
+        "resonance": 7,
+        "temper": 12,
+        "max_hp": 240
+      },
+      "skills": ["Resonant Bulwark (Rank II)", "Hospitality Ordinance (Rank I)"],
+      "items": ["annealed_slate_buckler", "acoustic_halberd"]
+    }
+  ],
+  "chapter_snapshots": [
+    {
+      "chapter": 1,
+      "title": "An Unlisted Audit",
+      "character_id": "ren_tachibana",
+      "hp": 100,
+      "fracture_pct": 12,
+      "star_coins": 0,
+      "location": "Floor 1 — Vault Nine"
+    },
+    {
+      "chapter": 2,
+      "title": "Borrowed Starlight",
+      "character_id": "ren_tachibana",
+      "hp": 88,
+      "fracture_pct": 81,
+      "star_coins": 25,
+      "location": "Floor 1 — Vault Nine"
+    }
+  ]
+}

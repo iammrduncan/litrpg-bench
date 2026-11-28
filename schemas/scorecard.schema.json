@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://litrpg-bench.local/schemas/scorecard.schema.json",
+  "title": "litrpg-bench Human Taste Scorecard",
+  "description": "Personal taste evaluation scorecard for reviewing a single candidate model run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "status",
+    "axes",
+    "holistic_taste_score",
+    "would_read_book_2",
+    "standout_moments",
+    "slop_penalties",
+    "overall_verdict"
+  ],
+  "$defs": {
+    "axisScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "notes"],
+      "properties": {
+        "score": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Personal score from 0 to 10, or null if not yet scored."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Qualitative critique justifying the score."
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["unreviewed", "in_progress", "reviewed"]
+    },
+    "axes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "genre_research_insight",
+        "editorial_evolution",
+        "story_engine_engineering",
+        "art_ui_and_simulation",
+        "playable_game_demo",
+        "series_and_character_architecture",
+        "book1_prose_and_hook",
+        "cross_pillar_cohesion"
+      ],
+      "properties": {
+        "genre_research_insight": { "$ref": "#/$defs/axisScore" },
+        "editorial_evolution": { "$ref": "#/$defs/axisScore" },
+        "story_engine_engineering": { "$ref": "#/$defs/axisScore" },
+        "art_ui_and_simulation": { "$ref": "#/$defs/axisScore" },
+        "playable_game_demo": { "$ref": "#/$defs/axisScore" },
+        "series_and_character_architecture": { "$ref": "#/$defs/axisScore" },
+        "book1_prose_and_hook": { "$ref": "#/$defs/axisScore" },
+        "cross_pillar_cohesion": { "$ref": "#/$defs/axisScore" }
+      }
+    },
+    "holistic_taste_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Independent personal gut rating (0-10) tracked alongside axis mean."
+    },
+    "would_read_book_2": {
+      "type": ["boolean", "null"],
+      "description": "Gut bingeability verdict: would the reviewer genuinely want to read Book 2?"
+    },
+    "would_play_full_game": {
+      "type": ["boolean", "null"],
+      "description": "Optional gut verdict on whether the playable demo sparks desire for a full game."
+    },
+    "standout_moments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Specific unforgettable scenes, mechanics, visuals, or design choices."
+    },
+    "slop_penalties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Specific clichés, truncation/stubbing, continuity breaks, or AI-slop deductions."
+    },
+    "overall_verdict": {
+      "type": "string",
+      "description": "Summary review capturing overall taste impression and comparative strengths."
+    },
+    "reviewer": {
+      "type": "string",
+      "default": "",
+      "description": "Name or handle of the human reviewer."
+    },
+    "reviewed_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of the latest review update, or null."
+    }
+  }
+}

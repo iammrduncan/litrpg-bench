@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "run_id": "sample-run",
+  "title": "Star-Glass Regressor: The Unlisted Floor (Fixture)",
+  "series_title": "Twenty Constellations of the Glass Spire",
+  "logline": "Transmigrated as an underpaid apprentice archivist inside a mile-high living tower, Ren Tachibana binds a murdered Councilor's Constellation Ledger—turning every spell into a razor-thin wager between Over-Refraction brilliance and shattering to glass.",
+  "subgenre_tags": [
+    "isekai-light-novel",
+    "korean-webnovel",
+    "manhwa-tower",
+    "constellation-system",
+    "synthetic-fixture"
+  ],
+  "artifacts": {
+    "research": "research/genre-notes.md",
+    "idea_pitch": "writing/idea-pitch.md",
+    "webnovel_dir": "writing/webnovel",
+    "novel_dir": "writing/novel",
+    "series_outline": "writing/series-outline-20-books.md",
+    "character_dossiers": "writing/character-dossiers.md",
+    "book1_entrypoint": "writing/book1.md",
+    "story_engine_dir": "story-engine",
+    "art_and_status_dir": "art-and-status",
+    "game_simulator_dir": "game-simulator",
+    "playable_game_html": "game/index.html"
+  },
+  "playable_game_notes": "Pure HTML5 Canvas + 3D perspective wireframe renderer (100% offline, zero external CDNs). Controls: WASD or Arrow Keys to move, Mouse Click or Spacebar to cast Prism Pulse, Shift or E near the amber Quartz Pylon to Vent Fracture.",
+  "self_test_commands": [
+    "node story-engine/validator.ts",
+    "node game-simulator/combat-sim.ts",
+    "node art-and-status/render-status.ts"
+  ],
+  "notes": "Synthetic JP Light Novel + KR Manhwa/Webnovel reference fixture packaged with litrpg-bench for verifying CLI, inspector metrics, and Taste Review Gallery."
+}

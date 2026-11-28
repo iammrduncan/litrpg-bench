@@ -1,0 +1,25 @@
+# Node & TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Benchmark outputs & generated gallery
+runs/
+site/
+*.log
+
+# Python (candidate artifacts if any)
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,603 @@
+#!/usr/bin/env node
+/**
+ * Command-line interface for litrpg-bench (Node 22+ zero-dependency native TypeScript).
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import { RESEARCH_MODES, TIERS, VERSION } from "./config.ts";
+import { initRun } from "./init-run.ts";
+import { inspectRun } from "./inspector.ts";
+import { validateJsonFile, validateScorecard } from "./schemas.ts";
+import {
+  computeScorecardSummary,
+  defaultScorecard,
+  saveScorecard,
+  writeReviewMarkdown,
+} from "./scoring.ts";
+import type {
+  BuildGalleryOptions,
+  BuildGalleryResult,
+  InspectionReport,
+  ResearchMode,
+  RunConfig,
+  Scorecard,
+  ServeGalleryOptions,
+  Tier,
+} from "./types.ts";
+
+interface GalleryModule {
+  buildGallery: (options?: BuildGalleryOptions) => BuildGalleryResult;
+  serveGallery: (options?: ServeGalleryOptions) => Promise<void> | void;
+}
+
+export interface CliIO {
+  stdout: (line: string) => void;
+  stderr: (line: string) => void;
+}
+
+const DEFAULT_IO: CliIO = {
+  stdout: (line) => process.stdout.write(`${line}\n`),
+  stderr: (line) => process.stderr.write(`${line}\n`),
+};
+
+function rootHelp(): string {
+  return [
+    "litrpg-bench — Open-ended taste benchmark for Japanese Light Novel, Korean Webnovel/Manhwa & LitRPG AI agents",
+    "",
+    "Usage:",
+    "  node src/cli.ts <command> [options]",
+    "  litrpg-bench <command> [options]",
+    "",
+    "Commands:",
+    "  init-run <run-id>   Scaffold a new candidate run folder with BRIEF.md, run-config.json & scorecard.json",
+    "  inspect <run-dir>   Validate run artifacts and compute static objective telemetry",
+    "  score <run-dir>     Initialize, validate, inspect, or render a run's human taste scorecard",
+    "  build-gallery       Build the static Taste Review Gallery for side-by-side inspection",
+    "  serve               Build (unless --no-build) and serve the interactive Taste Review Gallery",
+    "",
+    "Global Options:",
+    "  -h, --help          Show help message",
+    "  -v, --version       Show version",
+  ].join("\n");
+}
+
+function cmdHelp(cmd: string): string {
+  switch (cmd) {
+    case "init-run":
+      return [
+        "Usage: litrpg-bench init-run <run-id> --model <model> [options]",
+        "",
+        "Options:",
+        "  --model <name>             Evaluated model identifier (required)",
+        "  --provider <name>          Model provider (default: \"\")",
+        "  --agent <harness>          Agent harness name (default: \"\")",
+        `  --tier <tier>              Benchmark tier: ${TIERS.join(" | ")} (default: standard)`,
+        `  --research-mode <mode>     Research mode: ${RESEARCH_MODES.join(" | ")} (default: web)`,
+        "  --runs-dir <dir>           Parent runs directory (default: runs)",
+        "  --notes <text>             Optional operator notes",
+        "  --force                    Overwrite existing run directory",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "inspect":
+      return [
+        "Usage: litrpg-bench inspect <run-dir> [options]",
+        "",
+        "Options:",
+        "  --write                    Write computed telemetry to <run-dir>/inspection.json",
+        "  --json                     Print raw inspection telemetry JSON to stdout",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "score":
+      return [
+        "Usage: litrpg-bench score <run-dir> [options]",
+        "",
+        "Options:",
+        "  --init                     Create a fresh starter scorecard.json in <run-dir>",
+        "  --validate                 Validate <run-dir>/scorecard.json against scorecard.schema.json",
+        "  --render-md                Render Markdown review summary to <run-dir>/REVIEW.md",
+        "  --force                    Allow --init to overwrite an existing scorecard.json",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "build-gallery":
+      return [
+        "Usage: litrpg-bench build-gallery [options]",
+        "",
+        "Options:",
+        "  --runs-dir <dir>           Directory containing candidate runs (default: runs)",
+        "  --include-examples         Include synthetic reference fixtures from examples/",
+        "  --out-dir <dir>            Output directory for static gallery (default: site)",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "serve":
+      return [
+        "Usage: litrpg-bench serve [options]",
+        "",
+        "Options:",
+        "  --runs-dir <dir>           Directory containing candidate runs (default: runs)",
+        "  --include-examples         Include synthetic reference fixtures from examples/",
+        "  --out-dir <dir>            Directory to build and serve gallery from (default: site)",
+        "  --host <host>              Bind host (default: 127.0.0.1)",
+        "  --port <port>              Bind port (default: 8765)",
+        "  --no-build                 Skip rebuilding gallery before starting server",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    default:
+      return rootHelp();
+  }
+}
+
+function formatInspectionSummary(report: InspectionReport): string {
+  const lines: string[] = [];
+  const cfg = report.run_config;
+  const manifest = report.manifest;
+  const cov = report.pillar_coverage;
+  const prose = report.prose_metrics;
+  const evo = report.editorial_evolution;
+  const series = report.series_outline_check;
+  const code = report.code_and_systems.totals;
+  const game = report.playable_game;
+  const slop = report.anti_slop;
+
+  lines.push(`=== litrpg-bench Inspection: ${report.run_id} ===`);
+  if (manifest?.title) {
+    lines.push(`Title:   ${manifest.title}`);
+  }
+  if (cfg?.model) {
+    lines.push(
+      `Model:   ${cfg.model} | Tier: ${cfg.tier ?? "?"} | Research: ${cfg.research_mode ?? "?"}`,
+    );
+  }
+
+  lines.push(`Pillars: ${cov.covered}/${cov.total} covered`);
+  for (const pdata of Object.values(report.pillars)) {
+    const mark = (pdata.present ? "[OK]" : "[MISSING]").padEnd(9, " ");
+    const missing =
+      pdata.missing_keys.length > 0
+        ? ` (missing: ${pdata.missing_keys.join(", ")})`
+        : "";
+    lines.push(`  ${mark} P${pdata.number} ${pdata.label}${missing}`);
+  }
+
+  lines.push("");
+  lines.push("Prose & Editorial Pipeline:");
+  lines.push(
+    `  Research:     ${prose.research.words.toLocaleString("en-US")} words (${prose.research.files} files)`,
+  );
+  lines.push(
+    `  Idea Pitch:   ${prose.idea_pitch.words.toLocaleString("en-US")} words`,
+  );
+  lines.push(
+    `  Webnovel:     ${prose.webnovel.words.toLocaleString("en-US")} words (${prose.webnovel.files} chapters)`,
+  );
+  lines.push(
+    `  Novel:        ${prose.novel.words.toLocaleString("en-US")} words (${prose.novel.files} chapters)`,
+  );
+  lines.push(
+    `  Book 1 Entry: ${prose.book1.words.toLocaleString("en-US")} words`,
+  );
+  lines.push(
+    `  20-Book Plan: ${series.detected_book_count} books detected ` +
+      `(${series.has_20_books ? "OK" : "INCOMPLETE"}, ${series.word_count.toLocaleString("en-US")} words)`,
+  );
+  lines.push(
+    `  Dossiers:     ${prose.character_dossiers.words.toLocaleString("en-US")} words`,
+  );
+  lines.push(
+    `  Total Prose:  ${prose.total_prose_words.toLocaleString("en-US")} unique words`,
+  );
+
+  if (evo.available) {
+    const sign = (evo.word_delta ?? 0) >= 0 ? "+" : "";
+    lines.push(
+      `  Webnovel->Novel: ${sign}${evo.word_delta} words ` +
+        `(${sign}${evo.word_delta_pct}%), ` +
+        `revision_ratio=${(evo.revision_ratio ?? 0).toFixed(2)}, ` +
+        `jaccard=${(evo.token_jaccard_similarity ?? 0).toFixed(2)} [${evo.verdict}]`,
+    );
+  } else {
+    lines.push("  Webnovel->Novel: unavailable (missing webnovel or novel chapters)");
+  }
+
+  lines.push("");
+  lines.push("Code, Visuals & Playable Game:");
+  const langs =
+    Object.entries(code.languages)
+      .map(([k, v]) => `${k}(${v})`)
+      .join(", ") || "none";
+  lines.push(
+    `  Code/Systems: ${code.file_count} files, ${code.code_files} code files, ` +
+      `${code.loc} LOC [${langs}], ${code.visual_assets} visual assets`,
+  );
+  const hints = game.engine_hints.join(", ") || "none";
+  lines.push(
+    `  Playable Game: ${game.ready ? "READY" : "NOT READY"} ` +
+      `(canvas=${game.has_canvas}, script=${game.has_script}, ` +
+      `engines=[${hints}], broken_links=${game.broken_local_links.length})`,
+  );
+
+  lines.push("");
+  lines.push(
+    `Anti-Slop Scanner: ${slop.status.toUpperCase()} ` +
+      `(${slop.total_hits} hit(s) across ${slop.scanned_files} prose files)`,
+  );
+  for (const hit of slop.hits.slice(0, 10)) {
+    lines.push(
+      `  - ${hit.path}:${hit.line} [${hit.category}:${hit.marker}] ${hit.excerpt}`,
+    );
+  }
+
+  if (report.warnings.length > 0) {
+    lines.push("");
+    lines.push("Warnings:");
+    for (const w of report.warnings) {
+      lines.push(`  ! ${w}`);
+    }
+  }
+
+  return lines.join("\n");
+}
+
+function handleInitRun(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      model: { type: "string" },
+      provider: { type: "string", default: "" },
+      agent: { type: "string", default: "" },
+      tier: { type: "string", default: "standard" },
+      "research-mode": { type: "string", default: "web" },
+      "runs-dir": { type: "string", default: "runs" },
+      notes: { type: "string", default: "" },
+      force: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("init-run"));
+    return 0;
+  }
+
+  const runId = parsed.positionals[0];
+  if (!runId) {
+    io.stderr("Error: missing required positional argument <run-id>");
+    return 2;
+  }
+  const model = parsed.values.model;
+  if (!model) {
+    io.stderr("Error: missing required option --model <model>");
+    return 2;
+  }
+
+  const tier = parsed.values.tier as Tier;
+  const researchMode = parsed.values["research-mode"] as ResearchMode;
+  if (!TIERS.includes(tier)) {
+    io.stderr(`Error: invalid --tier ${JSON.stringify(tier)} (expected ${TIERS.join(" | ")})`);
+    return 2;
+  }
+  if (!RESEARCH_MODES.includes(researchMode)) {
+    io.stderr(
+      `Error: invalid --research-mode ${JSON.stringify(researchMode)} (expected ${RESEARCH_MODES.join(" | ")})`,
+    );
+    return 2;
+  }
+
+  try {
+    const runDir = initRun({
+      runId,
+      model,
+      provider: parsed.values.provider,
+      agentHarness: parsed.values.agent,
+      tier,
+      researchMode,
+      runsDir: parsed.values["runs-dir"],
+      notes: parsed.values.notes,
+      force: parsed.values.force,
+    });
+    io.stdout(`Initialized litrpg-bench run: ${runDir}`);
+    io.stdout(`  - Config:    ${path.join(runDir, "run-config.json")}`);
+    io.stdout(`  - Scorecard: ${path.join(runDir, "scorecard.json")}`);
+    io.stdout(`  - Brief:     ${path.join(runDir, "workspace", "BRIEF.md")}`);
+    io.stdout(`  - Template:  ${path.join(runDir, "workspace", "manifest.template.json")}`);
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+function handleInspect(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      write: { type: "boolean", default: false },
+      json: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("inspect"));
+    return 0;
+  }
+
+  const runDir = parsed.positionals[0];
+  if (!runDir) {
+    io.stderr("Error: missing required positional argument <run-dir>");
+    return 2;
+  }
+
+  try {
+    const report = inspectRun(runDir, { write: parsed.values.write });
+    if (parsed.values.json) {
+      io.stdout(JSON.stringify(report, null, 2));
+    } else {
+      io.stdout(formatInspectionSummary(report));
+      if (parsed.values.write) {
+        io.stdout(`\nWrote ${path.join(runDir, "inspection.json")}`);
+      }
+    }
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+function handleScore(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      init: { type: "boolean", default: false },
+      validate: { type: "boolean", default: false },
+      "render-md": { type: "boolean", default: false },
+      force: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("score"));
+    return 0;
+  }
+
+  const runDir = parsed.positionals[0];
+  if (!runDir) {
+    io.stderr("Error: missing required positional argument <run-dir>");
+    return 2;
+  }
+  if (!fs.existsSync(runDir) || !fs.statSync(runDir).isDirectory()) {
+    io.stderr(`Error: run directory not found: ${runDir}`);
+    return 1;
+  }
+
+  const scPath = path.join(runDir, "scorecard.json");
+  const doInit = parsed.values.init;
+  const doValidate = parsed.values.validate;
+  const doRenderMd = parsed.values["render-md"];
+
+  if (doInit) {
+    if (fs.existsSync(scPath) && !parsed.values.force) {
+      io.stderr(`Error: ${scPath} already exists (pass --force to overwrite)`);
+      return 1;
+    }
+    let runId = path.basename(path.resolve(runDir));
+    const cfgPath = path.join(runDir, "run-config.json");
+    if (fs.existsSync(cfgPath)) {
+      try {
+        const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8")) as Partial<RunConfig>;
+        if (typeof cfg.run_id === "string" && cfg.run_id) {
+          runId = cfg.run_id;
+        }
+      } catch {
+        // fall back to directory name
+      }
+    }
+    saveScorecard(runDir, defaultScorecard(runId));
+    io.stdout(`Initialized starter scorecard: ${scPath}`);
+  }
+
+  const shouldValidate = doValidate || doRenderMd || !doInit;
+  if (shouldValidate) {
+    const { data: scorecard, result: val } = validateJsonFile<Scorecard>(
+      scPath,
+      validateScorecard,
+    );
+    if (!val.valid || !scorecard) {
+      io.stderr(`Scorecard validation FAILED for ${scPath}:`);
+      for (const err of val.errors) {
+        io.stderr(`  - ${err}`);
+      }
+      return 1;
+    }
+
+    const summary = computeScorecardSummary(scorecard);
+    if (doValidate) {
+      io.stdout(
+        `Scorecard VALID (${scPath}): status=${summary.status}, ` +
+          `axes=${summary.scored_axes_count}/${summary.total_axes_count}, ` +
+          `mean=${summary.axis_mean}, holistic=${summary.holistic_taste_score}`,
+      );
+    }
+
+    if (doRenderMd) {
+      const outMd = writeReviewMarkdown(runDir, scorecard);
+      io.stdout(`Rendered review markdown: ${outMd}`);
+    }
+
+    if (!doInit && !doValidate && !doRenderMd) {
+      io.stdout(`=== Taste Scorecard: ${summary.run_id} (${summary.status}) ===`);
+      io.stdout(`  Holistic Taste Score: ${summary.holistic_taste_score}`);
+      io.stdout(
+        `  Axis Mean:            ${summary.axis_mean} ` +
+          `(${summary.scored_axes_count}/${summary.total_axes_count} axes)`,
+      );
+      io.stdout(`  Weighted Composite:   ${summary.weighted_composite}`);
+      io.stdout(`  Would Read Book 2?:   ${summary.would_read_book_2}`);
+      io.stdout(
+        `  Standouts / Penalties: ${summary.standout_count} / ${summary.slop_penalty_count}`,
+      );
+      for (const axis of summary.axes) {
+        const scoreTxt = axis.score !== null ? axis.score.toFixed(1) : "—";
+        io.stdout(`    - ${axis.label}: ${scoreTxt}`);
+      }
+    }
+  }
+
+  return 0;
+}
+
+async function loadGalleryModule(io: CliIO): Promise<GalleryModule | null> {
+  try {
+    const mod = (await import("./gallery.ts")) as GalleryModule;
+    return mod;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    io.stderr(`Error: gallery module is unavailable (${msg})`);
+    return null;
+  }
+}
+
+async function handleBuildGallery(args: string[], io: CliIO): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: false,
+    options: {
+      "runs-dir": { type: "string", default: "runs" },
+      "include-examples": { type: "boolean", default: false },
+      "out-dir": { type: "string", default: "site" },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("build-gallery"));
+    return 0;
+  }
+
+  const gallery = await loadGalleryModule(io);
+  if (!gallery) return 1;
+
+  try {
+    const summary = gallery.buildGallery({
+      runsDir: parsed.values["runs-dir"],
+      includeExamples: parsed.values["include-examples"],
+      outDir: parsed.values["out-dir"],
+    });
+    const ids = summary.run_ids.join(", ") || "none";
+    io.stdout(
+      `Built Taste Review Gallery in ${summary.out_dir} (${summary.run_count} run(s): ${ids})`,
+    );
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+async function handleServe(args: string[], io: CliIO): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: false,
+    options: {
+      "runs-dir": { type: "string", default: "runs" },
+      "include-examples": { type: "boolean", default: false },
+      "out-dir": { type: "string", default: "site" },
+      host: { type: "string", default: "127.0.0.1" },
+      port: { type: "string", default: "8765" },
+      "no-build": { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("serve"));
+    return 0;
+  }
+
+  const port = Number(parsed.values.port);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    io.stderr(`Error: invalid --port ${JSON.stringify(parsed.values.port)}`);
+    return 2;
+  }
+
+  const gallery = await loadGalleryModule(io);
+  if (!gallery) return 1;
+
+  try {
+    await gallery.serveGallery({
+      outDir: parsed.values["out-dir"],
+      runsDir: parsed.values["runs-dir"],
+      includeExamples: parsed.values["include-examples"],
+      host: parsed.values.host,
+      port,
+      rebuild: !parsed.values["no-build"],
+    });
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+export async function runCli(
+  argv: string[],
+  io: CliIO = DEFAULT_IO,
+): Promise<number> {
+  if (argv.length === 0 || argv[0] === "-h" || argv[0] === "--help") {
+    io.stdout(rootHelp());
+    return 0;
+  }
+  if (argv[0] === "-v" || argv[0] === "--version") {
+    io.stdout(`litrpg-bench ${VERSION}`);
+    return 0;
+  }
+
+  const [subcmd, ...rest] = argv;
+  try {
+    switch (subcmd) {
+      case "init-run":
+        return handleInitRun(rest, io);
+      case "inspect":
+        return handleInspect(rest, io);
+      case "score":
+        return handleScore(rest, io);
+      case "build-gallery":
+        return await handleBuildGallery(rest, io);
+      case "serve":
+        return await handleServe(rest, io);
+      default:
+        io.stderr(`Error: unknown command ${JSON.stringify(subcmd)}\n`);
+        io.stderr(rootHelp());
+        return 2;
+    }
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 2;
+  }
+}
+
+function isDirectEntrypoint(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      fs.realpathSync(fileURLToPath(import.meta.url)) ===
+      fs.realpathSync(process.argv[1])
+    );
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectEntrypoint()) {
+  runCli(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
+}

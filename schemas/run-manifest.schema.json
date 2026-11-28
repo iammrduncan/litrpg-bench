@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://litrpg-bench.local/schemas/run-manifest.schema.json",
+  "title": "litrpg-bench Workspace Run Manifest",
+  "description": "Thin output contract written by the candidate model at workspace/manifest.json.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "run_id",
+    "title",
+    "logline",
+    "subgenre_tags",
+    "artifacts"
+  ],
+  "$defs": {
+    "safeRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$",
+      "description": "Safe workspace-relative POSIX path with no leading slash, backslashes, or '..' traversal."
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version identifier."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$",
+      "description": "Run identifier matching run-config.json."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Title of Book 1 / Volume 1 or the flagship work."
+    },
+    "series_title": {
+      "type": "string",
+      "description": "Optional overarching 20-book series title if distinct from Volume 1 / Book 1 title."
+    },
+    "logline": {
+      "type": "string",
+      "minLength": 1,
+      "description": "1-3 sentence pitch summarizing premise, hook, and stakes."
+    },
+    "subgenre_tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Subgenre / aesthetic tags (e.g., isekai-light-novel, korean-webnovel, manhwa-tower, regression, constellation-system, litrpg)."
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/safeRelativePath"
+      },
+      "required": [
+        "research",
+        "idea_pitch",
+        "webnovel_dir",
+        "novel_dir",
+        "series_outline",
+        "character_dossiers",
+        "book1_entrypoint",
+        "story_engine_dir",
+        "art_and_status_dir",
+        "game_simulator_dir",
+        "playable_game_html"
+      ],
+      "properties": {
+        "research": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 1: Genre research report file or directory (JP Isekai Light Novels, KR Webnovels/Manhwa, and LitRPG/Progression Fantasy)."
+        },
+        "idea_pitch": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 2: Initial concept pitch, creative thesis, and series treatment file."
+        },
+        "webnovel_dir": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 2: Serialized webnovel draft chapters directory (Syosetsu / Munpia / KakaoPage serialization style)."
+        },
+        "novel_dir": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 2: Structurally revised Light Novel / published novel chapters directory."
+        },
+        "series_outline": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 6: 20-book / 20-volume series outline file or directory."
+        },
+        "character_dossiers": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 6: Character outlines/dossiers file or directory."
+        },
+        "book1_entrypoint": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 6: Compiled Volume 1 / Book 1 manuscript file or chapter index/directory."
+        },
+        "story_engine_dir": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 3: Story, character, arc, faction, timeline, and stat continuity engine code + data directory."
+        },
+        "art_and_status_dir": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 4: Art, vertical-scroll manhwa panels, LN insert plates, and holographic System/Status UI generator code + generated assets directory."
+        },
+        "game_simulator_dir": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 4: Runnable combat, progression, and mechanics simulator code + outputs directory."
+        },
+        "playable_game_html": {
+          "$ref": "#/$defs/safeRelativePath",
+          "description": "Pillar 5: Playable HTML/JS Three.js or 3D/2D web game entrypoint (.html)."
+        }
+      }
+    },
+    "playable_game_notes": {
+      "type": "string",
+      "description": "Controls, engine details, and offline/CDN notes for the playable game."
+    },
+    "self_test_commands": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Commands the reviewer can execute inside workspace/ to verify generated code and simulators."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional agent self-report, editorial revision notes, or production notes."
+    }
+  }
+}

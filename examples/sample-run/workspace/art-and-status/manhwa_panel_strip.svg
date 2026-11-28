@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 1280" width="480" height="1280" role="img" aria-label="Vertical-Scroll Manhwa Strip: Vault Nine Seam Cleave">
+  <defs>
+    <linearGradient id="voidGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04060d"/>
+      <stop offset="50%" stop-color="#070b18"/>
+      <stop offset="100%" stop-color="#03050a"/>
+    </linearGradient>
+    <linearGradient id="panel1Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a162b"/>
+      <stop offset="100%" stop-color="#03060f"/>
+    </linearGradient>
+    <linearGradient id="slashGlow" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fda4af"/>
+      <stop offset="45%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#090b14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full Black-Void vertical-scroll canvas -->
+  <rect x="0" y="0" width="480" height="1280" fill="url(#voidGrad)"/>
+
+  <!-- Top Webtoon Episode Header -->
+  <text x="240" y="34" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="4">EPISODE 02 // BORROWED STARLIGHT</text>
+
+  <!-- PANEL 1: Wide Atmospheric Establishing Shot (Ma / Dread) -->
+  <g transform="translate(24, 52)">
+    <rect x="0" y="0" width="432" height="256" fill="url(#panel1Sky)" stroke="#1e293b" stroke-width="2"/>
+    <!-- Vault ceiling arches -->
+    <path d="M 0 80 Q 216 -10 432 80" fill="none" stroke="#1e3a5f" stroke-width="3" opacity="0.6"/>
+    <path d="M 40 256 L 145 90 L 287 90 L 392 256" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+    <!-- Silhouette of Ren crouched beneath vault shadow -->
+    <polygon points="186,256 206,184 226,184 244,256" fill="#090d16" stroke="#38bdf8" stroke-width="1.4"/>
+    <circle cx="216" cy="170" r="12" fill="#090d16" stroke="#38bdf8" stroke-width="1.4"/>
+    <!-- Glowing cyan wrist ledger -->
+    <line x1="196" y1="214" x2="210" y2="206" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+    <!-- Hanging predator shadow from rafters -->
+    <polygon points="120,0 165,68 216,44 268,72 315,0" fill="#02040a"/>
+    <line x1="216" y1="44" x2="216" y2="112" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="4,4" opacity="0.7"/>
+    <!-- Narration caption box -->
+    <rect x="16" y="16" width="240" height="44" fill="#050914" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1"/>
+    <text x="26" y="34" fill="#e2e8f0" font-family="Georgia, serif" font-size="12.5">Stone remembers every fault</text>
+    <text x="26" y="51" fill="#94a3b8" font-family="Georgia, serif" font-size="12.5">it was forged with.</text>
+  </g>
+
+  <!-- Wide Black Void suspense gutter (slows vertical scroll) -->
+  <text x="240" y="366" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="3" opacity="0.85">[ AUDIT SIGHT — ACTIVE ]</text>
+
+  <!-- PANEL 2: Tight Chiaroscuro Predator Eye & Fault Seam Close-up -->
+  <g transform="translate(24, 404)">
+    <rect x="0" y="0" width="432" height="196" fill="#05070e" stroke="#f43f5e" stroke-width="1.8" stroke-opacity="0.75"/>
+    <!-- Faceted quartz jaw geometry -->
+    <polygon points="0,42 150,24 270,84 432,58 432,196 0,196" fill="#0c1222"/>
+    <polygon points="72,196 168,88 266,112 356,196" fill="#131d36" stroke="#334155" stroke-width="1"/>
+    <!-- Blazing crimson stress seam -->
+    <circle cx="218" cy="108" r="64" fill="url(#eyeGlow)"/>
+    <polyline points="172,148 206,114 218,108 242,76 262,56" fill="none" stroke="#fda4af" stroke-width="3.2"/>
+    <polyline points="172,148 206,114 218,108 242,76 262,56" fill="none" stroke="#f43f5e" stroke-width="7" opacity="0.45"/>
+    <!-- Audit Sight targeting reticle -->
+    <circle cx="218" cy="108" r="24" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="252" y="114" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">SEAM // 1.65x</text>
+  </g>
+
+  <!-- Tight action gutter (16px accelerates impact) -->
+
+  <!-- PANEL 3: Diagonal Impact Splash with Bold Integrated SFX -->
+  <g transform="translate(24, 620)">
+    <polygon points="0,24 432,0 432,332 0,356" fill="#081022" stroke="#38bdf8" stroke-width="2.2"/>
+    <!-- Speed lines -->
+    <line x1="18" y1="320" x2="412" y2="30" stroke="url(#slashGlow)" stroke-width="16" stroke-linecap="round"/>
+    <line x1="18" y1="320" x2="412" y2="30" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <line x1="40" y1="250" x2="340" y2="25" stroke="#38bdf8" stroke-width="2" opacity="0.6"/>
+    <line x1="90" y1="335" x2="410" y2="95" stroke="#fbbf24" stroke-width="2.5" opacity="0.7"/>
+    <!-- Shattering crystal shards -->
+    <polygon points="210,164 248,132 238,176" fill="#fde68a" opacity="0.9"/>
+    <polygon points="150,210 182,196 168,236" fill="#38bdf8" opacity="0.85"/>
+    <polygon points="282,118 320,104 304,142" fill="#f43f5e" opacity="0.8"/>
+    <!-- Bold Manhwa SFX Typography -->
+    <text x="42" y="112" fill="#fbbf24" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="900" font-style="italic" letter-spacing="-2" transform="rotate(-14 42 112)">CRACK—!!</text>
+    <!-- Speech bubble -->
+    <rect x="218" y="256" width="194" height="54" rx="18" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+    <text x="315" y="280" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="13" font-weight="800">QUARTER-TURN</text>
+    <text x="315" y="298" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="12" font-weight="700">ON THE FAULT LINE!</text>
+  </g>
+
+  <!-- PANEL 4: Floating Holographic Aftermath & Constellation Beat -->
+  <g transform="translate(24, 1010)">
+    <rect x="0" y="0" width="432" height="224" rx="10" fill="#091124" stroke="#818cf8" stroke-width="2"/>
+    <rect x="18" y="20" width="396" height="58" rx="6" fill="#170f1e" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="34" y="45" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">[FRACTURE LOAD: 81% ▲]</text>
+    <text x="34" y="66" fill="#fde68a" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">OVER-REFRACTION ACTIVE — VENT REQUIRED</text>
+
+    <rect x="18" y="96" width="396" height="68" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+    <text x="34" y="120" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">[The Constellation 'Archivist of Broken Margins']</text>
+    <text x="34" y="142" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">stifles a cough and sponsors ★ 25 Star-Coins.</text>
+
+    <text x="216" y="200" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="2">TO BE CONTINUED — FLOOR 1 VAULT NINE</text>
+  </g>
+</svg>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star-Glass Regressor: Vault Nine — Playable Demo (Fixture)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #060914;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #hud {
+      width: min(860px, 96vw);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(13, 21, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      font-size: 13px;
+    }
+    .stat-group { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #172038;
+      border: 1px solid #334155;
+    }
+    .pill.warn { border-color: #f59e0b; color: #fbbf24; }
+    .pill.danger { border-color: #f43f5e; color: #fda4af; }
+    .pill.coins { border-color: #818cf8; color: #fde68a; }
+    #stage-wrap {
+      position: relative;
+      width: min(860px, 96vw);
+      aspect-ratio: 16 / 10;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 0 0 10px 10px;
+      overflow: hidden;
+      background: #040711;
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    #constellation-banner {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: rgba(17, 22, 46, 0.88);
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      color: #fde68a;
+      font-size: 12px;
+      pointer-events: none;
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(4, 7, 17, 0.88);
+      text-align: center;
+      padding: 24px;
+    }
+    #overlay.hidden { display: none; }
+    #overlay h1 { color: #38bdf8; font-size: 21px; letter-spacing: 1.5px; }
+    #overlay p { max-width: 540px; color: #cbd5e1; line-height: 1.55; font-size: 13px; }
+    button {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #f8fafc;
+      border: 1px solid rgba(125, 211, 252, 0.6);
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+    button:hover { filter: brightness(1.15); }
+    #controls {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div class="stat-group">
+      <span class="pill" id="hp-stat">HP: 100/100</span>
+      <span class="pill" id="frac-stat">FRACTURE: 12%</span>
+      <span class="pill coins" id="coins-stat">★ 0 COINS</span>
+      <span class="pill" id="lvl-stat">LV 1 | CLEAVED: 0</span>
+    </div>
+    <div id="notice" style="color:#38bdf8;">Vault Nine // Audit Sight Online</div>
+  </div>
+  <div id="stage-wrap">
+    <canvas id="game" width="860" height="538"></canvas>
+    <div id="constellation-banner">[The Constellation 'Archivist of Broken Margins' adjusts its spectacles and opens the audit.]</div>
+    <div id="overlay">
+      <h1>STAR-GLASS REGRESSOR: VAULT NINE</h1>
+      <p>
+        You are <strong>Ren Tachibana</strong> inside Floor 1's Vault Nine. Cleave Shard Stalkers with
+        <strong>Prism Pulse (Space / Click)</strong>. Riding <strong>75%+ Fracture</strong> activates
+        <em>Over-Refraction</em> (1.65x+ cleave &amp; bonus Constellation Star-Coins), while hitting
+        <strong>100% Fracture</strong> triggers Sovereign Shatter. Move near Yuna's amber
+        <strong>Quartz Pylon</strong> and press <strong>Shift / E</strong> to Vent Fracture.
+      </p>
+      <button id="start-btn" type="button">BEGIN FLOOR 1 AUDIT</button>
+    </div>
+  </div>
+  <div id="controls">WASD / Arrows: Move · Space / Click: Prism Pulse · Shift / E: Vent at Quartz Pylon</div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const startBtn = document.getElementById("start-btn");
+      const hpEl = document.getElementById("hp-stat");
+      const fracEl = document.getElementById("frac-stat");
+      const coinsEl = document.getElementById("coins-stat");
+      const lvlEl = document.getElementById("lvl-stat");
+      const noticeEl = document.getElementById("notice");
+      const bannerEl = document.getElementById("constellation-banner");
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const ARENA = 10;
+      const keys = Object.create(null);
+
+      let state = null;
+      let lastTime = 0;
+
+      function project3D(x, y, z) {
+        const camY = 11.5;
+        const camZ = 15.5;
+        const dz = camZ - z;
+        const scale = 520 / Math.max(2, dz);
+        return {
+          sx: W * 0.5 + x * scale,
+          sy: H * 0.56 - (y - camY * 0.28) * scale + z * 8.5,
+          scale: scale
+        };
+      }
+
+      function createState() {
+        return {
+          running: true,
+          player: { x: 0, z: 3.5, hp: 100, maxHp: 100, fracture: 12, level: 1, kills: 0, coins: 0, cooldown: 0 },
+          pylon: { x: 0, z: -2.2, pulse: 0 },
+          stalkers: [
+            { x: -5.5, z: -5.5, hp: 60, maxHp: 60, speed: 2.3 },
+            { x: 5.5, z: -4.5, hp: 60, maxHp: 60, speed: 2.1 }
+          ],
+          pulses: [],
+          spawnTimer: 2.5,
+          flash: 0
+        };
+      }
+
+      function setNotice(msg) {
+        noticeEl.textContent = msg;
+      }
+
+      function setConstellation(msg) {
+        bannerEl.textContent = "[The Constellation 'Archivist of Broken Margins'] " + msg;
+      }
+
+      function castPrismPulse() {
+        if (!state || !state.running || state.player.cooldown > 0) return;
+        const p = state.player;
+        const over = p.fracture >= 75;
+        const dmg = over ? 48 : 24;
+        const radius = over ? 4.2 : 3.2;
+        p.cooldown = 0.32;
+        p.fracture = Math.min(100, p.fracture + 14);
+        state.pulses.push({ x: p.x, z: p.z, r: 0.4, maxR: radius, life: 0.28, over: over });
+
+        let hitCount = 0;
+        for (const s of state.stalkers) {
+          const dist = Math.hypot(s.x - p.x, s.z - p.z);
+          if (dist <= radius) {
+            s.hp -= dmg;
+            hitCount++;
+          }
+        }
+        if (hitCount > 0) {
+          if (over) {
+            p.coins += 10 * hitCount;
+            setNotice("[OVER-REFRACTION] Critical Seam Cleave! (-" + dmg + ")");
+            setConstellation("approves Clause 4(b) rebate and sponsors ★ " + (10 * hitCount) + " Coins!");
+          } else {
+            setNotice("[AUDIT STRIKE] Seam Cleave (-" + dmg + ")");
+          }
+        }
+        checkShatter();
+      }
+
+      function ventFracture() {
+        if (!state || !state.running) return;
+        const p = state.player;
+        const dist = Math.hypot(p.x - state.pylon.x, p.z - state.pylon.z);
+        if (dist <= 3.1) {
+          p.fracture = Math.max(0, p.fracture - 48);
+          state.pylon.pulse = 1.0;
+          setNotice("[VENTED] Fracture grounded into Quartz Pylon!");
+          setConstellation("notes your posture has marginally improved.");
+        } else {
+          setNotice("Move closer to Yuna's amber Quartz Pylon to Vent!");
+        }
+      }
+
+      function endGame(title, detail) {
+        state.running = false;
+        overlay.classList.remove("hidden");
+        overlay.querySelector("h1").textContent = title;
+        overlay.querySelector("p").textContent = detail;
+        startBtn.textContent = "RETRY FLOOR 1 AUDIT";
+      }
+
+      function checkShatter() {
+        if (state.player.fracture >= 100) {
+          setConstellation("sighs and marks the ledger in red ink.");
+          endGame("SOVEREIGN SHATTER", "Fracture reached 100%! Vent into the amber Quartz Pylon before overloading.");
+        } else if (state.player.hp <= 0) {
+          setConstellation("withholds 10 Star-Coins for unauthorized collapse.");
+          endGame("AUDIT TERMINATED", "Vault Nine claimed another clerk. Cleaved " + state.player.kills + " Shard Stalkers (★ " + state.player.coins + " Coins).");
+        }
+      }
+
+      function update(dt) {
+        if (!state || !state.running) return;
+        const p = state.player;
+        p.cooldown = Math.max(0, p.cooldown - dt);
+        state.pylon.pulse = Math.max(0, state.pylon.pulse - dt * 2.2);
+        state.flash = Math.max(0, state.flash - dt * 3);
+
+        let mx = 0;
+        let mz = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) mz -= 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) mz += 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) mx -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) mx += 1;
+        if (mx !== 0 || mz !== 0) {
+          const len = Math.hypot(mx, mz);
+          p.x = Math.max(-ARENA + 1, Math.min(ARENA - 1, p.x + (mx / len) * 5.6 * dt));
+          p.z = Math.max(-ARENA + 1, Math.min(ARENA - 1, p.z + (mz / len) * 5.6 * dt));
+        }
+
+        p.fracture = Math.max(0, p.fracture - dt * 1.4);
+
+        for (let i = state.stalkers.length - 1; i >= 0; i--) {
+          const s = state.stalkers[i];
+          if (s.hp <= 0) {
+            state.stalkers.splice(i, 1);
+            p.kills += 1;
+            p.coins += 15;
+            if (p.kills % 3 === 0) {
+              p.level += 1;
+              p.hp = Math.min(p.maxHp, p.hp + 20);
+              setNotice("[LEVEL UP] Star-Glass Auditor Lv." + p.level + " (+20 HP)");
+              setConstellation("stifles a cough and sponsors ★ 25 bonus Star-Coins.");
+              p.coins += 25;
+            }
+            continue;
+          }
+          const dx = p.x - s.x;
+          const dz = p.z - s.z;
+          const d = Math.hypot(dx, dz) || 1;
+          s.x += (dx / d) * s.speed * dt;
+          s.z += (dz / d) * s.speed * dt;
+
+          if (d < 1.15) {
+            p.hp = Math.max(0, p.hp - 16);
+            p.fracture = Math.min(100, p.fracture + 15);
+            state.flash = 1.0;
+            s.x -= (dx / d) * 2.4;
+            s.z -= (dz / d) * 2.4;
+            setNotice("Shard Stalker tore through your margin! (+15% Fracture)");
+            checkShatter();
+          }
+        }
+
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0 && state.stalkers.length < 6) {
+          const angle = Math.random() * Math.PI * 2;
+          state.stalkers.push({
+            x: Math.cos(angle) * (ARENA - 1.5),
+            z: Math.sin(angle) * (ARENA - 1.5),
+            hp: 55 + p.level * 10,
+            maxHp: 55 + p.level * 10,
+            speed: 2.1 + Math.min(1.6, p.level * 0.15)
+          });
+          state.spawnTimer = Math.max(1.5, 3.4 - p.level * 0.18);
+        }
+
+        for (let i = state.pulses.length - 1; i >= 0; i--) {
+          const pl = state.pulses[i];
+          pl.life -= dt;
+          pl.r += (pl.maxR / 0.28) * dt;
+          if (pl.life <= 0) state.pulses.splice(i, 1);
+        }
+
+        hpEl.textContent = "HP: " + Math.round(p.hp) + "/" + p.maxHp;
+        fracEl.textContent = "FRACTURE: " + Math.round(p.fracture) + "%";
+        fracEl.className = "pill" + (p.fracture >= 90 ? " danger" : p.fracture >= 75 ? " warn" : "");
+        coinsEl.textContent = "★ " + p.coins + " COINS";
+        lvlEl.textContent = "LV " + p.level + " | CLEAVED: " + p.kills;
+      }
+
+      function drawCrystalOcta(x, z, size, color, stroke) {
+        const top = project3D(x, size * 2.1, z);
+        const midL = project3D(x - size, size * 0.9, z);
+        const midR = project3D(x + size, size * 0.9, z);
+        const bot = project3D(x, 0, z);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(top.sx, top.sy);
+        ctx.lineTo(midR.sx, midR.sy);
+        ctx.lineTo(bot.sx, bot.sy);
+        ctx.lineTo(midL.sx, midL.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function render() {
+        ctx.fillStyle = state && state.flash > 0 ? "rgba(65, 16, 28, 0.95)" : "#040711";
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 1;
+        for (let g = -ARENA; g <= ARENA; g += 2) {
+          const a = project3D(g, 0, -ARENA);
+          const b = project3D(g, 0, ARENA);
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+
+          const c = project3D(-ARENA, 0, g);
+          const d = project3D(ARENA, 0, g);
+          ctx.beginPath(); ctx.moveTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
+        }
+
+        if (!state) return;
+
+        const py = project3D(state.pylon.x, 0, state.pylon.z);
+        ctx.strokeStyle = "rgba(245, 158, 11, " + (0.35 + state.pylon.pulse * 0.6) + ")";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(py.sx, py.sy, 72, 28, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        drawCrystalOcta(state.pylon.x, state.pylon.z, 0.75, "rgba(245, 158, 11, 0.45)", "#fbbf24");
+
+        for (const pl of state.pulses) {
+          const ctr = project3D(pl.x, 0.2, pl.z);
+          ctx.strokeStyle = pl.over ? "rgba(251, 191, 36, 0.92)" : "rgba(56, 189, 248, 0.85)";
+          ctx.lineWidth = pl.over ? 3.5 : 2.5;
+          ctx.beginPath();
+          ctx.ellipse(ctr.sx, ctr.sy, pl.r * ctr.scale * 0.9, pl.r * ctr.scale * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        const entities = state.stalkers.map((s) => ({ kind: "stalker", obj: s, z: s.z }));
+        entities.push({ kind: "player", obj: state.player, z: state.player.z });
+        entities.sort((a, b) => a.z - b.z);
+
+        for (const ent of entities) {
+          if (ent.kind === "player") {
+            const p = ent.obj;
+            const fill = p.fracture >= 75 ? "rgba(245, 158, 11, 0.55)" : "rgba(56, 189, 248, 0.55)";
+            const edge = p.fracture >= 75 ? "#fbbf24" : "#7dd3fc";
+            drawCrystalOcta(p.x, p.z, 0.72, fill, edge);
+          } else {
+            const s = ent.obj;
+            drawCrystalOcta(s.x, s.z, 0.62, "rgba(244, 63, 94, 0.42)", "#fb7185");
+            const hpPos = project3D(s.x, 1.55, s.z);
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(hpPos.sx - 20, hpPos.sy - 8, 40, 5);
+            ctx.fillStyle = "#fb7185";
+            ctx.fillRect(hpPos.sx - 20, hpPos.sy - 8, 40 * Math.max(0, s.hp / s.maxHp), 5);
+          }
+        }
+      }
+
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("keydown", (e) => {
+        keys[e.code] = true;
+        if (e.code === "Space") { e.preventDefault(); castPrismPulse(); }
+        if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyE") { ventFracture(); }
+      });
+      window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+      canvas.addEventListener("mousedown", () => castPrismPulse());
+      startBtn.addEventListener("click", () => {
+        state = createState();
+        overlay.classList.add("hidden");
+        setNotice("Vault Nine // Audit Sight Online");
+        setConstellation("squints at your pitiful Temper stat and opens the audit.");
+      });
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

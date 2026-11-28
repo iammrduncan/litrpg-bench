@@ -1,0 +1,48 @@
+{
+  "name": "litrpg-bench",
+  "version": "0.1.0",
+  "description": "An open-ended taste benchmark framework evaluating AI agents across Japanese Isekai Light Novel, Korean Webnovel/Manhwa, and LitRPG research, story & game system coding, playable HTML/JS game dev, and long-form creative writing.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "litrpg-bench": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/cli.ts"
+  },
+  "files": [
+    "src",
+    "schemas",
+    "prompts",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "cli": "node src/cli.ts",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "keywords": [
+    "benchmark",
+    "llm",
+    "agents",
+    "taste-benchmark",
+    "light-novel",
+    "isekai",
+    "manhwa",
+    "webnovel",
+    "litrpg",
+    "creative-writing",
+    "gamedev"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

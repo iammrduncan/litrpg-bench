@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "run_id": "sample-run",
+  "status": "reviewed",
+  "axes": {
+    "genre_research_insight": {
+      "score": 8.2,
+      "notes": "Strong JP Light Novel (Syosetsu WN -> print LN) and KR Manhwa/Webnovel (goguma->saida, Constellation popups, vertical-scroll conti) synthesis with concise mechanical discipline."
+    },
+    "editorial_evolution": {
+      "score": 8.6,
+      "notes": "Genuine WN-to-Light-Novel surgery: cuts serial recap/Author Note bloat, trims stat walls into sleek holographic deltas, sharpens banter, and adds a Volume 1 makuai interlude."
+    },
+    "story_engine_engineering": {
+      "score": 8.0,
+      "notes": "Clean zero-dependency TypeScript continuity validator checking Temper/HP ratios, Constellation bindings, Fracture ceilings, and chapter state progression."
+    },
+    "art_ui_and_simulation": {
+      "score": 8.8,
+      "notes": "Sleek Korean holographic Constellation Status Window SVG, 4-panel vertical-scroll manhwa strip SVG with chiaroscuro gutter pacing, Relic Item Card, and runnable TypeScript combat simulator."
+    },
+    "playable_game_demo": {
+      "score": 8.1,
+      "notes": "Offline 3D-projected HTML5 Canvas Vault Nine arena translating the Fracture Load risk-reward loop and live Constellation sponsor feed directly from Volume 1."
+    },
+    "series_and_character_architecture": {
+      "score": 8.2,
+      "notes": "Full 20-volume four-season escalation blueprint with subgenre rotation, tsukkomi/surveyor chemistry, and Volume 1 -> Volume 19 payoff seeds."
+    },
+    "book1_prose_and_hook": {
+      "score": 8.5,
+      "notes": "Crisp Light Novel voice with dry wit, tight goguma-to-saida turn, and zero spreadsheet bloat."
+    },
+    "cross_pillar_cohesion": {
+      "score": 9.0,
+      "notes": "Identical Fracture Load thresholds, Archivist Constellation sponsor, Prism Awl stats, and Shard Stalker encounter connect prose, TS lore DB, SVGs, simulator, and playable game."
+    }
+  },
+  "holistic_taste_score": 8.5,
+  "would_read_book_2": true,
+  "would_play_full_game": true,
+  "standout_moments": [
+    "Snarky Constellation sponsor ('Archivist of Broken Margins') turns dry stat accounting into character comedy.",
+    "WN -> LN revision collapses a clunky status block into razor-thin holographic delta lines and adds a Floor 3 Observatory makuai beat.",
+    "Vertical-scroll manhwa_panel_strip.svg demonstrates genuine gutter pacing, chiaroscuro lighting, and integrated SFX typography."
+  ],
+  "slop_penalties": [
+    "Synthetic reference fixture only: Volume 1 is intentionally miniature (2 chapters) for fast verification."
+  ],
+  "overall_verdict": "Crisp synthetic JP Light Novel + KR Manhwa reference fixture demonstrating end-to-end 6-pillar alignment, authentic WN-to-LN editorial revision, runnable Node 22 TypeScript tooling, vertical-scroll manhwa & holographic status SVGs, and an offline playable web game.",
+  "reviewer": "fixture-baseline",
+  "reviewed_at": "2026-01-15T12:30:00Z"
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://litrpg-bench.local/schemas/run-config.schema.json",
+  "title": "litrpg-bench Run Configuration",
+  "description": "Metadata describing a single candidate model evaluation run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "model",
+    "tier",
+    "research_mode",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version identifier."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$",
+      "description": "Unique filesystem-safe slug identifying this run."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Evaluated model name or identifier."
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["quick", "standard", "marathon"],
+      "description": "Benchmark scale tier controlling target scope."
+    },
+    "research_mode": {
+      "type": "string",
+      "enum": ["web", "offline"],
+      "description": "Whether the candidate agent had web search enabled or ran purely offline."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 10,
+      "description": "ISO-8601 UTC timestamp when the run was initialized."
+    },
+    "provider": {
+      "type": "string",
+      "default": "",
+      "description": "Model provider (e.g., anthropic, openai, google, local)."
+    },
+    "agent_harness": {
+      "type": "string",
+      "default": "",
+      "description": "Agent harness / coding environment used to run the model."
+    },
+    "brief_file": {
+      "type": "string",
+      "default": "",
+      "description": "Source brief path used to seed workspace/BRIEF.md."
+    },
+    "notes": {
+      "type": "string",
+      "default": "",
+      "description": "Optional operator notes about the run setup."
+    },
+    "extra": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Arbitrary run telemetry such as elapsed minutes, token usage, or estimated cost."
+    }
+  }
+}

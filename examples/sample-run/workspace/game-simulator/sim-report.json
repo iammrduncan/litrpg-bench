@@ -1,0 +1,23 @@
+{
+  "encounter": "Ren Tachibana (Lv.1) vs Shard Stalker (Lv.3) — Solo Stress Test",
+  "strategies": {
+    "cautious_vent_65": {
+      "trials": 200,
+      "win_rate": 0.065,
+      "shatter_rate": 0.005,
+      "avg_turns": 7.59
+    },
+    "over_refract_80": {
+      "trials": 200,
+      "win_rate": 0.1,
+      "shatter_rate": 0.62,
+      "avg_turns": 4.92
+    },
+    "reckless_never_vent": {
+      "trials": 200,
+      "win_rate": 0,
+      "shatter_rate": 1,
+      "avg_turns": 3.42
+    }
+  }
+}

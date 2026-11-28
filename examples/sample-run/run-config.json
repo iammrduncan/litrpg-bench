@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "run_id": "sample-run",
+  "model": "example-fixture",
+  "provider": "synthetic",
+  "agent_harness": "litrpg-bench-fixture",
+  "tier": "quick",
+  "research_mode": "offline",
+  "brief_file": "prompts/BRIEF_QUICK.md",
+  "created_at": "2026-01-15T12:00:00Z",
+  "notes": "Synthetic JP Light Novel + KR Manhwa/Webnovel reference fixture for testing litrpg-bench CLI, inspector telemetry, scorecard rendering, and the Taste Review Gallery.",
+  "extra": {
+    "synthetic_fixture": true,
+    "purpose": "reference-smoke-test",
+    "style_focus": "jp-light-novel-kr-manhwa"
+  }
+}
