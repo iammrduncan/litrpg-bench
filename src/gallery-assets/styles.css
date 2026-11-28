@@ -2005,6 +2005,63 @@ a:focus-visible {
   margin: 0 auto;
 }
 
+/* Isolation & Anti-Cheat Audit Panel */
+.isolation-audit-panel {
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: rgba(8, 12, 19, 0.72);
+}
+
+.isolation-audit-panel.verified {
+  border-color: rgba(16, 185, 129, 0.36);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.isolation-audit-panel.local {
+  border-color: rgba(245, 158, 11, 0.36);
+  background: rgba(245, 158, 11, 0.05);
+}
+
+.isolation-audit-panel.flagged {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(244, 63, 94, 0.07);
+}
+
+.isolation-audit-panel.muted {
+  border-style: dashed;
+  border-color: var(--border-subtle);
+}
+
+.isolation-audit-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.isolation-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.isolation-audit-kv {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(17, 24, 38, 0.86);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  word-break: break-word;
+}
+
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */

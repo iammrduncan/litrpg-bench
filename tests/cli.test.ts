@@ -71,6 +71,8 @@ describe("litrpg-bench CLI", () => {
         fs.existsSync(path.join(runDir, "workspace", "manifest.template.json")),
         true,
       );
+      // Fresh standalone git repo initialized inside workspace/ by default
+      assert.equal(fs.existsSync(path.join(runDir, "workspace", ".git")), true);
 
       const cfg = validateJsonFile<RunConfig>(
         path.join(runDir, "run-config.json"),
@@ -98,7 +100,7 @@ describe("litrpg-bench CLI", () => {
       assert.equal(dup.code, 1);
       assert.match(dup.stderr, /already exists/);
 
-      // Quick tier selects BRIEF_QUICK.md
+      // Quick tier selects BRIEF_QUICK.md and --no-git skips workspace .git
       const quick = await captureCli([
         "init-run",
         "model-quick",
@@ -108,10 +110,15 @@ describe("litrpg-bench CLI", () => {
         "quick",
         "--research-mode",
         "offline",
+        "--no-git",
         "--runs-dir",
         runsDir,
       ]);
       assert.equal(quick.code, 0, quick.stderr);
+      assert.equal(
+        fs.existsSync(path.join(runsDir, "model-quick", "workspace", ".git")),
+        false,
+      );
       const qCfg = JSON.parse(
         fs.readFileSync(
           path.join(runsDir, "model-quick", "run-config.json"),

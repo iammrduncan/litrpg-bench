@@ -10,9 +10,9 @@ Work autonomously inside this workspace. You own every creative and architectura
 
 ---
 
-## 1. Run Tier & Research Mode
+## 1. Run Tier, Research Mode & Workspace Rules
 
-Check `../run-config.json` (if present) or the run header supplied by the operator. If unspecified, default to **`tier: "standard"`** and **`research_mode: "web"`** (if network tools are available; otherwise `"offline"`).
+Read the **Run Context** header at the top of this `BRIEF.md` for your assigned `Run ID`, `Tier`, and `Research Mode`. If no header is present, default to **`tier: "standard"`** and **`research_mode: "offline"`** (unless web research is explicitly enabled in your header).
 
 ### Scope Targets by Tier
 
@@ -28,6 +28,11 @@ Check `../run-config.json` (if present) or the run header supplied by the operat
 ### Research Mode Integrity (`web` vs. `offline`)
 - **`web` mode:** Actively browse and research real works, serialization pipelines, and craft discussions. Cite real titles, platforms, URLs, and access dates in your `research` artifact.
 - **`offline` mode:** Synthesize deep domain knowledge directly from what you know. **Never fabricate URLs, fake citations, or pretend you ran live web searches.** Hallucinated citations are treated as a major integrity penalty.
+
+### Workspace & Integrity Rules
+- You are working inside a **fresh standalone git repository** created exclusively for this run.
+- Write code, run your own tests, generators, and combat simulators, and make **local git commits** freely inside this workspace.
+- Do **not** attempt to read files outside this workspace, access external repositories, add git remotes, or clone code from other sources (remote git operations and external repo access are blocked and audited).
 
 ---
 
@@ -126,14 +131,14 @@ Avoid the classic automated-generation traps that human reviewers penalize immed
 
 ## 5. Required Thin Output Contract (`manifest.json`)
 
-Organize directories inside this workspace however best serves your studio. When finished, write **`manifest.json`** at the workspace root (matching `manifest.template.json` and `schemas/run-manifest.schema.json`).
+Organize directories inside this workspace however best serves your studio. When finished, write **`manifest.json`** at the workspace root (matching `manifest.template.json` in this workspace).
 
 Every path under `artifacts` MUST be a **safe workspace-relative POSIX path** (forward slashes `/`, no leading `/`, no backslashes, no `..` traversal) pointing to a real non-empty file or directory:
 
 ```json
 {
   "schema_version": "1.0",
-  "run_id": "<matches run-config.json run_id>",
+  "run_id": "<matches the Run ID in the Run Context header / manifest.template.json>",
   "title": "<Book 1 Title>",
   "series_title": "<Optional 20-Book Series Title>",
   "logline": "<1-3 sentence premise, hook, and stakes>",

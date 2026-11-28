@@ -171,6 +171,9 @@ export function validateRunConfig(data: unknown): ValidationResult {
     "provider",
     "agent_harness",
     "brief_file",
+    "isolation_mode",
+    "endpoint",
+    "protocol",
     "notes",
     "extra",
   ]);
@@ -224,10 +227,27 @@ export function validateRunConfig(data: unknown): ValidationResult {
     errors.push("created_at: must be an ISO-8601 date-time string");
   }
 
-  for (const optStr of ["provider", "agent_harness", "brief_file", "notes"]) {
+  for (const optStr of ["provider", "agent_harness", "brief_file", "endpoint", "notes"]) {
     if (optStr in data && typeof data[optStr] !== "string") {
       errors.push(`${optStr}: must be a string`);
     }
+  }
+
+  if (
+    "isolation_mode" in data &&
+    data.isolation_mode !== "auto" &&
+    data.isolation_mode !== "container" &&
+    data.isolation_mode !== "local"
+  ) {
+    errors.push("isolation_mode: must be one of [auto, container, local]");
+  }
+
+  if (
+    "protocol" in data &&
+    data.protocol !== "openai-chat-completions" &&
+    data.protocol !== "openai-responses"
+  ) {
+    errors.push("protocol: must be one of [openai-chat-completions, openai-responses]");
   }
 
   if ("extra" in data && !isPlainObject(data.extra)) {

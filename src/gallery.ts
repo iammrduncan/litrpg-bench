@@ -31,6 +31,7 @@ import type {
   BuildGalleryOptions,
   BuildGalleryResult,
   InspectionReport,
+  IsolationReport,
   RubricAxisKey,
   RunConfig,
   RunManifest,
@@ -393,6 +394,32 @@ function copyWorkspaceSafely(
   return copied;
 }
 
+function sanitizeIsolationForPublic(
+  report: IsolationReport | null | undefined,
+): IsolationReport | null {
+  if (!report || !isPlainObject(report)) return null;
+  return {
+    ...report,
+    sandbox_root: report.sandbox_root ? path.basename(report.sandbox_root) : "",
+    sandbox_repo: report.sandbox_repo ? path.basename(report.sandbox_repo) : "",
+    git_bundle_path: report.git_bundle_path ? path.basename(report.git_bundle_path) : null,
+  };
+}
+
+function loadIsolationFallback(runDir: string): IsolationReport | null {
+  const isoPath = path.join(runDir, "audit", "isolation-report.json");
+  if (!isFile(isoPath)) return null;
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(isoPath, "utf8"));
+    if (isPlainObject(parsed) && typeof parsed.backend === "string") {
+      return parsed as unknown as IsolationReport;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function loadOrComputeInspection(runDir: string): InspectionReport {
   const inspPath = path.join(runDir, "inspection.json");
   if (isFile(inspPath)) {
@@ -405,13 +432,21 @@ function loadOrComputeInspection(runDir: string): InspectionReport {
         isPlainObject(parsed.prose_metrics) &&
         isPlainObject(parsed.editorial_evolution)
       ) {
-        return parsed as unknown as InspectionReport;
+        const report = parsed as unknown as InspectionReport;
+        if (report.isolation === undefined) {
+          report.isolation = loadIsolationFallback(runDir);
+        }
+        return report;
       }
     } catch {
       // Recompute fresh telemetry on parse/read error
     }
   }
-  return inspectRun(runDir, { write: false });
+  const fresh = inspectRun(runDir, { write: false });
+  if (fresh.isolation === undefined) {
+    fresh.isolation = loadIsolationFallback(runDir);
+  }
+  return fresh;
 }
 
 function loadOrDefaultScorecard(runDir: string, runId: string): Scorecard {
@@ -597,10 +632,11 @@ export function buildGallery(options: BuildGalleryOptions = {}): BuildGalleryRes
     const { allFiles, grouped } = buildArtifactUrls(runId, fileEntries, inspection);
     const inlineTexts = collectInlineTexts(workspaceSrc, fileEntries);
 
-    // Strip host-specific absolute run_dir path from static gallery output
+    // Strip host-specific absolute paths from static gallery output
     const publicInspection: InspectionReport = {
       ...inspection,
       run_dir: path.basename(runDir),
+      isolation: sanitizeIsolationForPublic(inspection.isolation),
     };
 
     const playable = inspection.playable_game;

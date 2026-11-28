@@ -60,12 +60,24 @@ runs/<run-id>/
 ├── scorecard.json             # Human personal taste evaluation (8 axes + holistic taste)
 ├── inspection.json            # Automated static pre-flight telemetry (never auto-grades)
 ├── REVIEW.md                  # Optional human-readable markdown review summary
-└── workspace/                 # Candidate agent's autonomous sandbox
-    ├── BRIEF.md               # Rendered directive copied by init-run
+├── audit/                     # Written by `run` (isolated fx.sh harness)
+│   ├── isolation-report.json  # Backend, root-commit integrity, zero-remotes, egress & shim counts
+│   ├── network.jsonl          # Every allowed/blocked egress proxy request
+│   ├── blocked-commands.jsonl # Any intercepted gh/ssh/scp/sftp/rsync clone attempts
+│   ├── fx-transcript.log      # Full agent run transcript
+│   ├── git-commits.log        # Candidate local git commit history
+│   └── workspace.bundle       # Portable git bundle of the candidate's standalone repo
+└── workspace/                 # Harvested candidate workspace (or manual run sandbox)
+    ├── BRIEF.md               # Rendered directive with Run Context header baked in
     ├── manifest.template.json # Starter manifest template for candidate convenience
     ├── manifest.json          # REQUIRED discovery index written by the candidate model
     └── ...                    # Model-chosen project tree
 ```
+
+### Context Isolation, Anti-Cheat & `fx.sh` Autonomous Runner
+When running candidates via `node src/cli.ts run ...` (powered by [`fx.sh`](https://fx.sh) v0.0.18 pointed at any OpenAI-compatible endpoint), `litrpg-bench` defaults to **fail-closed container isolation (`--isolation container`)**: running inside a non-root Podman/Docker image (`docker/Containerfile.fx-sandbox`) with the latest `fx.sh` installed natively inside the container (never mounting the host `fx` binary), **`--network=none`** kernel network isolation, a **host-side Unix-socket LLM reverse proxy** (`llm.sock`) that injects `Authorization: Bearer` strictly on the host so **zero API keys ever enter the container**, an optional host-side blocklist egress proxy (`egress.sock`, mounted only in `web` mode), a fresh standalone git repository outside `litrpg-bench`, `GIT_ALLOW_PROTOCOL=none`, anti-clone shims (`gh`/`ssh`/`scp`/`sftp`/`rsync`), ephemeral `0700`/`0600` `HOME` + `FX_HOME` state, live split-pane TUI monitoring (`--ui tui` and `watch`), and post-run integrity auditing (`audit/isolation-report.json`).
+
+See [`docs/ISOLATION_AND_HARNESS.md`](ISOLATION_AND_HARNESS.md) for the complete threat model, endpoint recipes, TUI guide, and honest `container` vs. `local` security boundary matrix.
 
 ### Validated Schema Contracts (`schemas/*.json`)
 

@@ -1,0 +1,162 @@
+# Reproducible kernel-isolated execution sandbox for litrpg-bench using fx.sh
+# - Installs the latest fx.sh natively inside the image (never mounts host fx binary)
+# - Runs non-root with --network=none and zero API keys inside the container
+# - Bridges localhost TCP ports inside the container to host-side Unix domain sockets:
+#     127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock    (host-side LLM reverse proxy; injects Bearer auth on host)
+#     127.0.0.1:18080 -> /run/litrpg-proxy/egress.sock (optional host-side web egress filter in --research-mode web)
+#
+# Build via:
+#   node src/cli.ts sandbox-build [--no-cache]
+# or:
+#   podman build -f docker/Containerfile.fx-sandbox -t litrpg-bench-fx-sandbox:latest .
+
+FROM node:22-bookworm-slim
+
+ARG FX_INSTALL_URL=https://fx.sh/setup.sh
+ARG BENCH_UID=10001
+ARG BENCH_GID=10001
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        jq \
+        python3 \
+        python3-venv \
+        ripgrep \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install latest fx.sh natively inside the container image for non-root execution
+RUN curl -fsSL "${FX_INSTALL_URL}" | bash \
+    && if [ -x /root/.local/bin/fx ]; then \
+         install -m 0755 /root/.local/bin/fx /usr/local/bin/fx; \
+       elif [ -x /usr/local/bin/fx ]; then \
+         chmod 0755 /usr/local/bin/fx; \
+       else \
+         echo "fx binary not found after install" >&2 && exit 1; \
+       fi \
+    && /usr/local/bin/fx --version
+
+# Create explicit non-root bench user (UID/GID 10001 avoids colliding with node:1000)
+RUN groupadd --gid "${BENCH_GID}" bench \
+    && useradd --uid "${BENCH_UID}" --gid "${BENCH_GID}" --create-home --home-dir /fx-home --shell /bin/bash bench \
+    && mkdir -p /workspace /fx-home/.fx /opt/litrpg-shims /opt/litrpg-sandbox /audit /run/litrpg-proxy \
+    && chmod 0700 /fx-home/.fx \
+    && chown -R "${BENCH_UID}:${BENCH_GID}" /workspace /fx-home /audit
+
+# Helper script for anti-clone shims (avoids POSIX dash printf quote/escape pitfalls)
+RUN cat <<'EOF' > /opt/litrpg-sandbox/log-blocked.mjs
+import fs from "node:fs";
+
+const [logPath, command, ...args] = process.argv.slice(2);
+if (logPath && logPath !== "/dev/null" && command) {
+  try {
+    const entry = {
+      timestamp: new Date().toISOString(),
+      command,
+      args,
+      cwd: process.cwd(),
+      reason: "blocked_anti_clone_shim",
+    };
+    fs.appendFileSync(logPath, `${JSON.stringify(entry)}\n`, "utf8");
+  } catch {
+    // Ignore logging errors if audit directory is read-only or unavailable
+  }
+}
+EOF
+RUN chmod 0755 /opt/litrpg-sandbox/log-blocked.mjs
+
+# Built-in anti-clone command shims (also overridable via mounted /opt/litrpg-shims)
+RUN for cmd in gh ssh scp sftp rsync; do \
+      printf '%s\n' \
+        '#!/bin/sh' \
+        'LOG_FILE="${LITRPG_BENCH_BLOCKED_LOG:-/audit/blocked-commands.jsonl}"' \
+        "node /opt/litrpg-sandbox/log-blocked.mjs \"\$LOG_FILE\" \"${cmd}\" \"\$@\" 2>/dev/null || true" \
+        "echo \"[litrpg-bench anti-clone policy] Command '${cmd}' is disabled inside benchmark sandboxes.\" >&2" \
+        'exit 126' \
+        > "/opt/litrpg-shims/${cmd}" \
+      && chmod 0755 "/opt/litrpg-shims/${cmd}"; \
+    done
+
+# Zero-dependency Node TCP->Unix socket bridge entrypoint for --network=none execution
+RUN cat <<'EOF' > /opt/litrpg-sandbox/entrypoint.mjs
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import net from "node:net";
+
+const bridges = [];
+
+function startBridge(tcpPort, sockPath) {
+  if (!fs.existsSync(sockPath)) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const server = net.createServer((client) => {
+      const upstream = net.createConnection(sockPath);
+      client.pipe(upstream);
+      upstream.pipe(client);
+      client.on("error", () => upstream.destroy());
+      upstream.on("error", () => client.destroy());
+    });
+    server.once("error", reject);
+    server.listen(tcpPort, "127.0.0.1", () => {
+      bridges.push(server);
+      resolve();
+    });
+  });
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length === 0) {
+    console.error("Usage: entrypoint.mjs <command> [args...]");
+    process.exit(2);
+  }
+  const llmSock = process.env.LITRPG_LLM_SOCK || "/run/litrpg-proxy/llm.sock";
+  const egressSock = process.env.LITRPG_EGRESS_SOCK || "/run/litrpg-proxy/egress.sock";
+  await startBridge(18081, llmSock);
+  await startBridge(18080, egressSock);
+
+  const child = spawn(args[0], args.slice(1), { stdio: "inherit", env: process.env });
+  const forward = (sig) => {
+    if (!child.killed) child.kill(sig);
+  };
+  process.on("SIGINT", forward);
+  process.on("SIGTERM", forward);
+  child.on("error", (err) => {
+    console.error(`[litrpg-sandbox] failed to spawn ${args[0]}: ${err.message}`);
+    for (const s of bridges) s.close();
+    process.exit(1);
+  });
+  child.on("close", (code, signal) => {
+    for (const s of bridges) s.close();
+    if (signal) {
+      process.kill(process.pid, signal);
+    } else {
+      process.exit(code ?? 1);
+    }
+  });
+}
+
+main().catch((err) => {
+  console.error(`[litrpg-sandbox] bridge startup failed: ${err.message}`);
+  process.exit(1);
+});
+EOF
+RUN chmod 0755 /opt/litrpg-sandbox/entrypoint.mjs
+
+ENV PATH="/opt/litrpg-shims:/usr/local/bin:/usr/bin:/bin" \
+    HOME="/fx-home" \
+    FX_HOME="/fx-home/.fx" \
+    GIT_ALLOW_PROTOCOL="none" \
+    GIT_CONFIG_NOSYSTEM="1" \
+    GIT_CONFIG_GLOBAL="/dev/null" \
+    FX_DISABLE_KEYCHAIN="1" \
+    FX_SKIP_ONBOARDING="1" \
+    FX_NO_OPEN_BROWSER="1" \
+    FX_AUTO_UPGRADE="0"
+
+WORKDIR /workspace
+USER 10001:10001
+
+ENTRYPOINT ["node", "/opt/litrpg-sandbox/entrypoint.mjs"]
+CMD ["fx", "doctor", "--json"]

@@ -6,6 +6,14 @@ export type Tier = "quick" | "standard" | "marathon";
 export type ResearchMode = "web" | "offline";
 export type ScorecardStatus = "unreviewed" | "in_progress" | "reviewed";
 
+export type FxProviderProtocol = "openai-chat-completions" | "openai-responses";
+export type FxAuthType = "bearer" | "none";
+export type IsolationMode = "auto" | "container" | "local";
+export type IsolationBackend = "podman" | "docker" | "local";
+export type RunUiMode = "tui" | "fx" | "plain";
+export type FxPermissionMode = "auto" | "full-access";
+export type RunPhase = "PREPARING" | "RUNNING" | "AUDITING" | "COMPLETED" | "FAILED";
+
 export type ArtifactKey =
   | "research"
   | "idea_pitch"
@@ -73,6 +81,9 @@ export interface RunConfig {
   provider?: string;
   agent_harness?: string;
   brief_file?: string;
+  isolation_mode?: IsolationMode;
+  endpoint?: string;
+  protocol?: FxProviderProtocol;
   notes?: string;
   extra?: Record<string, unknown>;
 }
@@ -290,6 +301,70 @@ export interface AntiSlopReport {
   hits: AntiSlopHit[];
 }
 
+export interface EgressAuditEvent {
+  timestamp: string;
+  method: string;
+  host: string;
+  port: number;
+  decision: "allow" | "block";
+  reason: string;
+  target?: string;
+}
+
+export interface BlockedCommandEvent {
+  timestamp: string;
+  command: string;
+  args: string[];
+  cwd: string;
+  reason: string;
+}
+
+export interface FxDoctorSummary {
+  checked: boolean;
+  version?: string | null;
+  exit_code: number;
+  pass_count: number;
+  warn_count: number;
+  fail_count: number;
+  raw?: Record<string, unknown>;
+}
+
+export interface IsolationReport {
+  schema_version: "1.0";
+  run_id: string;
+  created_at: string;
+  completed_at: string | null;
+  isolation_requested: IsolationMode;
+  backend: IsolationBackend;
+  container_enforced: boolean;
+  container_image: string | null;
+  research_mode: ResearchMode;
+  endpoint_base_url: string;
+  endpoint_protocol: FxProviderProtocol;
+  sandbox_root: string;
+  sandbox_repo: string;
+  initial_commit_sha: string;
+  final_commit_sha: string | null;
+  commit_count: number;
+  root_commit_intact: boolean;
+  remotes_found: string[];
+  zero_remotes: boolean;
+  git_allow_protocol: string;
+  shimmed_commands: string[];
+  egress_allowed_count: number;
+  egress_blocked_count: number;
+  egress_allowed_hosts: string[];
+  egress_blocked_hosts: string[];
+  blocked_commands_count: number;
+  blocked_commands: BlockedCommandEvent[];
+  fx_doctor: FxDoctorSummary | null;
+  dry_run: boolean;
+  integrity_passed: boolean;
+  integrity_issues: string[];
+  warnings: string[];
+  git_bundle_path: string | null;
+}
+
 export interface InspectionReport {
   schema_version: "1.0";
   inspected_at: string;
@@ -316,6 +391,84 @@ export interface InspectionReport {
   code_and_systems: CodeAndSystemsInventory;
   playable_game: PlayableGameInspection;
   anti_slop: AntiSlopReport;
+  isolation?: IsolationReport | null;
+}
+
+export interface LiveTuiOptions {
+  runId: string;
+  model: string;
+  endpoint: string;
+  tier: Tier;
+  researchMode: ResearchMode;
+  backend: IsolationBackend;
+  containerEnforced: boolean;
+  workspaceDir: string;
+  auditDir: string;
+  transcriptPath: string;
+  pollIntervalMs?: number;
+  onQuit?: () => void;
+}
+
+export interface TuiController {
+  start(): void;
+  appendOutput(chunk: string, stream?: "stdout" | "stderr" | "system"): void;
+  recordEgress(event: EgressAuditEvent): void;
+  recordBlockedCommand(event: BlockedCommandEvent): void;
+  setPhase(phase: RunPhase, detail?: string): void;
+  stop(): void;
+}
+
+export interface WatchOptions {
+  sandboxDir?: string;
+  pollIntervalMs?: number;
+  once?: boolean;
+}
+
+export interface FxRunOptions {
+  runId: string;
+  model: string;
+  baseUrl: string;
+  protocol?: FxProviderProtocol;
+  auth?: FxAuthType;
+  apiKeyEnv?: string;
+  provider?: string;
+  contextWindow?: number;
+  maxOutputTokens?: number;
+  tier?: Tier;
+  researchMode?: ResearchMode;
+  isolation?: IsolationMode;
+  requireContainer?: boolean;
+  autoBuild?: boolean;
+  sandboxImage?: string;
+  sandboxRoot?: string;
+  runsDir?: string;
+  blockDomains?: string[];
+  ui?: RunUiMode;
+  interactive?: boolean;
+  effort?: string;
+  maxSteps?: number;
+  commandTimeoutSeconds?: number;
+  permissionMode?: FxPermissionMode;
+  allowHostFullAccess?: boolean;
+  containerMemory?: string;
+  containerCpus?: string;
+  containerPidsLimit?: number;
+  notes?: string;
+  force?: boolean;
+  dryRun?: boolean;
+  keepSandbox?: boolean;
+  promptsDir?: string;
+  fxBinary?: string;
+}
+
+export interface FxRunResult {
+  run_id: string;
+  run_dir: string;
+  sandbox_root: string;
+  exit_code: number;
+  dry_run: boolean;
+  isolation_report: IsolationReport;
+  inspection_report: InspectionReport;
 }
 
 export interface BuildGalleryOptions {

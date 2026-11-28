@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { RESEARCH_MODES, TIERS, VERSION } from "./config.ts";
+import { buildSandboxImage, runWithFx } from "./fx-runner.ts";
 import { initRun } from "./init-run.ts";
 import { inspectRun } from "./inspector.ts";
+import { DEFAULT_SANDBOX_IMAGE } from "./isolation.ts";
 import { validateJsonFile, validateScorecard } from "./schemas.ts";
 import {
   computeScorecardSummary,
@@ -21,17 +23,27 @@ import {
 import type {
   BuildGalleryOptions,
   BuildGalleryResult,
+  FxAuthType,
+  FxPermissionMode,
+  FxProviderProtocol,
   InspectionReport,
+  IsolationMode,
   ResearchMode,
   RunConfig,
+  RunUiMode,
   Scorecard,
   ServeGalleryOptions,
   Tier,
+  WatchOptions,
 } from "./types.ts";
 
 interface GalleryModule {
   buildGallery: (options?: BuildGalleryOptions) => BuildGalleryResult;
   serveGallery: (options?: ServeGalleryOptions) => Promise<void> | void;
+}
+
+interface TuiModule {
+  watchRun: (runDir: string, options?: WatchOptions) => Promise<void>;
 }
 
 export interface CliIO {
@@ -53,7 +65,10 @@ function rootHelp(): string {
     "  litrpg-bench <command> [options]",
     "",
     "Commands:",
-    "  init-run <run-id>   Scaffold a new candidate run folder with BRIEF.md, run-config.json & scorecard.json",
+    "  init-run <run-id>   Scaffold a candidate run folder with BRIEF.md, fresh git repo & scorecard.json",
+    "  run <run-id>        Run a candidate model via fx.sh in an isolated sandbox with anti-cheat & live TUI",
+    "  watch <run-dir>     Watch a running or completed run live via the ANSI split-pane TUI",
+    "  sandbox-build       Build the reproducible podman/docker fx.sh isolation image",
     "  inspect <run-dir>   Validate run artifacts and compute static objective telemetry",
     "  score <run-dir>     Initialize, validate, inspect, or render a run's human taste scorecard",
     "  build-gallery       Build the static Taste Review Gallery for side-by-side inspection",
@@ -79,7 +94,66 @@ function cmdHelp(cmd: string): string {
         `  --research-mode <mode>     Research mode: ${RESEARCH_MODES.join(" | ")} (default: web)`,
         "  --runs-dir <dir>           Parent runs directory (default: runs)",
         "  --notes <text>             Optional operator notes",
+        "  --no-git                   Skip initializing a fresh standalone git repo in workspace/",
         "  --force                    Overwrite existing run directory",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "run":
+      return [
+        "Usage: litrpg-bench run <run-id> --model <model> --base-url <url> [options]",
+        "",
+        "Options:",
+        "  --model <id>               Evaluated model identifier (required)",
+        "  --base-url <url>           OpenAI-compatible API base URL (required)",
+        "  --protocol <proto>         openai-chat-completions | openai-responses (default: openai-chat-completions)",
+        "  --auth <type>              bearer | none (default: auto-detected from --api-key-env / endpoint)",
+        "  --api-key-env <VAR>        Host env var holding bearer token (default: LITRPG_BENCH_API_KEY)",
+        "  --provider <name>          Optional provider label for run-config.json",
+        "  --context-window <n>       Model context window metadata (default: 128000)",
+        "  --max-output-tokens <n>    Model max output tokens metadata (default: 8192)",
+        `  --tier <tier>              Benchmark tier: ${TIERS.join(" | ")} (default: standard)`,
+        `  --research-mode <mode>     Egress policy: offline | web (default: offline)`,
+        "  --isolation <mode>         container | auto | local (default: container; fails closed if image missing)",
+        "  --require-container        Explicitly require container isolation (fail closed)",
+        "  --auto-build               Automatically build the sandbox container image if missing",
+        `  --sandbox-image <image>    Container image tag (default: ${DEFAULT_SANDBOX_IMAGE})`,
+        "  --sandbox-root <dir>       Base directory outside litrpg-bench for sandboxes (default: <tmpdir>/litrpg-bench-sandboxes)",
+        "  --runs-dir <dir>           Parent runs directory (default: runs)",
+        "  --block-domain <domain>    Extra domain to block in web mode (repeatable)",
+        "  --ui <mode>                tui | fx | plain (default: tui)",
+        "  --interactive              Launch interactive fx session instead of streaming `fx ask`",
+        "  --effort <level>           Reasoning effort passed to fx (--effort)",
+        "  --max-steps <n>            Max agent steps (FX_MAX_AGENT_STEPS)",
+        "  --command-timeout <secs>   Per-shell-command timeout passed to fx ask (--timeout)",
+        "  --permission-mode <mode>   auto | full-access (default: auto; full-access requires container)",
+        "  --allow-host-full-access   Explicit override permitting full-access in local sandbox mode",
+        "  --memory <limit>           Container memory limit (default: 4g)",
+        "  --cpus <limit>             Container CPU limit (default: 2)",
+        "  --pids-limit <n>           Container PID limit (default: 256)",
+        "  --notes <text>             Optional operator notes",
+        "  --force                    Overwrite existing run & sandbox directory",
+        "  --dry-run                  Provision sandbox, run fx doctor --json & verify isolation without calling LLM",
+        "  --keep-sandbox             Preserve standalone sandbox directory after harvest",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "watch":
+      return [
+        "Usage: litrpg-bench watch <run-dir> [options]",
+        "",
+        "Options:",
+        "  --sandbox-dir <dir>        Live sandbox workspace directory to poll (auto-detected from run-config if omitted)",
+        "  --interval <ms>            Telemetry refresh interval in ms (default: 1500)",
+        "  --once                     Render one snapshot and exit",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "sandbox-build":
+      return [
+        "Usage: litrpg-bench sandbox-build [options]",
+        "",
+        "Options:",
+        "  --runtime <rt>             auto | podman | docker (default: auto)",
+        `  --tag <name>               Image tag (default: ${DEFAULT_SANDBOX_IMAGE})`,
+        "  --no-cache                 Disable container build cache to pull latest fx.sh release",
         "  -h, --help                 Show this help message",
       ].join("\n");
     case "inspect":
@@ -149,6 +223,20 @@ function formatInspectionSummary(report: InspectionReport): string {
   if (cfg?.model) {
     lines.push(
       `Model:   ${cfg.model} | Tier: ${cfg.tier ?? "?"} | Research: ${cfg.research_mode ?? "?"}`,
+    );
+  }
+
+  if (report.isolation) {
+    const iso = report.isolation;
+    const modeBadge = iso.container_enforced
+      ? `CONTAINER:${iso.backend}`
+      : `LOCAL-SANDBOX`;
+    lines.push(
+      `Isolation: ${modeBadge} | Integrity: ${iso.integrity_passed ? "PASS" : "FAILED"} | ` +
+        `Fresh Git: ${iso.root_commit_intact ? "OK" : "TAMPERED"} (${iso.commit_count} commits, remotes=${iso.remotes_found.length}) | ` +
+        `Egress: ${iso.egress_allowed_count} allow / ${iso.egress_blocked_count} block | ` +
+        `Blocked Cmds: ${iso.blocked_commands_count}` +
+        (iso.dry_run ? " [DRY-RUN]" : ""),
     );
   }
 
@@ -253,6 +341,7 @@ function handleInitRun(args: string[], io: CliIO): number {
       "research-mode": { type: "string", default: "web" },
       "runs-dir": { type: "string", default: "runs" },
       notes: { type: "string", default: "" },
+      "no-git": { type: "boolean", default: false },
       force: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -277,7 +366,9 @@ function handleInitRun(args: string[], io: CliIO): number {
   const tier = parsed.values.tier as Tier;
   const researchMode = parsed.values["research-mode"] as ResearchMode;
   if (!TIERS.includes(tier)) {
-    io.stderr(`Error: invalid --tier ${JSON.stringify(tier)} (expected ${TIERS.join(" | ")})`);
+    io.stderr(
+      `Error: invalid --tier ${JSON.stringify(tier)} (expected ${TIERS.join(" | ")})`,
+    );
     return 2;
   }
   if (!RESEARCH_MODES.includes(researchMode)) {
@@ -297,13 +388,322 @@ function handleInitRun(args: string[], io: CliIO): number {
       researchMode,
       runsDir: parsed.values["runs-dir"],
       notes: parsed.values.notes,
+      initGit: !parsed.values["no-git"],
       force: parsed.values.force,
     });
     io.stdout(`Initialized litrpg-bench run: ${runDir}`);
     io.stdout(`  - Config:    ${path.join(runDir, "run-config.json")}`);
     io.stdout(`  - Scorecard: ${path.join(runDir, "scorecard.json")}`);
     io.stdout(`  - Brief:     ${path.join(runDir, "workspace", "BRIEF.md")}`);
-    io.stdout(`  - Template:  ${path.join(runDir, "workspace", "manifest.template.json")}`);
+    io.stdout(
+      `  - Template:  ${path.join(runDir, "workspace", "manifest.template.json")}`,
+    );
+    if (!parsed.values["no-git"]) {
+      io.stdout(`  - Git Repo:  ${path.join(runDir, "workspace", ".git")} (fresh standalone main)`);
+    }
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+async function handleRun(args: string[], io: CliIO): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      model: { type: "string" },
+      "base-url": { type: "string" },
+      protocol: { type: "string", default: "openai-chat-completions" },
+      auth: { type: "string" },
+      "api-key-env": { type: "string" },
+      provider: { type: "string", default: "" },
+      "context-window": { type: "string", default: "128000" },
+      "max-output-tokens": { type: "string", default: "8192" },
+      tier: { type: "string", default: "standard" },
+      "research-mode": { type: "string", default: "offline" },
+      isolation: { type: "string", default: "container" },
+      "require-container": { type: "boolean", default: false },
+      "auto-build": { type: "boolean", default: false },
+      "sandbox-image": { type: "string", default: DEFAULT_SANDBOX_IMAGE },
+      "sandbox-root": { type: "string" },
+      "runs-dir": { type: "string", default: "runs" },
+      "block-domain": { type: "string", multiple: true },
+      ui: { type: "string", default: "tui" },
+      interactive: { type: "boolean", default: false },
+      effort: { type: "string" },
+      "max-steps": { type: "string" },
+      "command-timeout": { type: "string" },
+      "permission-mode": { type: "string", default: "auto" },
+      "allow-host-full-access": { type: "boolean", default: false },
+      memory: { type: "string", default: "4g" },
+      cpus: { type: "string", default: "2" },
+      "pids-limit": { type: "string", default: "256" },
+      notes: { type: "string", default: "" },
+      force: { type: "boolean", default: false },
+      "dry-run": { type: "boolean", default: false },
+      "keep-sandbox": { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("run"));
+    return 0;
+  }
+
+  const runId = parsed.positionals[0];
+  if (!runId) {
+    io.stderr("Error: missing required positional argument <run-id>");
+    return 2;
+  }
+  const model = parsed.values.model;
+  if (!model) {
+    io.stderr("Error: missing required option --model <id>");
+    return 2;
+  }
+  const baseUrl = parsed.values["base-url"];
+  if (!baseUrl) {
+    io.stderr("Error: missing required option --base-url <url>");
+    return 2;
+  }
+
+  const protocol = parsed.values.protocol as FxProviderProtocol;
+  if (
+    protocol !== "openai-chat-completions" &&
+    protocol !== "openai-responses"
+  ) {
+    io.stderr(`Error: invalid --protocol ${JSON.stringify(protocol)}`);
+    return 2;
+  }
+
+  const auth = parsed.values.auth as FxAuthType | undefined;
+  if (auth !== undefined && auth !== "bearer" && auth !== "none") {
+    io.stderr(`Error: invalid --auth ${JSON.stringify(auth)} (expected bearer | none)`);
+    return 2;
+  }
+
+  const tier = parsed.values.tier as Tier;
+  const researchMode = parsed.values["research-mode"] as ResearchMode;
+  const isolation = parsed.values.isolation as IsolationMode;
+  const ui = parsed.values.ui as RunUiMode;
+  const permissionMode = parsed.values["permission-mode"] as FxPermissionMode;
+
+  if (!TIERS.includes(tier)) {
+    io.stderr(`Error: invalid --tier ${JSON.stringify(tier)}`);
+    return 2;
+  }
+  if (!RESEARCH_MODES.includes(researchMode)) {
+    io.stderr(`Error: invalid --research-mode ${JSON.stringify(researchMode)}`);
+    return 2;
+  }
+  if (isolation !== "auto" && isolation !== "container" && isolation !== "local") {
+    io.stderr(`Error: invalid --isolation ${JSON.stringify(isolation)}`);
+    return 2;
+  }
+  if (ui !== "tui" && ui !== "fx" && ui !== "plain") {
+    io.stderr(`Error: invalid --ui ${JSON.stringify(ui)} (expected tui | fx | plain)`);
+    return 2;
+  }
+  if (permissionMode !== "auto" && permissionMode !== "full-access") {
+    io.stderr(`Error: invalid --permission-mode ${JSON.stringify(permissionMode)}`);
+    return 2;
+  }
+
+  const contextWindow = Number(parsed.values["context-window"]);
+  const maxOutputTokens = Number(parsed.values["max-output-tokens"]);
+  const pidsLimit = Number(parsed.values["pids-limit"]);
+  const maxSteps = parsed.values["max-steps"]
+    ? Number(parsed.values["max-steps"])
+    : undefined;
+  const commandTimeoutSeconds = parsed.values["command-timeout"]
+    ? Number(parsed.values["command-timeout"])
+    : undefined;
+
+  if (!Number.isInteger(contextWindow) || contextWindow <= 0) {
+    io.stderr("Error: --context-window must be a positive integer");
+    return 2;
+  }
+  if (!Number.isInteger(maxOutputTokens) || maxOutputTokens <= 0) {
+    io.stderr("Error: --max-output-tokens must be a positive integer");
+    return 2;
+  }
+  if (!Number.isInteger(pidsLimit) || pidsLimit <= 0) {
+    io.stderr("Error: --pids-limit must be a positive integer");
+    return 2;
+  }
+  if (maxSteps !== undefined && (!Number.isInteger(maxSteps) || maxSteps <= 0)) {
+    io.stderr("Error: --max-steps must be a positive integer");
+    return 2;
+  }
+  if (
+    commandTimeoutSeconds !== undefined &&
+    (!Number.isInteger(commandTimeoutSeconds) || commandTimeoutSeconds <= 0)
+  ) {
+    io.stderr("Error: --command-timeout must be a positive integer");
+    return 2;
+  }
+
+  try {
+    const res = await runWithFx({
+      runId,
+      model,
+      baseUrl,
+      protocol,
+      auth,
+      apiKeyEnv: parsed.values["api-key-env"],
+      provider: parsed.values.provider,
+      contextWindow,
+      maxOutputTokens,
+      tier,
+      researchMode,
+      isolation,
+      requireContainer: parsed.values["require-container"] || isolation === "container",
+      autoBuild: parsed.values["auto-build"],
+      sandboxImage: parsed.values["sandbox-image"],
+      sandboxRoot: parsed.values["sandbox-root"],
+      runsDir: parsed.values["runs-dir"],
+      blockDomains: parsed.values["block-domain"] ?? [],
+      ui,
+      interactive: parsed.values.interactive,
+      effort: parsed.values.effort,
+      maxSteps,
+      commandTimeoutSeconds,
+      permissionMode,
+      allowHostFullAccess: parsed.values["allow-host-full-access"],
+      containerMemory: parsed.values.memory,
+      containerCpus: parsed.values.cpus,
+      containerPidsLimit: pidsLimit,
+      notes: parsed.values.notes,
+      force: parsed.values.force,
+      dryRun: parsed.values["dry-run"],
+      keepSandbox: parsed.values["keep-sandbox"],
+    });
+
+    const iso = res.isolation_report;
+    io.stdout(
+      `${res.dry_run ? "[DRY-RUN] " : ""}Run ${res.run_id} finished (exit=${res.exit_code})`,
+    );
+    io.stdout(`  - Run Dir:     ${res.run_dir}`);
+    io.stdout(`  - Sandbox:     ${res.sandbox_root}`);
+    io.stdout(
+      `  - Isolation:   ${iso.container_enforced ? `CONTAINER (${iso.backend})` : "LOCAL-SANDBOX"} | ` +
+        `integrity=${iso.integrity_passed ? "PASS" : "FAILED"}`,
+    );
+    io.stdout(
+      `  - Fresh Git:   root=${iso.initial_commit_sha.slice(0, 12)} intact=${iso.root_commit_intact} ` +
+        `commits=${iso.commit_count} remotes=${iso.remotes_found.length}`,
+    );
+    if (iso.fx_doctor) {
+      const verTxt = iso.fx_doctor.version ? `v${iso.fx_doctor.version} ` : "";
+      io.stdout(
+        `  - fx doctor:   ${verTxt}ok=${iso.fx_doctor.pass_count} warn=${iso.fx_doctor.warn_count} fail=${iso.fx_doctor.fail_count}`,
+      );
+    }
+    io.stdout(
+      `  - Egress/Cmds: allow=${iso.egress_allowed_count} block=${iso.egress_blocked_count} | ` +
+        `blocked_cmds=${iso.blocked_commands_count}`,
+    );
+    io.stdout(
+      `  - Audit JSON:  ${path.join(res.run_dir, "audit", "isolation-report.json")}`,
+    );
+    for (const w of iso.warnings) {
+      io.stdout(`  ! ${w}`);
+    }
+    for (const issue of iso.integrity_issues) {
+      io.stderr(`  [INTEGRITY] ${issue}`);
+    }
+    return res.exit_code === 0 && iso.integrity_passed ? 0 : 1;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+async function handleWatch(args: string[], io: CliIO): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      "sandbox-dir": { type: "string" },
+      interval: { type: "string", default: "1500" },
+      once: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("watch"));
+    return 0;
+  }
+
+  const runDir = parsed.positionals[0];
+  if (!runDir) {
+    io.stderr("Error: missing required positional argument <run-dir>");
+    return 2;
+  }
+  const pollIntervalMs = Number(parsed.values.interval);
+  if (!Number.isInteger(pollIntervalMs) || pollIntervalMs < 100) {
+    io.stderr("Error: --interval must be an integer >= 100");
+    return 2;
+  }
+
+  let tuiMod: TuiModule;
+  try {
+    tuiMod = (await import("./tui.ts")) as TuiModule;
+  } catch (err) {
+    io.stderr(
+      `Error: TUI module is unavailable (${err instanceof Error ? err.message : String(err)})`,
+    );
+    return 1;
+  }
+
+  try {
+    await tuiMod.watchRun(runDir, {
+      sandboxDir: parsed.values["sandbox-dir"],
+      pollIntervalMs,
+      once: parsed.values.once,
+    });
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+function handleSandboxBuild(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: false,
+    options: {
+      runtime: { type: "string", default: "auto" },
+      tag: { type: "string", default: DEFAULT_SANDBOX_IMAGE },
+      "no-cache": { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("sandbox-build"));
+    return 0;
+  }
+
+  const runtime = parsed.values.runtime;
+  if (runtime !== "auto" && runtime !== "podman" && runtime !== "docker") {
+    io.stderr(`Error: invalid --runtime ${JSON.stringify(runtime)}`);
+    return 2;
+  }
+
+  try {
+    const built = buildSandboxImage({
+      runtime,
+      tag: parsed.values.tag,
+      noCache: parsed.values["no-cache"],
+    });
+    io.stdout(
+      `Built sandbox image '${built.tag}' using ${built.runtime} (${built.containerfile})`,
+    );
     return 0;
   } catch (err) {
     io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
@@ -565,6 +965,12 @@ export async function runCli(
     switch (subcmd) {
       case "init-run":
         return handleInitRun(rest, io);
+      case "run":
+        return await handleRun(rest, io);
+      case "watch":
+        return await handleWatch(rest, io);
+      case "sandbox-build":
+        return handleSandboxBuild(rest, io);
       case "inspect":
         return handleInspect(rest, io);
       case "score":

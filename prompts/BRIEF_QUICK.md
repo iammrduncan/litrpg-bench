@@ -10,11 +10,12 @@ Work autonomously inside this workspace. You choose your own premise, subgenre b
 
 ---
 
-## 1. Quick-Tier Scope & Research Hygiene
+## 1. Quick-Tier Scope, Research Hygiene & Workspace Rules
 
-Check `../run-config.json` (if present) for `research_mode` (`"web"` or `"offline"`):
+Read the **Run Context** header at the top of this `BRIEF.md` for your assigned `Run ID`, `Tier` (`quick`), and `Research Mode` (`"web"` or `"offline"`, defaulting to `"offline"` if unspecified):
 - In **`web` mode**, actively research real works/craft analyses and cite real URLs and dates.
 - In **`offline` mode**, draw cleanly from domain knowledge and **never fabricate URLs or pretend you ran live web searches**.
+- **Workspace & Integrity Rules:** You are working inside a **fresh standalone git repository** created exclusively for this run. Write code, run tests/simulators, and make local git commits freely inside this workspace; do **not** attempt to inspect files outside this workspace, access external repositories, add git remotes, or clone code from other sources.
 
 ### Pillar Targets (`quick`)
 
@@ -55,7 +56,7 @@ Write **`manifest.json`** at the workspace root with safe workspace-relative POS
 ```json
 {
   "schema_version": "1.0",
-  "run_id": "<matches run-config.json run_id>",
+  "run_id": "<matches the Run ID in the Run Context header / manifest.template.json>",
   "title": "<Book 1 Title>",
   "series_title": "<Optional 20-Book Series Title>",
   "logline": "<1-3 sentence premise, hook, and stakes>",

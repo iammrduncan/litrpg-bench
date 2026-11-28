@@ -14,9 +14,17 @@ import {
   findRepoRoot,
   utcNowIso,
 } from "./config.ts";
+import { initFreshWorkspaceGitRepo } from "./isolation.ts";
 import { validateRunConfig } from "./schemas.ts";
 import { defaultScorecard, saveScorecard } from "./scoring.ts";
-import type { ResearchMode, RunConfig, RunManifest, Tier } from "./types.ts";
+import type {
+  FxProviderProtocol,
+  IsolationMode,
+  ResearchMode,
+  RunConfig,
+  RunManifest,
+  Tier,
+} from "./types.ts";
 
 export function manifestTemplate(runId: string): RunManifest {
   return {
@@ -101,6 +109,10 @@ export interface InitRunOptions {
   runsDir?: string;
   notes?: string;
   force?: boolean;
+  initGit?: boolean;
+  isolationMode?: IsolationMode;
+  endpoint?: string;
+  protocol?: FxProviderProtocol;
   promptsDir?: string;
 }
 
@@ -115,6 +127,10 @@ export function initRun(options: InitRunOptions): string {
     runsDir = "runs",
     notes = "",
     force = false,
+    initGit = true,
+    isolationMode,
+    endpoint,
+    protocol,
     promptsDir,
   } = options;
 
@@ -127,7 +143,9 @@ export function initRun(options: InitRunOptions): string {
     throw new Error("model must be a non-empty string");
   }
   if (!TIERS.includes(tier)) {
-    throw new Error(`Invalid tier ${JSON.stringify(tier)}: expected one of [${TIERS.join(", ")}]`);
+    throw new Error(
+      `Invalid tier ${JSON.stringify(tier)}: expected one of [${TIERS.join(", ")}]`,
+    );
   }
   if (!RESEARCH_MODES.includes(researchMode)) {
     throw new Error(
@@ -166,6 +184,16 @@ export function initRun(options: InitRunOptions): string {
     extra: {},
   };
 
+  if (isolationMode) {
+    runConfig.isolation_mode = isolationMode;
+  }
+  if (endpoint) {
+    runConfig.endpoint = endpoint;
+  }
+  if (protocol) {
+    runConfig.protocol = protocol;
+  }
+
   const cfgValidation = validateRunConfig(runConfig);
   if (!cfgValidation.valid) {
     throw new Error(
@@ -188,6 +216,13 @@ export function initRun(options: InitRunOptions): string {
     `${JSON.stringify(manifestTemplate(runId), null, 2)}\n`,
     "utf8",
   );
+
+  if (initGit) {
+    const gitDir = path.join(workspaceDir, ".git");
+    if (!fs.existsSync(gitDir)) {
+      initFreshWorkspaceGitRepo(workspaceDir);
+    }
+  }
 
   return runDir;
 }

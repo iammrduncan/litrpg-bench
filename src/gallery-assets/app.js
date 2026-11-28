@@ -293,6 +293,105 @@
     return '<span class="badge">unreviewed</span>';
   }
 
+  function isolationBadge(run) {
+    const iso = run && run.inspection && run.inspection.isolation;
+    if (!iso) {
+      return '<span class="badge" title="No audit/isolation-report.json recorded">Manual / Unverified</span>';
+    }
+    const totalBlocked = (iso.egress_blocked_count || 0) + (iso.blocked_commands_count || 0);
+    const blockedChip =
+      totalBlocked > 0
+        ? ' <span class="badge badge-rose" title="Blocked egress or anti-clone command attempts">' + totalBlocked + " blocked</span>"
+        : "";
+    if (iso.integrity_passed === false) {
+      return '<span class="badge badge-rose" title="Post-run integrity audit flagged issues">Audit Failed</span>' + blockedChip;
+    }
+    if (iso.container_enforced) {
+      const label = "Container · " + String(iso.backend || "sandbox");
+      return '<span class="badge badge-emerald" title="Container-enforced isolated run">' + esc(label) + "</span>" + blockedChip;
+    }
+    return '<span class="badge badge-gold" title="Local sandbox guardrails (proxy + git + shims)">Local Sandbox</span>' + blockedChip;
+  }
+
+  function isolationSortScore(run) {
+    const iso = run && run.inspection && run.inspection.isolation;
+    if (!iso) return 0;
+    if (iso.integrity_passed === false) return -1;
+    const totalBlocked = (iso.egress_blocked_count || 0) + (iso.blocked_commands_count || 0);
+    if (iso.container_enforced) return totalBlocked > 0 ? 2 : 3;
+    return 1;
+  }
+
+  function renderIsolationAuditDetails(iso) {
+    if (!iso) {
+      return (
+        '<div class="isolation-audit-panel muted">' +
+          '<span class="mono text-muted" style="font-size:12px;">' +
+            '<strong>[ISOLATION AUDIT]</strong> Manual / Unverified — no <code>audit/isolation-report.json</code> present (execute via <code>litrpg-bench run</code> for container, egress proxy &amp; anti-clone enforcement).' +
+          "</span>" +
+        "</div>"
+      );
+    }
+
+    const totalBlocked = (iso.egress_blocked_count || 0) + (iso.blocked_commands_count || 0);
+    const panelCls =
+      iso.integrity_passed === false || totalBlocked > 0
+        ? "isolation-audit-panel flagged"
+        : iso.container_enforced
+        ? "isolation-audit-panel verified"
+        : "isolation-audit-panel local";
+    const allowedHosts = Array.isArray(iso.egress_allowed_hosts) ? iso.egress_allowed_hosts : [];
+    const blockedHosts = Array.isArray(iso.egress_blocked_hosts) ? iso.egress_blocked_hosts : [];
+    const blockedCmds = Array.isArray(iso.blocked_commands) ? iso.blocked_commands : [];
+    const issues = Array.isArray(iso.integrity_issues) ? iso.integrity_issues : [];
+    const isoWarnings = Array.isArray(iso.warnings) ? iso.warnings : [];
+    const shims = Array.isArray(iso.shimmed_commands) ? iso.shimmed_commands : [];
+    const doctor = iso.fx_doctor;
+    const shortSha = (sha) => (sha ? String(sha).slice(0, 10) : "—");
+
+    return (
+      '<details class="' + panelCls + '"' + (iso.integrity_passed === false || totalBlocked > 0 ? " open" : "") + ">" +
+        '<summary class="isolation-audit-summary">' +
+          '<span class="mono" style="font-weight:700;">[ISOLATION &amp; ANTI-CHEAT AUDIT]</span>' +
+          '<span class="tag-row">' +
+            '<span class="badge ' + (iso.container_enforced ? "badge-emerald" : "badge-gold") + '">' +
+              esc(iso.container_enforced ? "Container (" + iso.backend + ")" : "Local Sandbox") +
+            "</span>" +
+            '<span class="badge ' + (iso.integrity_passed ? "badge-emerald" : "badge-rose") + '">' +
+              (iso.integrity_passed ? "Integrity PASS" : "Integrity FAILED") +
+            "</span>" +
+            '<span class="badge">Git: ' + (iso.commit_count || 0) + " commit(s)" + (iso.zero_remotes ? " · 0 remotes" : " · REMOTES!") + "</span>" +
+            '<span class="badge ' + (iso.egress_blocked_count > 0 ? "badge-rose" : "badge-cyan") + '">Egress: ' + (iso.egress_allowed_count || 0) + " ok / " + (iso.egress_blocked_count || 0) + " blocked</span>" +
+            '<span class="badge ' + (iso.blocked_commands_count > 0 ? "badge-rose" : "badge-emerald") + '">Cmds Blocked: ' + (iso.blocked_commands_count || 0) + "</span>" +
+            (iso.dry_run ? '<span class="badge badge-violet">dry-run</span>' : "") +
+          "</span>" +
+        "</summary>" +
+        '<div class="isolation-audit-grid">' +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Backend / Image</span><div class="mono">' + esc(iso.backend || "local") + (iso.container_image ? " · " + esc(iso.container_image) : "") + (iso.container_enforced ? " · --network=none" : "") + "</div></div>" +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Fresh Git Integrity</span><div class="mono ' + (iso.root_commit_intact ? "text-emerald" : "text-rose") + '">' + (iso.root_commit_intact ? "Root Intact" : "Root Tampered") + " (" + esc(shortSha(iso.initial_commit_sha)) + " → " + esc(shortSha(iso.final_commit_sha)) + ")</div></div>" +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Git Remotes / Protocol</span><div class="mono ' + (iso.zero_remotes ? "text-emerald" : "text-rose") + '">' + (iso.zero_remotes ? "0 remotes" : esc((iso.remotes_found || []).join(", "))) + " · GIT_ALLOW_PROTOCOL=" + esc(iso.git_allow_protocol || "none") + "</div></div>" +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Shimmed Commands</span><div class="mono">' + esc(shims.join(", ") || "none") + "</div></div>" +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Allowed Hosts (' + allowedHosts.length + ')</span><div class="mono text-secondary">' + esc(allowedHosts.join(", ") || "none") + "</div></div>" +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Blocked Hosts (' + blockedHosts.length + ')</span><div class="mono ' + (blockedHosts.length > 0 ? "text-rose" : "text-emerald") + '">' + esc(blockedHosts.join(", ") || "none") + "</div></div>" +
+          (doctor
+            ? '<div class="isolation-audit-kv"><span class="stat-tile-label">fx doctor</span><div class="mono ' + (doctor.fail_count === 0 ? "text-emerald" : "text-rose") + '">' + (doctor.version ? "fx v" + esc(doctor.version) + " · " : "") + "pass:" + (doctor.pass_count || 0) + " warn:" + (doctor.warn_count || 0) + " fail:" + (doctor.fail_count || 0) + "</div></div>"
+            : "") +
+        "</div>" +
+        (blockedCmds.length > 0
+          ? '<div class="slop-list" style="margin-top:10px;">' +
+              blockedCmds.map((bc) => '<div class="slop-item">BLOCKED CMD: ' + esc(bc.command + " " + (bc.args || []).join(" ")) + " — " + esc(bc.reason || "policy") + "</div>").join("") +
+            "</div>"
+          : "") +
+        (issues.length > 0
+          ? '<div class="alert-box alert-danger" style="margin-top:10px;"><strong>Integrity Issues:</strong> ' + issues.map(esc).join(" · ") + "</div>"
+          : "") +
+        (isoWarnings.length > 0
+          ? '<div class="alert-box alert-warn" style="margin-top:10px;"><strong>Isolation Notes:</strong> ' + isoWarnings.map(esc).join(" · ") + "</div>"
+          : "") +
+      "</details>"
+    );
+  }
+
   /* ------------------------------------------------------------------------
      Data Bootstrap & Server Detection
      ------------------------------------------------------------------------ */
@@ -582,6 +681,8 @@
           return series.detected_book_count || 0;
         case "slop":
           return slop.total_hits || 0;
+        case "isolation":
+          return isolationSortScore(r);
         case "composite":
           return sum.axis_mean == null ? -1 : sum.axis_mean;
         case "holistic":
@@ -686,6 +787,7 @@
             '<th data-sort="revision" class="' + (state.sortKey === "revision" ? "sorted" : "") + '">WN→Nov Rev' + sortArrow("revision") + "</th>" +
             '<th data-sort="books" class="' + (state.sortKey === "books" ? "sorted" : "") + '">20-Book' + sortArrow("books") + "</th>" +
             '<th data-sort="slop" class="' + (state.sortKey === "slop" ? "sorted" : "") + '">Anti-Slop' + sortArrow("slop") + "</th>" +
+            '<th data-sort="isolation" class="' + (state.sortKey === "isolation" ? "sorted" : "") + '">Isolation' + sortArrow("isolation") + "</th>" +
             '<th data-sort="composite" class="' + (state.sortKey === "composite" ? "sorted" : "") + '">Composite' + sortArrow("composite") + "</th>" +
             '<th data-sort="holistic" class="' + (state.sortKey === "holistic" ? "sorted" : "") + '">Holistic' + sortArrow("holistic") + "</th>" +
           "</tr></thead>" +
@@ -786,6 +888,7 @@
           '<span class="badge badge-cyan">' + esc(cfg.tier || "unknown") + "</span>" +
           '<span class="badge">' + esc(cfg.research_mode || "—") + "</span>" +
           statusBadge((run.scorecard && run.scorecard.status) || "unreviewed") +
+          isolationBadge(run) +
           (run.is_example ? '<span class="badge badge-violet">fixture</span>' : "") +
           (slop.total_hits > 0
             ? '<span class="badge badge-rose">' + slop.total_hits + " slop flag(s)</span>"
@@ -857,6 +960,7 @@
         '<td>' + (slop.total_hits > 0
           ? '<span class="badge badge-rose">' + slop.total_hits + " flag(s)</span>"
           : '<span class="badge badge-emerald">CLEAN</span>') + "</td>" +
+        "<td>" + isolationBadge(run) + "</td>" +
         '<td class="mono">' + fmtScore(sum.axis_mean) + "</td>" +
         '<td class="mono text-gold" style="font-weight:700;">' + fmtScore(sum.holistic_taste_score) +
           (sum.would_read_book_2 === true ? ' <span class="badge badge-emerald" style="margin-left:4px;">B2✓</span>' : "") +
@@ -896,6 +1000,7 @@
               '<span class="badge">' + esc(cfg.tier || "unknown") + " tier</span>" +
               '<span class="badge">' + esc(cfg.research_mode || "—") + " research</span>" +
               statusBadge((run.scorecard && run.scorecard.status) || "unreviewed") +
+              isolationBadge(run) +
               (run.is_example ? '<span class="badge badge-violet">synthetic fixture</span>' : "") +
             "</div>" +
             '<h1 class="run-hero-title">' + esc(displayTitle(run)) + "</h1>" +
@@ -932,6 +1037,8 @@
             ? '<span class="badge ' + (sum.would_read_book_2 ? "badge-emerald" : "badge-rose") + '">Book 2?: ' + (sum.would_read_book_2 ? "Yes" : "No") + "</span>"
             : "") +
         "</div>" +
+
+        renderIsolationAuditDetails(insp.isolation) +
 
         (warnings.length > 0
           ? '<div class="alert-box alert-warn" style="margin-top:14px;"><strong>Inspector Warnings (' + warnings.length + "):</strong> " + warnings.map(esc).join(" · ") + "</div>"

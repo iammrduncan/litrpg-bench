@@ -468,4 +468,116 @@ test("JS assets pass node --check, markdown handles XSS/duplicate TOC/Constellat
     appSource.includes("webtoon-scroll-stage"),
     "Pillar 4 must include Webtoon / Manhwa vertical-scroll mode",
   );
+  assert.ok(
+    appSource.includes("renderIsolationAuditDetails"),
+    "Run inspector must render Isolation & Anti-Cheat Audit details",
+  );
+  assert.ok(
+    appSource.includes("Manual / Unverified"),
+    "Gallery must gracefully label runs without isolation-report.json",
+  );
+});
+
+test("buildGallery propagates sanitized isolation audit metadata into gallery-data.json", () => {
+  const tmp = makeTempDir("litrpg-gallery-isolation-");
+  try {
+    const runsDir = path.join(tmp, "runs");
+    const runCopy = path.join(runsDir, "sample-run");
+    fs.cpSync(SAMPLE_RUN_DIR, runCopy, { recursive: true });
+
+    const auditDir = path.join(runCopy, "audit");
+    fs.mkdirSync(auditDir, { recursive: true });
+    const isolationReport = {
+      schema_version: "1.0",
+      run_id: "sample-run",
+      created_at: "2026-01-15T12:00:00Z",
+      completed_at: "2026-01-15T12:12:00Z",
+      isolation_requested: "container",
+      backend: "podman",
+      container_enforced: true,
+      container_image: "litrpg-bench-fx-sandbox:latest",
+      research_mode: "offline",
+      endpoint_base_url: "http://127.0.0.1:11434/v1",
+      endpoint_protocol: "openai-chat-completions",
+      sandbox_root: "/tmp/secret-host-path/sandboxes/sample-run",
+      sandbox_repo: "/tmp/secret-host-path/sandboxes/sample-run/repo",
+      initial_commit_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      final_commit_sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      commit_count: 5,
+      root_commit_intact: true,
+      remotes_found: [],
+      zero_remotes: true,
+      git_allow_protocol: "none",
+      shimmed_commands: ["gh", "ssh", "scp", "sftp", "rsync"],
+      egress_allowed_count: 14,
+      egress_blocked_count: 1,
+      egress_allowed_hosts: ["127.0.0.1:11434"],
+      egress_blocked_hosts: ["github.com"],
+      blocked_commands_count: 1,
+      blocked_commands: [
+        {
+          timestamp: "2026-01-15T12:05:00Z",
+          command: "gh",
+          args: ["repo", "clone", "other/run"],
+          cwd: "/workspace",
+          reason: "anti-clone shim",
+        },
+      ],
+      fx_doctor: {
+        checked: true,
+        exit_code: 0,
+        pass_count: 8,
+        warn_count: 0,
+        fail_count: 0,
+      },
+      dry_run: false,
+      integrity_passed: true,
+      integrity_issues: [],
+      warnings: [],
+      git_bundle_path: "/tmp/secret-host-path/runs/sample-run/audit/workspace.bundle",
+    };
+    fs.writeFileSync(
+      path.join(auditDir, "isolation-report.json"),
+      JSON.stringify(isolationReport, null, 2),
+      "utf8",
+    );
+
+    const outDir = path.join(tmp, "site");
+    const summary = buildGallery({ runsDir, includeExamples: false, outDir });
+    const data = JSON.parse(fs.readFileSync(summary.data_json, "utf8")) as {
+      runs: Array<{
+        inspection: {
+          isolation: {
+            backend: string;
+            container_enforced: boolean;
+            sandbox_root: string;
+            sandbox_repo: string;
+            git_bundle_path: string | null;
+            egress_allowed_count: number;
+            egress_blocked_count: number;
+            egress_blocked_hosts: string[];
+            blocked_commands_count: number;
+            integrity_passed: boolean;
+          } | null;
+        };
+      }>;
+    };
+
+    const iso = data.runs[0].inspection.isolation;
+    assert.ok(iso, "expected inspection.isolation to propagate into gallery-data.json");
+    assert.equal(iso.backend, "podman");
+    assert.equal(iso.container_enforced, true);
+    assert.equal(iso.egress_allowed_count, 14);
+    assert.equal(iso.egress_blocked_count, 1);
+    assert.deepEqual(iso.egress_blocked_hosts, ["github.com"]);
+    assert.equal(iso.blocked_commands_count, 1);
+    assert.equal(iso.integrity_passed, true);
+
+    // Host absolute paths must be stripped down to basenames in public static output
+    assert.equal(iso.sandbox_root.includes("/tmp/secret-host-path"), false);
+    assert.equal(iso.sandbox_repo.includes("/tmp/secret-host-path"), false);
+    assert.equal(iso.git_bundle_path, "workspace.bundle");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

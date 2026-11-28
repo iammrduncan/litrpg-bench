@@ -48,17 +48,32 @@
     "provider": {
       "type": "string",
       "default": "",
-      "description": "Model provider (e.g., anthropic, openai, google, local)."
+      "description": "Model provider (e.g., openrouter, openai, anthropic, ollama, vllm)."
     },
     "agent_harness": {
       "type": "string",
       "default": "",
-      "description": "Agent harness / coding environment used to run the model."
+      "description": "Agent harness / coding environment used to run the model (e.g., fx.sh)."
     },
     "brief_file": {
       "type": "string",
       "default": "",
       "description": "Source brief path used to seed workspace/BRIEF.md."
+    },
+    "isolation_mode": {
+      "type": "string",
+      "enum": ["auto", "container", "local"],
+      "description": "Optional sandbox isolation mode requested for automated harness runs."
+    },
+    "endpoint": {
+      "type": "string",
+      "default": "",
+      "description": "Optional OpenAI-compatible API base URL used for the run."
+    },
+    "protocol": {
+      "type": "string",
+      "enum": ["openai-chat-completions", "openai-responses"],
+      "description": "Optional wire protocol used by fx.sh against the endpoint."
     },
     "notes": {
       "type": "string",

@@ -15,6 +15,7 @@
   },
   "files": [
     "src",
+    "docker",
     "schemas",
     "prompts",
     "examples",

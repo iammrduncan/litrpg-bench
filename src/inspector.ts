@@ -28,6 +28,7 @@ import type {
   EditorialEvolution,
   EditorialVerdict,
   InspectionReport,
+  IsolationReport,
   PillarId,
   PillarStatus,
   PlayableGameInspection,
@@ -1075,6 +1076,19 @@ export function inspectRun(
     };
   }
 
+  let isolationReport: IsolationReport | null = null;
+  const isoPath = path.join(runDir, "audit", "isolation-report.json");
+  if (fs.existsSync(isoPath) && fs.statSync(isoPath).isFile()) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(isoPath, "utf8")) as IsolationReport;
+      if (parsed && typeof parsed === "object") {
+        isolationReport = parsed;
+      }
+    } catch {
+      warnings.push("audit/isolation-report.json could not be parsed as JSON");
+    }
+  }
+
   const report: InspectionReport = {
     schema_version: SCHEMA_VERSION,
     inspected_at: utcNowIso(),
@@ -1137,6 +1151,7 @@ export function inspectRun(
     },
     playable_game: playableGame,
     anti_slop: antiSlop,
+    isolation: isolationReport,
   };
 
   if (write) {

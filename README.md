@@ -2,7 +2,7 @@
 
 > **An open-ended personal taste benchmark challenging AI agents across research, systems coding, programmatic art & manhwa/UI generation, playable HTML/JS 3D game development, and long-form creative writing — centered on Japanese Isekai Light Novels and Korean Webnovels/Manhwa (with comparative LitRPG rigor).**
 
-There is no single "right" answer and no automated AI judge. You hand a candidate model a **single self-contained brief**, let it operate autonomously as a miniature creative studio, inspect objective pre-flight telemetry, and then **read Book 1, compare its Webnovel → Light Novel revisions, run its tools, browse its holographic status windows & vertical manhwa panels, play its web game demo, and score it with your own taste.**
+There is no single "right" answer and no automated AI judge. You launch a candidate model inside an **isolated standalone git sandbox** via the built-in **`fx.sh` OpenAI-compatible runner** (or hand it the cold brief manually), watch it build live in the **ANSI TUI**, audit pre-flight telemetry & anti-cheat logs, and then **read Book 1, compare its Webnovel → Light Novel revisions, run its tools, browse its holographic status windows & vertical manhwa panels, play its web game demo, and score it with your own taste.**
 
 ---
 
@@ -14,7 +14,7 @@ Because a personal taste benchmark works best when its lens is honest upfront, `
 
 ## The Six Pillars
 
-Every candidate run starts cold from [`prompts/BRIEF.md`](prompts/BRIEF.md) (or [`prompts/BRIEF_QUICK.md`](prompts/BRIEF_QUICK.md)) inside its own sandboxed `workspace/` and must deliver **one cohesive IP** across six pillars:
+Every candidate run starts cold from [`prompts/BRIEF.md`](prompts/BRIEF.md) (or [`prompts/BRIEF_QUICK.md`](prompts/BRIEF_QUICK.md)) inside its own isolated `workspace/` and must deliver **one cohesive IP** across six pillars:
 
 1. **Genre Research & Craft Synthesis** — Dissect what makes breakout **Japanese Isekai Light Novels** and **Korean Webnovels/Manhwa** genuinely bingeable (with comparative Western LitRPG mechanical rigor), distilling actionable Design Principles.
 2. **Idea → Webnovel → Novel Pipeline** — Present an explicit **Creative Thesis**, draft serialized webnovel chapters, and execute authentic **WN → Light Novel structural & prose revision** into a unified Volume 1 (tightening arc boundaries, pruning stat walls into sleek Delta-Windows, adding banter/breathing room or POV interludes, planting foreshadowing).
@@ -27,7 +27,7 @@ Every candidate run starts cold from [`prompts/BRIEF.md`](prompts/BRIEF.md) (or 
 
 ## Quickstart (Zero Runtime Dependencies — Node.js 22.18+ Native TypeScript)
 
-Requires **Node.js `>=22.18.0`** — runs strict TypeScript natively with **zero third-party runtime dependencies** (`node src/cli.ts ...`, `npm run cli -- ...`, or `npm link` for global `litrpg-bench`):
+Requires **Node.js `>=22.18.0`** — runs strict TypeScript natively with **zero third-party runtime dependencies** (`node src/cli.ts ...`, `npm run cli -- ...`, or `npm link` for global `litrpg-bench`).
 
 ### 1. Try the Built-In Sample Fixture & Taste Review Gallery
 
@@ -44,30 +44,53 @@ node src/cli.ts score examples/sample-run --validate
 node src/cli.ts serve --include-examples
 ```
 
-*(You can also run via `npm run cli -- inspect examples/sample-run` or link the bin with `npm link` to invoke `litrpg-bench` directly.)*
+### 2. Run an Isolated Model via `fx.sh` + Any OpenAI-Compatible Endpoint (Live TUI)
 
-### 2. Run a Real Candidate Model Benchmark
+`litrpg-bench run` defaults to **fail-closed container isolation (`--isolation container`)**, launching [`fx.sh`](https://fx.sh) natively inside a non-root Podman/Docker image (`docker/Containerfile.fx-sandbox`, zero host `fx` mount) with **`--network=none`** kernel network isolation, a **host-side Unix-socket LLM reverse proxy** that injects Bearer auth strictly on the host (**zero API keys ever enter the container**), a **fresh standalone git repo outside `litrpg-bench`**, `GIT_ALLOW_PROTOCOL=none`, anti-clone shims (`gh`/`ssh`/`scp`/`sftp`/`rsync`), an optional blocklist egress proxy in `web` mode, and ephemeral `HOME`/`FX_HOME` state — while letting the agent freely write code, run tests/simulators, and make local git commits. See [`docs/ISOLATION_AND_HARNESS.md`](docs/ISOLATION_AND_HARNESS.md) for the full threat model and OpenRouter/Ollama/vLLM/LiteLLM examples.
 
 ```bash
-# 1. Scaffold a new run workspace (tiers: quick | standard | marathon; research: web | offline)
-node src/cli.ts init-run claude-run-1 \
-  --model claude-opus-4 \
-  --provider anthropic \
-  --agent claude-code \
+# 1. Build the reproducible Podman/Docker sandbox image once (use --no-cache to pull latest fx.sh)
+node src/cli.ts sandbox-build
+
+# 2. Verify sandbox + fx doctor + proxy + shims with zero LLM cost
+node src/cli.ts run dry-check \
+  --model test-model \
+  --base-url http://127.0.0.1:11434/v1 \
+  --auth none \
+  --tier quick \
+  --research-mode offline \
+  --dry-run
+
+# 3. Run a real model against any OpenAI-compatible endpoint with Live Split-Pane TUI
+export OPENROUTER_API_KEY="sk-or-..."
+node src/cli.ts run sonnet-std-1 \
+  --model anthropic/claude-sonnet-4 \
+  --provider openrouter \
+  --base-url https://openrouter.ai/api/v1 \
+  --auth bearer \
+  --api-key-env OPENROUTER_API_KEY \
   --tier standard \
-  --research-mode web
+  --research-mode offline \
+  --command-timeout 120 \
+  --ui tui
 
-# 2. Point your AI agent at runs/claude-run-1/workspace/ and tell it to read and execute BRIEF.md autonomously.
+# Optional: attach a Live TUI watcher from a second terminal
+node src/cli.ts watch runs/sonnet-std-1
 
-# 3. Extract static pre-flight telemetry -> runs/claude-run-1/inspection.json
-node src/cli.ts inspect runs/claude-run-1 --write
-
-# 4. Launch the interactive Taste Review Gallery to read Book 1, inspect diffs/manhwa panels/code,
-#    toggle Blind Mode, compare runs side-by-side, play the embedded 3D game, and save scores to scorecard.json
+# 4. Inspect telemetry + Isolation Audit and launch the Taste Review Gallery
+node src/cli.ts inspect runs/sonnet-std-1 --write
 node src/cli.ts serve --runs-dir runs --include-examples
+node src/cli.ts score runs/sonnet-std-1 --validate --render-md
+```
 
-# 5. Export a clean Markdown review summary -> runs/claude-run-1/REVIEW.md
-node src/cli.ts score runs/claude-run-1 --validate --render-md
+### 3. Manual / Bring-Your-Own-Harness Workflow
+
+```bash
+# Scaffold runs/<run-id>/ with a fresh standalone git workspace/, BRIEF.md, and manifest.template.json
+node src/cli.ts init-run manual-run-1 --model claude-opus-4 --provider anthropic --tier standard --research-mode web
+
+# Point any external coding agent at runs/manual-run-1/workspace/ to execute BRIEF.md,
+# then inspect, serve gallery, and score as above.
 ```
 
 ---
@@ -88,10 +111,13 @@ Every tier covers **all 6 pillars** on the exact same `workspace/manifest.json` 
 
 | Command (`node src/cli.ts ...` or `litrpg-bench ...`) | Purpose | Key Flags |
 | :--- | :--- | :--- |
-| `init-run <run-id>` | Scaffold `runs/<run-id>/` with `run-config.json`, `scorecard.json`, `workspace/BRIEF.md`, and `manifest.template.json` | `--model` *(required)*, `--provider`, `--agent`, `--tier quick\|standard\|marathon`, `--research-mode web\|offline`, `--runs-dir`, `--notes`, `--force` |
-| `inspect <run-dir>` | Validate schemas & compute static pre-flight telemetry (zero auto-scores, zero untrusted code execution) | `--write` *(saves `inspection.json`)*, `--json` |
+| `run <run-id>` | Run a candidate autonomously via `fx.sh` against any OpenAI-compatible endpoint inside a `--network=none` container + Unix-socket proxy + standalone git sandbox with live TUI | `--model`, `--base-url` *(required)*, `--protocol openai-chat-completions\|openai-responses`, `--auth bearer\|none`, `--api-key-env`, `--provider`, `--context-window`, `--max-output-tokens`, `--tier quick\|standard\|marathon`, `--research-mode offline\|web`, `--isolation container\|auto\|local` *(default: `container`)*, `--require-container`, `--auto-build`, `--sandbox-image`, `--sandbox-root`, `--runs-dir`, `--block-domain`, `--ui tui\|fx\|plain`, `--interactive`, `--effort`, `--max-steps`, `--command-timeout`, `--permission-mode auto\|full-access`, `--allow-host-full-access`, `--memory`, `--cpus`, `--pids-limit`, `--notes`, `--force`, `--dry-run`, `--keep-sandbox` |
+| `watch <run-dir>` | Live ANSI TUI watcher for any active or completed run (or single snapshot via `--once`) | `--sandbox-dir`, `--interval`, `--once` |
+| `sandbox-build` | Build the reproducible non-root `docker/Containerfile.fx-sandbox` container image installing latest `fx.sh` natively (Podman or Docker) | `--runtime auto\|podman\|docker`, `--tag`, `--no-cache` |
+| `init-run <run-id>` | Scaffold `runs/<run-id>/` with `run-config.json`, `scorecard.json`, and a fresh standalone git `workspace/` containing `BRIEF.md` & `manifest.template.json` | `--model` *(required)*, `--provider`, `--agent`, `--tier quick\|standard\|marathon`, `--research-mode web\|offline`, `--runs-dir`, `--notes`, `--no-git`, `--force` |
+| `inspect <run-dir>` | Validate schemas, attach `audit/isolation-report.json` (if present), & compute static pre-flight telemetry (zero auto-scores, zero untrusted code execution) | `--write` *(saves `inspection.json`)*, `--json` |
 | `score <run-dir>` | Initialize, validate, display, or render `scorecard.json` | `--init`, `--validate`, `--render-md` *(writes `REVIEW.md`)*, `--force` |
-| `build-gallery` | Build static offline-capable Taste Review Gallery (`site/index.html` + bundled run assets) | `--runs-dir`, `--include-examples`, `--out-dir` |
+| `build-gallery` | Build static offline-capable Taste Review Gallery (`site/index.html` + bundled run assets + Isolation Audit badges) | `--runs-dir`, `--include-examples`, `--out-dir` |
 | `serve` | Build (unless `--no-build`) and serve the interactive gallery locally with live `POST /api/scorecard/<run_id>` persistence | `--runs-dir`, `--include-examples`, `--out-dir`, `--host`, `--port`, `--no-build` |
 
 Global flags: `-v, --version`, `-h, --help`.
@@ -107,7 +133,7 @@ Global flags: `-v, --version`, `-h, --help`.
 
 ## Thin Output Contract & Human Taste Scoring
 
-Candidate agents enjoy **total creative and architectural freedom** inside `runs/<run-id>/workspace/` (choosing their own premise, subgenre blend, System rules, programming languages, visual pipeline, 3D/2D engine, and folder layout). They only write one thin discovery index — **`workspace/manifest.json`** — mapping 11 safe workspace-relative paths (`research`, `idea_pitch`, `webnovel_dir`, `novel_dir`, `series_outline`, `character_dossiers`, `book1_entrypoint`, `story_engine_dir`, `art_and_status_dir`, `game_simulator_dir`, `playable_game_html`).
+Candidate agents enjoy **total creative and architectural freedom** inside their isolated `workspace/` (choosing their own premise, subgenre blend, System rules, programming languages, visual pipeline, 3D/2D engine, and folder layout). They only write one thin discovery index — **`workspace/manifest.json`** — mapping 11 safe workspace-relative paths (`research`, `idea_pitch`, `webnovel_dir`, `novel_dir`, `series_outline`, `character_dossiers`, `book1_entrypoint`, `story_engine_dir`, `art_and_status_dir`, `game_simulator_dir`, `playable_game_html`).
 
 Human reviewers evaluate each run in `scorecard.json` across **8 anchored axes (0–10)** — `genre_research_insight`, `editorial_evolution`, `story_engine_engineering`, `art_ui_and_simulation`, `playable_game_demo`, `series_and_character_architecture`, `book1_prose_and_hook`, and `cross_pillar_cohesion` — paired with an **independent `holistic_taste_score`**, behavioral litmus checks (`would_read_book_2`, `would_play_full_game`), `standout_moments[]`, and `slop_penalties[]`.
 
@@ -120,33 +146,40 @@ litrpg-bench/
 ├── package.json                      # Zero-runtime-dep ESM TypeScript package (Node >=22.18.0)
 ├── tsconfig.json                     # Strict erasable-syntax TS config (typecheck)
 ├── tsconfig.build.json               # Build config emitting dist/ + declarations
+├── docker/
+│   └── Containerfile.fx-sandbox      # Reproducible non-root Podman/Docker sandbox image with fx.sh
 ├── prompts/
-│   ├── BRIEF.md                      # Flagship cold-handout directive (standard & marathon)
-│   ├── BRIEF_QUICK.md                # Sprint-tier cold-handout directive (quick)
+│   ├── BRIEF.md                      # Hermetic cold-handout directive (standard & marathon)
+│   ├── BRIEF_QUICK.md                # Hermetic sprint-tier cold-handout directive (quick)
 │   └── BRIEF_SPEC.md                 # Prompt-engineering rationale & customization guide
 ├── docs/
 │   ├── BENCHMARK_DESIGN.md           # Full framework architecture, tiers & telemetry philosophy
+│   ├── ISOLATION_AND_HARNESS.md      # Threat model, anti-cheat isolation, fx.sh runner & Live TUI guide
 │   ├── EXPECTED_OUTCOMES.md          # Deliverable anatomy, D-to-S quality spectrum & 9-part Slop Taxonomy
 │   ├── TASTE_RUBRIC.md               # 1-to-1 human reviewer guide for scorecard.json
 │   └── research/
 │       ├── genre-anatomy.md          # Deep research: JP Isekai LN, KR Webnovels/Manhwa & comparative LitRPG
 │       └── taste-benchmarks.md       # Deep research: Taste benchmarks & long-horizon agent evals
 ├── schemas/
-│   ├── run-config.schema.json        # Run metadata & tier/mode contract
+│   ├── run-config.schema.json        # Run metadata, tier/mode & isolation metadata contract
 │   ├── run-manifest.schema.json      # Candidate workspace/manifest.json thin contract
 │   └── scorecard.schema.json         # Human taste scorecard contract
 ├── src/
-│   ├── types.ts                      # Shared TypeScript interfaces & contracts
+│   ├── types.ts                      # Shared TypeScript interfaces (incl. IsolationReport & TUI contracts)
 │   ├── config.ts                     # Constants, rubric axes, pillars, tier targets & run discovery
 │   ├── schemas.ts                    # Draft 2020-12 structural validators & safe-path checks
-│   ├── init-run.ts                   # Workspace scaffolding & BRIEF.md rendering
-│   ├── inspector.ts                  # Static pre-flight telemetry, WN->Novel diff & anti-slop scanner
+│   ├── init-run.ts                   # Workspace scaffolding, standalone git init & BRIEF.md rendering
+│   ├── egress-proxy.ts               # Host-side HTTP/HTTPS CONNECT allowlist/blocklist proxy & audit log
+│   ├── isolation.ts                  # External standalone git sandbox, shims, scrubbed env & post-run audit
+│   ├── fx-runner.ts                  # fx.sh OpenAI-compatible runner (container/local + dry-run + harvest)
+│   ├── tui.ts                        # Zero-dependency live ANSI split-pane dashboard & `watch` monitor
+│   ├── inspector.ts                  # Static pre-flight telemetry, isolation audit loader & anti-slop scanner
 │   ├── scoring.ts                    # Scorecard summary computation & REVIEW.md renderer
 │   ├── cli.ts                        # Zero-dependency CLI entrypoint
 │   ├── gallery.ts                    # Static Taste Review Gallery builder & local HTTP persistence server
-│   └── gallery-assets/               # Offline-ready HTML/CSS/ES2020 JS gallery UI (incl. Blind Mode & Comparator)
+│   └── gallery-assets/               # Offline-ready HTML/CSS/ES2020 JS gallery UI (Blind Mode, Audit badges)
 ├── examples/sample-run/              # Synthetic JP LN / KR Manhwa reference fixture (TS tools + playable game)
-├── tests/                            # node:test suite (schemas, inspector, cli, gallery)
+├── tests/                            # node:test suite (schemas, inspector, cli, gallery, isolation, tui)
 └── ROADMAP.md                        # Upcoming milestones & open design questions
 ```
 
