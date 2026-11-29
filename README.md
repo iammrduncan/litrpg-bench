@@ -49,7 +49,8 @@ node src/cli.ts serve --include-examples
 `litrpg-bench run` defaults to **fail-closed container isolation (`--isolation container`)**, launching [`fx.sh`](https://fx.sh) natively inside a non-root Podman/Docker image (`docker/Containerfile.fx-sandbox`, zero host `fx` mount) with **`--network=none`** kernel network isolation, a **host-side Unix-socket LLM reverse proxy** that injects Bearer auth strictly on the host (**zero API keys ever enter the container**), a **fresh standalone git repo outside `litrpg-bench`**, `GIT_ALLOW_PROTOCOL=none`, anti-clone shims (`gh`/`ssh`/`scp`/`sftp`/`rsync`), an optional blocklist egress proxy in `web` mode, and ephemeral `HOME`/`FX_HOME` state — while letting the agent freely write code, run tests/simulators, and make local git commits.
 
 ```bash
-# 1. Build the reproducible Podman/Docker sandbox image once (use --no-cache to pull latest fx.sh)
+# 1. Build the reproducible Podman/Docker sandbox image once (pre-installs latest fx, claude,
+#    codex, opencode & gemini; pass --no-cache anytime to pull the newest harness releases)
 node src/cli.ts sandbox-build
 
 # 2. Verify sandbox + fx doctor + proxy + shims with zero LLM cost
@@ -78,39 +79,40 @@ node src/cli.ts run sonnet-std-1 \
 node src/cli.ts watch runs/sonnet-std-1
 ```
 
-### 3. Track B — ToS-Compliant Interactive First-Party Agents (`agy`, `claude-code`, `codex`, `opencode`)
+### 3. Track B — ToS-Compliant Interactive First-Party Agents (`agy`, `claude-code`, `codex`, `opencode`, `gemini`)
 
-Want to benchmark **Antigravity (`agy` + `/swarm /goal`)**, **Claude Code (`claude` + `/goal`)**, **Codex (`codex` + `/goal`)**, or **OpenCode (`opencode`)** using your own first-party subscription cleanly within provider Terms of Service? `sandbox-start` provisions the same isolated standalone git repo outside `litrpg-bench` + anti-clone guardrails + an agent-tailored `KICKOFF_PROMPT.txt` (kept outside the candidate's repo); you log in interactively yourself, paste the prompt, watch live via `watch`, and run `sandbox-export` to audit & harvest into `runs/<run-id>/`:
+Want to benchmark **Claude Code (`claude` + `/goal`)**, **Codex (`codex` + `/goal`)**, **OpenCode (`opencode`)**, **Gemini CLI (`gemini`)**, or **Antigravity (`agy` + `/swarm /goal`)** using your own first-party subscription cleanly within provider Terms of Service?
+
+The container sandbox image (`docker/Containerfile.fx-sandbox`) pre-installs the latest **`fx`**, **`claude`** (`@anthropic-ai/claude-code`), **`codex`** (`@openai/codex`), **`opencode`** (`opencode-ai`), and **`gemini`** (`@google/gemini-cli`) globally—so entering with `--isolation container` drops you straight into `/workspace` with every CLI harness ready to run (and rebuild anytime via `node src/cli.ts sandbox-build --no-cache`). Use `--isolation local` when running host-installed tools like `agy`:
 
 ```bash
-# Example: Antigravity (`agy` -> `/swarm /goal`), Claude Code (`claude-code` -> `/goal`),
-# Codex (`codex` -> `/goal`), OpenCode (`opencode`), or `generic`
-node src/cli.ts sandbox-start agy-gemini-1 \
-  --agent agy \
-  --model gemini-4 \
-  --provider google \
+# 1. Provision isolated standalone git sandbox + tailored kickoff prompt
+#    (presets: agy -> /swarm /goal, claude-code -> /goal, codex -> /goal, opencode, generic)
+node src/cli.ts sandbox-start claude-opus-1 \
+  --agent claude-code \
+  --model claude-opus-4 \
+  --provider anthropic \
   --tier standard \
-  --research-mode web
+  --research-mode web \
+  --isolation container \
+  --enter
 
-# Enter the guarded sandbox shell (or open the printed sandbox_repo path in agy),
-# log in yourself, and paste runs/agy-gemini-1/KICKOFF_PROMPT.txt
-node src/cli.ts sandbox-enter agy-gemini-1 --print-prompt
+# 2. INSIDE the container shell (/workspace): run `claude` (or `codex`, `opencode`, `gemini`, `fx`),
+#    log in interactively via your own account, and paste the printed KICKOFF_PROMPT.txt.
+#    (In a second host terminal, watch live: `node src/cli.ts watch runs/claude-opus-1`)
 
-# Watch live progress from a second terminal (auto-discovers the active sandbox!)
-node src/cli.ts watch runs/agy-gemini-1
-
-# When the agent finishes, run the full integrity audit, export workspace/, and inspect:
-node src/cli.ts sandbox-export agy-gemini-1
+# 3. Type `exit` to leave the sandbox shell, then BACK ON THE HOST run audit & export:
+node src/cli.ts sandbox-export claude-opus-1
 ```
 
 Then compare Track A and Track B runs side-by-side in the Taste Review Gallery (complete with `FX` vs `INTERACTIVE` Isolation Audit badges):
 
 ```bash
 node src/cli.ts serve --runs-dir runs --include-examples
-node src/cli.ts score runs/agy-gemini-1 --validate --render-md
+node src/cli.ts score runs/claude-opus-1 --validate --render-md
 ```
 
-See [`docs/ISOLATION_AND_HARNESS.md`](docs/ISOLATION_AND_HARNESS.md) for the full threat model, OpenRouter/Ollama/vLLM/LiteLLM recipes, step-by-step guides for `agy`/`claude-code`/`codex`/`opencode`, and `container` vs. `local` security boundaries.
+See [`docs/ISOLATION_AND_HARNESS.md`](docs/ISOLATION_AND_HARNESS.md) for the full threat model, OpenRouter/Ollama/vLLM/LiteLLM recipes, step-by-step guides for `claude-code`/`codex`/`opencode`/`gemini`/`agy`, and `container` vs. `local` security boundaries.
 
 *(For a bare manual workspace without external sandboxing, `node src/cli.ts init-run <run-id> --model <model>` scaffolds `runs/<run-id>/workspace/` with a standalone git baseline.)*
 
@@ -137,7 +139,7 @@ Every tier covers **all 6 pillars** on the exact same `workspace/manifest.json` 
 | `sandbox-enter <run-id-or-dir>` | **Track B:** Open a guarded local or `--network=none` container shell inside an active interactive sandbox | `--runs-dir`, `--isolation container\|local`, `--sandbox-image`, `--block-domain`, `--print-prompt` |
 | `sandbox-export <run-id-or-dir>` | **Track B:** Run post-run integrity audit (`manual-interactive`), harvest `workspace/` + `workspace.bundle`, run `inspect --write`, and clean up temp sandbox | `--runs-dir`, `--keep-sandbox` |
 | `watch <run-dir>` | Live ANSI TUI watcher for any active or completed run (auto-discovers active Track B sandboxes from `audit/sandbox-session.json`; single snapshot via `--once`) | `--sandbox-dir`, `--interval`, `--once` |
-| `sandbox-build` | Build the reproducible non-root `docker/Containerfile.fx-sandbox` container image installing latest `fx.sh` natively (Podman or Docker) | `--runtime auto\|podman\|docker`, `--tag`, `--no-cache` |
+| `sandbox-build` | Build the reproducible non-root `docker/Containerfile.fx-sandbox` container image pre-installing latest `fx`, `claude`, `codex`, `opencode` & `gemini` (Podman or Docker) | `--runtime auto\|podman\|docker`, `--tag`, `--no-cache` |
 | `init-run <run-id>` | Scaffold `runs/<run-id>/` with `run-config.json`, `scorecard.json`, and a fresh standalone git `workspace/` containing `BRIEF.md` & `manifest.template.json` | `--model` *(required)*, `--provider`, `--agent`, `--tier quick\|standard\|marathon`, `--research-mode web\|offline`, `--runs-dir`, `--notes`, `--no-git`, `--force` |
 | `inspect <run-dir>` | Validate schemas, attach `audit/isolation-report.json` (if present), & compute static pre-flight telemetry (zero auto-scores, zero untrusted code execution) | `--write` *(saves `inspection.json`)*, `--json` |
 | `score <run-dir>` | Initialize, validate, display, or render `scorecard.json` | `--init`, `--validate`, `--render-md` *(writes `REVIEW.md`)*, `--force` |
@@ -171,7 +173,7 @@ litrpg-bench/
 ├── tsconfig.json                     # Strict erasable-syntax TS config (typecheck)
 ├── tsconfig.build.json               # Build config emitting dist/ + declarations
 ├── docker/
-│   └── Containerfile.fx-sandbox      # Reproducible non-root Podman/Docker sandbox image with fx.sh
+│   └── Containerfile.fx-sandbox      # Reproducible non-root Podman/Docker image (fx, claude, codex, opencode, gemini)
 ├── prompts/
 │   ├── BRIEF.md                      # Hermetic cold-handout directive (standard & marathon)
 │   ├── BRIEF_QUICK.md                # Hermetic sprint-tier cold-handout directive (quick)

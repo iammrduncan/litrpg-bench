@@ -41,7 +41,7 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
   └── Hardened Container Boundary (`podman`/`docker` via docker/Containerfile.fx-sandbox)
         • `--network=none` (zero raw internet routes — impossible to bypass by unsetting HTTP_PROXY!)
         • Non-root `bench` user (UID 10001), `--cap-drop=ALL`, `--security-opt=no-new-privileges`, cgroups
-        • Installs latest `fx.sh` natively inside image (`/usr/local/bin/fx`; never mounts host `fx`)
+        • Pre-installs latest `fx`, `claude`, `codex`, `opencode`, `gemini` natively (zero host mounts)
         • `/opt/litrpg-sandbox/entrypoint.mjs` bridges `127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock`
           and `127.0.0.1:18080 -> /run/litrpg-proxy/egress.sock`
         • `/workspace` = fresh standalone `git init -b main` repo (ONLY BRIEF.md + manifest.template.json)
@@ -52,7 +52,13 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
 ### Layer-by-Layer Enforcement Details
 
 1. **Container-First Filesystem, Kernel Network & Privilege Hardening (`docker/Containerfile.fx-sandbox`):**
-   - Reproducible non-root (`bench`) image bundling Node 22, Python 3, `git`, `curl`, `ripgrep`, `jq`, and the **latest `fx.sh` installed natively inside the image** (`/usr/local/bin/fx`)—never mounting or depending on the host's `fx` binary.
+   - Reproducible non-root (`bench`) image bundling Node 22, Python 3, `git`, `curl`, `ripgrep`, `jq`, and the **latest versions of all 5 major CLI harnesses installed natively inside the image** (`/usr/local/bin`):
+     - **`fx`** (`fx.sh`)
+     - **`claude`** (`@anthropic-ai/claude-code`)
+     - **`codex`** (`@openai/codex`)
+     - **`opencode`** (`opencode-ai`)
+     - **`gemini`** (`@google/gemini-cli`)
+   - Never mounts or depends on host CLI binaries. Rebuild anytime with `node src/cli.ts sandbox-build --no-cache` to pull the newest harness releases.
    - Runs with **`--network=none`**, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, and cgroup resource limits (`--memory`, `--cpus`, `--pids-limit`).
    - Mounts **only** the candidate's fresh `repo/` at `/workspace`, ephemeral `home/` at `/fx-home`, `audit/` at `/audit`, and `/run/litrpg-proxy` for Unix socket bridges—so the host `litrpg-bench` repo, `examples/`, `docs/`, sibling `runs/`, and host `$HOME` physically do not exist inside the container.
    - Track A (`run`) fails closed by default (`--isolation container`) if the image isn't built yet, instructing you to run `node src/cli.ts sandbox-build` (or pass `--auto-build`, or explicitly opt into `--isolation local`).
@@ -90,11 +96,11 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
 
 ### Step 1: Build (or Refresh) the Sandbox Container Image
 
-Build `litrpg-bench-fx-sandbox:latest` once (auto-detects `podman` or `docker`). Use `--no-cache` anytime to pull the freshest `fx.sh` release into the image:
+Build `litrpg-bench-fx-sandbox:latest` once (auto-detects `podman` or `docker`). Use `--no-cache` anytime to pull the freshest `fx`, `claude`, `codex`, `opencode`, and `gemini` releases into the image:
 
 ```bash
 node src/cli.ts sandbox-build
-# Pull latest fx.sh release without cache or pick an explicit runtime/tag:
+# Pull latest harness releases without cache or pick an explicit runtime/tag:
 node src/cli.ts sandbox-build --runtime podman --tag litrpg-bench-fx-sandbox:latest --no-cache
 ```
 
@@ -224,66 +230,75 @@ node src/cli.ts watch runs/agy-gemini-std
 node src/cli.ts sandbox-export agy-gemini-std
 ```
 
-#### 2. Claude Code (`claude` + `/goal`)
+#### 2. Claude Code (`claude` + `/goal`) — Pre-Installed Inside Container!
 ```bash
-# 1. Start sandbox & drop directly into the guarded interactive shell (--enter)
+# ON THE HOST: start container sandbox & drop straight into /workspace (--enter)
 node src/cli.ts sandbox-start claude-opus-std \
   --agent claude-code \
   --model claude-opus-4 \
   --provider anthropic \
   --tier standard \
   --research-mode web \
+  --isolation container \
   --enter
-# Inside the guarded shell: run `claude`, authenticate interactively via your own account,
-# and paste runs/claude-opus-std/KICKOFF_PROMPT.txt (/goal ...)
 
-# 2. (Optional, second terminal) Watch progress live
+# INSIDE the container shell (/workspace):
+#   1. Run `claude` (pre-installed inside the image) and authenticate interactively via your own account.
+#   2. Paste the printed KICKOFF_PROMPT.txt (`/goal ...`).
+#   3. When finished, quit `claude` and type `exit` to return to your host terminal.
+
+# (Optional, second HOST terminal) Watch progress live:
 node src/cli.ts watch runs/claude-opus-std
 
-# 3. Exit the shell when complete, then audit & export:
+# BACK ON THE HOST (after `exit` from container shell): audit & export into runs/claude-opus-std/
 node src/cli.ts sandbox-export claude-opus-std
 ```
+*(Prefer your host-installed `claude` binary/login? Omit `--isolation container` to use the default `--isolation local` guarded shell.)*
 
-#### 3. Codex (`codex` + `/goal`)
+#### 3. Codex (`codex` + `/goal`) — Pre-Installed Inside Container!
 ```bash
-# Local guarded shell (default --isolation local — uses your host-installed `codex` binary & login):
+# ON THE HOST: container-isolated interactive shell (`codex` pre-installed, `--network=none` +
+# host `egress.sock` blocking GitHub/GitLab/competing repos while allowing OpenAI HTTPS auth/APIs)
 node src/cli.ts sandbox-start codex-gpt5-std \
   --agent codex \
   --model gpt-5 \
   --provider openai \
   --tier standard \
   --research-mode web \
-  --enter
-# Inside the guarded shell: run `codex`, log in interactively if prompted, and paste KICKOFF_PROMPT.txt (/goal ...)
-
-# Optional: Container-isolated interactive shell (install/login inside ephemeral `/fx-home`,
-# --network=none + host egress.sock blocking GitHub/GitLab/competing repos while allowing provider HTTPS):
-node src/cli.ts sandbox-enter codex-gpt5-std \
   --isolation container \
-  --block-domain pastebin.com \
-  --print-prompt
+  --enter
 
-# Export & inspect once done:
+# INSIDE the container shell (/workspace): run `codex`, log in interactively, paste KICKOFF_PROMPT.txt (`/goal ...`),
+# then `exit` when done. (Or re-enter later with extra blocked domains:
+# `node src/cli.ts sandbox-enter codex-gpt5-std --isolation container --block-domain pastebin.com --print-prompt`)
+
+# BACK ON THE HOST (after `exit`): audit & export into runs/codex-gpt5-std/
 node src/cli.ts sandbox-export codex-gpt5-std
 ```
 
-#### 4. OpenCode (`opencode`)
+#### 4. OpenCode (`opencode`) & Gemini CLI (`gemini`) — Pre-Installed Inside Container!
 ```bash
+# OpenCode (`--agent opencode`) or Gemini CLI (`--agent generic --provider google`):
 node src/cli.ts sandbox-start opencode-std \
   --agent opencode \
   --model claude-sonnet-4 \
   --tier standard \
   --research-mode web \
+  --isolation container \
   --enter
-# Inside the guarded shell: launch `opencode`, select/log into your provider interactively,
-# and paste runs/opencode-std/KICKOFF_PROMPT.txt
 
-# Watch live from a second terminal, then export:
+# INSIDE the container shell (/workspace): launch `opencode` (or `gemini` / `fx`),
+# authenticate interactively, paste the printed KICKOFF_PROMPT.txt, then type `exit`.
+
+# (Second HOST terminal) Watch live, then BACK ON THE HOST after `exit` run export:
 node src/cli.ts watch runs/opencode-std
 node src/cli.ts sandbox-export opencode-std
 ```
 
-> **Local vs. Container Mode in Track B:** `sandbox-start` defaults to `--isolation local` so your host-installed first-party binaries (`agy`, `claude`, `codex`, `opencode`) and native interactive logins work immediately inside a guarded subshell (`cwd: sandbox_repo`, `GIT_ALLOW_PROTOCOL=none`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `shim-bin` prepended to `PATH`, `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` stripped). Pass `--isolation container` on `sandbox-start` or `sandbox-enter` whenever your first-party CLI is installed/available inside the container image and you want full OS mount-namespace + `--network=none` + `egress.sock` enforcement!
+> **Where to Run What (`Inside Container` vs. `Back on Host`):**
+> - **Inside the sandbox shell (`/workspace`):** Run your chosen pre-installed agent CLI (`claude`, `codex`, `opencode`, `gemini`, or `fx`), log in interactively, and paste `KICKOFF_PROMPT.txt`. `node src/cli.ts` is **not** inside `/workspace` because the host `litrpg-bench` repo is intentionally unmounted!
+> - **Back on the host (after `exit`):** Run `node src/cli.ts sandbox-export <run-id>` (and `watch` from a second host terminal) from your `litrpg-bench` checkout to audit commits/egress, harvest `workspace/`, and run `inspect`.
+> - **Local vs. Container Mode in Track B:** `sandbox-start` defaults to `--isolation local` so host-installed tools (such as `agy`) and existing host logins work immediately inside a guarded subshell (`GIT_ALLOW_PROTOCOL=none`, `shim-bin` first on `PATH`, `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` stripped). Pass `--isolation container` whenever using the pre-installed container harnesses (`claude`, `codex`, `opencode`, `gemini`, `fx`) for full OS mount-namespace + `--network=none` + `egress.sock` enforcement!
 
 ---
 
@@ -306,7 +321,7 @@ Security transparency matters. Know **exactly** what `--isolation container` gua
 
 | Protection Vector | `container` Mode *(Track A Default — `podman` / `docker`)* | `local` Mode *(Track B Default / Track A Explicit Opt-In)* |
 | :--- | :--- | :--- |
-| **Agent Binary & Auth** | Track A: latest `fx.sh` installed natively inside container (zero host `fx` mount). Track B: ephemeral `/fx-home` keeps CLI logins scoped to the sandbox. | Uses host-installed `fx` / `agy` / `claude` / `codex` / `opencode` binaries and native host interactive logins. |
+| **Agent Binary & Auth** | Pre-installs latest `fx`, `claude`, `codex`, `opencode`, and `gemini` natively inside the container image (zero host binary mounts). Ephemeral `/fx-home` keeps interactive logins scoped to the sandbox. | Uses host-installed `fx` / `agy` / `claude` / `codex` / `opencode` / `gemini` binaries and native host interactive logins. |
 | **Host Filesystem & Sibling Runs Isolation** | **OS-Enforced** (mount namespace—`litrpg-bench`, sibling `runs/`, host `$HOME` do not exist inside container) | **Not OS-Enforced** (a script reading absolute host paths allowed by your UID can still access them) |
 | **Network Isolation (`offline` & `web`)** | **Kernel-Enforced `--network=none`** (zero raw internet routes! Track A `offline` mounts ONLY `llm.sock`; Track A `web` & Track B mount `egress.sock` blocklist proxy—impossible to bypass by unsetting `HTTP_PROXY` or opening raw sockets) | Track A: best-effort `HTTP_PROXY`/`HTTPS_PROXY` (raw sockets ignoring proxy env vars are not firewall-blocked on host). Track B local: relies on host network + git/shim anti-clone guardrails so native first-party OAuth/apps work seamlessly. |
 | **API Key Protection** | **Zero API Keys Inside Container** (Track A injects `Authorization: Bearer` strictly on the host via `llm.sock`) | Track A injects Bearer auth on host TCP reverse proxy; Track B strips `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` while preserving your native first-party interactive login. |

@@ -14,6 +14,7 @@ import { runCli } from "../src/cli.ts";
 import { isolatedGitEnv } from "../src/isolation.ts";
 import {
   buildLocalInteractiveEnv,
+  formatSandboxEnterBanner,
   loadSandboxSession,
   renderKickoffPrompt,
 } from "../src/manual-sandbox.ts";
@@ -349,7 +350,19 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
       assert.equal(startContainer.code, 0, startContainer.stderr);
 
       const downgradeRunDir = path.join(runsDir, "downgrade-run");
-      assert.equal(loadSandboxSession(downgradeRunDir).isolation_mode, "container");
+      const containerSession = loadSandboxSession(downgradeRunDir);
+      assert.equal(containerSession.isolation_mode, "container");
+
+      // Verify container enter banner clearly separates in-container harnesses vs host sandbox-export
+      const banner = formatSandboxEnterBanner(
+        containerSession,
+        downgradeRunDir,
+        "container",
+      );
+      assert.match(banner, /pre-installed harnesses: claude, codex, opencode, gemini, fx/);
+      assert.match(banner, /`claude`/);
+      assert.match(banner, /type `exit`.*HOST:/s);
+      assert.ok(banner.includes(`sandbox-export ${downgradeRunDir}`));
 
       const enterLocal = await captureCli([
         "sandbox-enter",

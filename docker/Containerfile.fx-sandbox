@@ -1,5 +1,7 @@
-# Reproducible kernel-isolated execution sandbox for litrpg-bench using fx.sh
-# - Installs the latest fx.sh natively inside the image (never mounts host fx binary)
+# Reproducible kernel-isolated execution sandbox for litrpg-bench
+# - Pre-installs latest major coding agent CLI harnesses natively inside the image:
+#     fx (fx.sh), claude (@anthropic-ai/claude-code), codex (@openai/codex),
+#     opencode (opencode-ai), gemini (@google/gemini-cli)
 # - Runs non-root with --network=none and zero API keys inside the container
 # - Bridges localhost TCP ports inside the container to host-side Unix domain sockets:
 #     127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock    (host-side LLM reverse proxy; injects Bearer auth on host)
@@ -35,8 +37,20 @@ RUN curl -fsSL "${FX_INSTALL_URL}" | bash \
          chmod 0755 /usr/local/bin/fx; \
        else \
          echo "fx binary not found after install" >&2 && exit 1; \
-       fi \
-    && /usr/local/bin/fx --version
+       fi
+
+# Install latest major interactive coding agent CLI harnesses globally into /usr/local/bin
+RUN npm install -g \
+      @anthropic-ai/claude-code@latest \
+      @openai/codex@latest \
+      opencode-ai@latest \
+      @google/gemini-cli@latest \
+    && npm cache clean --force \
+    && printf 'fx: ' && /usr/local/bin/fx --version \
+    && printf 'claude: ' && claude --version \
+    && printf 'codex: ' && codex --version \
+    && printf 'opencode: ' && opencode --version \
+    && printf 'gemini: ' && gemini --version
 
 # Create explicit non-root bench user (UID/GID 10001 avoids colliding with node:1000)
 RUN groupadd --gid "${BENCH_GID}" bench \

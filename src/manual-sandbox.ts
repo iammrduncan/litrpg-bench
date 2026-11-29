@@ -318,13 +318,57 @@ export async function startInteractiveSandbox(
   return result;
 }
 
+const AGENT_CLI_COMMAND: Readonly<Record<AgentPreset, string>> = {
+  agy: "gemini (or open sandbox repo on host in Antigravity `agy`)",
+  "claude-code": "claude",
+  codex: "codex",
+  opencode: "opencode",
+  generic: "claude | codex | opencode | gemini | fx",
+};
+
+const CONTAINER_HARNESSES = "claude, codex, opencode, gemini, fx";
+
+function resolveRunTargetArg(runId: string, runDir: string): string {
+  return path.resolve("runs", runId) === path.resolve(runDir)
+    ? runId
+    : runDir;
+}
+
+export function formatSandboxEnterBanner(
+  session: SandboxSessionState,
+  runDir: string,
+  isolation: "container" | "local",
+): string {
+  const exportTarget = resolveRunTargetArg(session.run_id, runDir);
+  const recommended = AGENT_CLI_COMMAND[session.agent_preset];
+  if (isolation === "container") {
+    return [
+      `[litrpg-bench] Entering CONTAINER sandbox for ${session.run_id} (${session.agent_preset}) at /workspace`,
+      `[litrpg-bench] Guardrails active: --network=none + egress proxy (blocks github/gitlab/bitbucket/huggingface), GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync.`,
+      `[litrpg-bench] Inside container — pre-installed harnesses: ${CONTAINER_HARNESSES}`,
+      `[litrpg-bench]   1) Run your agent inside /workspace (e.g. \`${recommended}\`), sign in natively, and paste KICKOFF_PROMPT.txt.`,
+      `[litrpg-bench]   2) When finished, type \`exit\` to leave the container, then run on the HOST:`,
+      `[litrpg-bench]        node src/cli.ts sandbox-export ${exportTarget}`,
+      "",
+    ].join("\n");
+  }
+  return [
+    `[litrpg-bench] Entered isolated LOCAL sandbox for ${session.run_id} (${session.agent_preset}) at ${session.sandbox_repo}`,
+    "[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset.",
+    `[litrpg-bench] Inside this shell — run your agent (e.g. \`${recommended}\`) and paste KICKOFF_PROMPT.txt.`,
+    `[litrpg-bench] When finished, type \`exit\` and run on the host: node src/cli.ts sandbox-export ${exportTarget}`,
+    "",
+  ].join("\n");
+}
+
 export function formatSandboxStartGuide(result: SandboxStartResult): string {
   const s = result.session;
   const hint = AGENT_LAUNCH_HINTS[s.agent_preset];
-  const runTargetArg =
-    path.resolve("runs", s.run_id) === path.resolve(result.run_dir)
-      ? s.run_id
-      : result.run_dir;
+  const runTargetArg = resolveRunTargetArg(s.run_id, result.run_dir);
+  const containerLine =
+    s.isolation_mode === "container"
+      ? `     Pre-installed inside container shell: ${CONTAINER_HARNESSES}`
+      : `     (Tip: use \`--isolation container\` for a kernel-isolated shell with ${CONTAINER_HARNESSES} pre-installed.)`;
   const lines = [
     `=== litrpg-bench Interactive Sandbox Ready: ${s.run_id} ===`,
     `Agent Preset:  ${s.agent_preset} | Model: ${s.model} | Tier: ${s.tier} | Research: ${s.research_mode}`,
@@ -341,13 +385,14 @@ export function formatSandboxStartGuide(result: SandboxStartResult): string {
     `  1. ${hint}`,
     `     Or drop into the guarded shell directly:`,
     `       node src/cli.ts sandbox-enter ${runTargetArg}${s.isolation_mode === "container" ? " --isolation container" : ""}`,
-    "  2. Copy & paste the tailored kickoff prompt below into your agent session:",
+    containerLine,
+    "  2. Inside the sandbox, sign in via your agent CLI and paste the kickoff prompt below:",
     "  --- BEGIN KICKOFF_PROMPT.txt ---",
     result.kickoff_prompt,
     "  --- END KICKOFF_PROMPT.txt ---",
-    "  3. (Optional) Watch progress live in a second terminal:",
+    "  3. (Optional) Watch progress live in a second host terminal:",
     `       node src/cli.ts watch ${result.run_dir}`,
-    "  4. When your agent finishes, audit & export deliverables back to runs/:",
+    "  4. When your agent finishes, type `exit` (if inside a shell) and run on the HOST to audit & export:",
     `       node src/cli.ts sandbox-export ${runTargetArg}`,
   ];
   return lines.join("\n");
@@ -474,6 +519,8 @@ export async function enterInteractiveSandbox(
       pidsLimit: options.pidsLimit,
     });
 
+    process.stdout.write(formatSandboxEnterBanner(session, runDir, "container"));
+
     try {
       return await new Promise<number>((resolve) => {
         const child = spawn(runtime, args, {
@@ -498,10 +545,7 @@ export async function enterInteractiveSandbox(
   // Local guarded subshell preserving host CLI logins while enforcing anti-clone git/PATH guardrails
   const shellBin = process.env.SHELL || "/bin/bash";
   const env = buildLocalInteractiveEnv(session);
-  process.stdout.write(
-    `[litrpg-bench] Entered isolated sandbox for ${session.run_id} (${session.agent_preset}) at ${session.sandbox_repo}\n` +
-      "[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset.\n",
-  );
+  process.stdout.write(formatSandboxEnterBanner(session, runDir, "local"));
 
   return await new Promise<number>((resolve) => {
     const child = spawn(shellBin, ["-i"], {
