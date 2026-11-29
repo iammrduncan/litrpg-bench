@@ -5,7 +5,7 @@
 `litrpg-bench` solves this across **two first-class execution tracks** sharing the exact same isolated fresh-git sandbox, anti-clone guardrails, live `watch` TUI, post-run integrity audit (`audit/isolation-report.json`), and Taste Review Gallery:
 
 - **Track A — Automated OpenAI-Compatible Runner (`fx.sh`):** Launch local models (Ollama/vLLM), OpenRouter, LiteLLM, or OpenAI-compatible gateways end-to-end via `node src/cli.ts run ...` inside a `--network=none` container with zero API keys inside the sandbox.
-- **Track B — ToS-Compliant Interactive First-Party Agent Sandboxes (`sandbox-start` → manual login & kickoff → `sandbox-export`):** Evaluate **Antigravity (`agy` + `/swarm /goal`)**, **Claude Code (`claude` + `/goal`)**, **Codex (`codex` + `/goal`)**, **OpenCode (`opencode`)**, or any custom CLI/IDE agent while 100% respecting provider Terms of Service (you log in interactively yourself—never automating or scraping subscription credentials) and keeping full standalone-git isolation, anti-clone guardrails, live TUI watching, and post-run integrity auditing.
+- **Track B — ToS-Compliant Interactive First-Party Agent Sandboxes (`sandbox-start` → manual login & kickoff → `sandbox-export`):** Evaluate **Antigravity (`agy` + `/swarm /goal`)**, **Claude Code (`claude` + `/goal`)**, **Codex (`codex` + `/goal`)**, **OpenCode (`opencode`)**, **Oh My Pi (`omp`)**, **Gemini CLI (`gemini`)**, or any custom CLI/IDE agent while 100% respecting provider Terms of Service (you log in interactively yourself—never automating or scraping subscription credentials) and keeping full standalone-git isolation, anti-clone guardrails, live TUI watching, and post-run integrity auditing.
 
 ---
 
@@ -41,7 +41,7 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
   └── Hardened Container Boundary (`podman`/`docker` via docker/Containerfile.fx-sandbox)
         • `--network=none` (zero raw internet routes — impossible to bypass by unsetting HTTP_PROXY!)
         • Non-root `bench` user (UID 10001), `--cap-drop=ALL`, `--security-opt=no-new-privileges`, cgroups
-        • Pre-installs latest `fx`, `claude`, `codex`, `opencode`, `gemini` natively (zero host mounts)
+        • Pre-installs latest `fx`, `claude`, `codex`, `opencode`, `omp`, `gemini` natively (zero host mounts)
         • `/opt/litrpg-sandbox/entrypoint.mjs` bridges `127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock`
           and `127.0.0.1:18080 -> /run/litrpg-proxy/egress.sock`
         • `/workspace` = fresh standalone `git init -b main` repo (ONLY BRIEF.md + manifest.template.json)
@@ -52,13 +52,14 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
 ### Layer-by-Layer Enforcement Details
 
 1. **Container-First Filesystem, Kernel Network & Privilege Hardening (`docker/Containerfile.fx-sandbox`):**
-   - Reproducible non-root (`bench`) image bundling Node 22, Python 3, `git`, `curl`, `ripgrep`, `jq`, and the **latest versions of all 5 major CLI harnesses installed natively inside the image** (`/usr/local/bin`):
+   - Reproducible non-root (`bench`) image bundling Node 22, Python 3, `git`, `curl`, `ripgrep`, `jq`, and the **latest versions of all 6 major CLI harnesses installed natively inside the image** (`/usr/local/bin`):
      - **`fx`** (`fx.sh`)
      - **`claude`** (`@anthropic-ai/claude-code`)
      - **`codex`** (`@openai/codex`)
      - **`opencode`** (`opencode-ai`)
+     - **`omp`** (Oh My Pi via `https://omp.sh/install`)
      - **`gemini`** (`@google/gemini-cli`)
-   - Never mounts or depends on host CLI binaries. Rebuild anytime with `node src/cli.ts sandbox-build --no-cache` to pull the newest harness releases.
+   - Never mounts or depends on host CLI binaries. Rebuild anytime with `npm run cli -- sandbox-build --no-cache` to pull the newest harness releases.
    - Runs with **`--network=none`**, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, and cgroup resource limits (`--memory`, `--cpus`, `--pids-limit`).
    - Mounts **only** the candidate's fresh `repo/` at `/workspace`, ephemeral `home/` at `/fx-home`, `audit/` at `/audit`, and `/run/litrpg-proxy` for Unix socket bridges—so the host `litrpg-bench` repo, `examples/`, `docs/`, sibling `runs/`, and host `$HOME` physically do not exist inside the container.
    - Track A (`run`) fails closed by default (`--isolation container`) if the image isn't built yet, instructing you to run `node src/cli.ts sandbox-build` (or pass `--auto-build`, or explicitly opt into `--isolation local`).
@@ -82,7 +83,7 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
    - Track A sets **both** `HOME` and `FX_HOME` (`0700` `.fx/` directory + `0600` `settings.json`), `FX_DISABLE_KEYCHAIN=1`, `FX_SKIP_ONBOARDING=1`, `FX_NO_OPEN_BROWSER=1`, `FX_AUTO_UPGRADE=0`, `FX_PROVIDER=bench`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, and strips host tokens (`GITHUB_TOKEN`, `GH_TOKEN`, `SSH_AUTH_SOCK`, `AWS_*`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, etc.).
 7. **Post-Run Harvest & Integrity Audit (`runs/<run-id>/audit/`):**
    - Both Track A (`run`) and Track B (`sandbox-export`) harvest the finished workspace cleanly back into `runs/<run-id>/workspace/`, export `audit/workspace.bundle` and `audit/git-commits.log`, and write `audit/isolation-report.json` recording:
-     - `execution_mode` (`"fx-automated"` | `"manual-interactive"`), `agent_preset` (`"fx.sh"` | `"agy"` | `"claude-code"` | `"codex"` | `"opencode"` | `"generic"`)
+     - `execution_mode` (`"fx-automated"` | `"manual-interactive"`), `agent_preset` (`"fx.sh"` | `"agy"` | `"claude-code"` | `"codex"` | `"opencode"` | `"omp"` | `"generic"`)
      - `backend` (`podman` | `docker` | `local`), `container_enforced`, `container_image`
      - `initial_commit_sha`, `final_commit_sha`, `commit_count`, `root_commit_intact`
      - `remotes_found` and `zero_remotes`
@@ -96,7 +97,7 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
 
 ### Step 1: Build (or Refresh) the Sandbox Container Image
 
-Build `litrpg-bench-fx-sandbox:latest` once (auto-detects `podman` or `docker`). Use `--no-cache` anytime to pull the freshest `fx`, `claude`, `codex`, `opencode`, and `gemini` releases into the image:
+Build `litrpg-bench-fx-sandbox:latest` once (auto-detects `podman` or `docker`). Use `--no-cache` anytime to pull the freshest `fx`, `claude`, `codex`, `opencode`, `omp`, and `gemini` releases into the image:
 
 ```bash
 node src/cli.ts sandbox-build
@@ -189,7 +190,7 @@ By default, `run` passes `--permission-mode auto` to `fx`. Passing `--permission
 
 ---
 
-## 4. Track B — ToS-Compliant Interactive First-Party Agents (`agy`, `claude-code`, `codex`, `opencode`)
+## 4. Track B — ToS-Compliant Interactive First-Party Agents (`agy`, `claude-code`, `codex`, `opencode`, `omp`)
 
 Many flagship coding agents are accessed through first-party apps/CLIs and consumer subscriptions whose Terms of Service forbid headless credential automation or third-party token scraping. **Track B** gives you a 100% ToS-compliant, isolated workflow in three commands:
 
@@ -205,6 +206,7 @@ Many flagship coding agents are accessed through first-party apps/CLIs and consu
 | **`claude-code`** | `/goal` | Launches Claude Code's goal loop against `BRIEF.md` inside the isolated repo. |
 | **`codex`** | `/goal` | Launches Codex's goal loop against `BRIEF.md` inside the isolated repo. |
 | **`opencode`** | *(none)* | Clean autonomous goal prompt directing OpenCode to read `BRIEF.md`, build all 6 pillars, self-test, and commit locally. |
+| **`omp`** | *(none)* | Clean autonomous goal prompt tailored for **Oh My Pi (`omp`)** to read `BRIEF.md`, build all 6 pillars, self-test, and commit locally. |
 | **`generic`** | *(none)* | Agent-agnostic autonomous prompt (override any preset's prefix via `--prompt-prefix "<text>"`). |
 
 ### Step-by-Step Recipes for Each First-Party Agent
@@ -276,29 +278,29 @@ node src/cli.ts sandbox-start codex-gpt5-std \
 node src/cli.ts sandbox-export codex-gpt5-std
 ```
 
-#### 4. OpenCode (`opencode`) & Gemini CLI (`gemini`) — Pre-Installed Inside Container!
+#### 4. Oh My Pi (`omp`), OpenCode (`opencode`) & Gemini CLI (`gemini`) — Pre-Installed Inside Container!
 ```bash
-# OpenCode (`--agent opencode`) or Gemini CLI (`--agent generic --provider google`):
-node src/cli.ts sandbox-start opencode-std \
-  --agent opencode \
+# Oh My Pi (`--agent omp`), OpenCode (`--agent opencode`), or Gemini CLI (`--agent generic --provider google`):
+npm run cli -- sandbox-start omp-std \
+  --agent omp \
   --model claude-sonnet-4 \
   --tier standard \
   --research-mode web \
   --isolation container \
   --enter
 
-# INSIDE the container shell (/workspace): launch `opencode` (or `gemini` / `fx`),
+# INSIDE the container shell (/workspace): launch `omp` (or `opencode` / `gemini` / `fx`),
 # authenticate interactively, paste the printed KICKOFF_PROMPT.txt, then type `exit`.
 
 # (Second HOST terminal) Watch live, then BACK ON THE HOST after `exit` run export:
-node src/cli.ts watch runs/opencode-std
-node src/cli.ts sandbox-export opencode-std
+npm run cli -- watch runs/omp-std
+npm run cli -- sandbox-export omp-std
 ```
 
 > **Where to Run What (`Inside Container` vs. `Back on Host`):**
-> - **Inside the sandbox shell (`/workspace`):** Run your chosen pre-installed agent CLI (`claude`, `codex`, `opencode`, `gemini`, or `fx`), log in interactively, and paste `KICKOFF_PROMPT.txt`. `node src/cli.ts` is **not** inside `/workspace` because the host `litrpg-bench` repo is intentionally unmounted!
-> - **Back on the host (after `exit`):** Run `node src/cli.ts sandbox-export <run-id>` (and `watch` from a second host terminal) from your `litrpg-bench` checkout to audit commits/egress, harvest `workspace/`, and run `inspect`.
-> - **Local vs. Container Mode in Track B:** `sandbox-start` defaults to `--isolation local` so host-installed tools (such as `agy`) and existing host logins work immediately inside a guarded subshell (`GIT_ALLOW_PROTOCOL=none`, `shim-bin` first on `PATH`, `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` stripped). Pass `--isolation container` whenever using the pre-installed container harnesses (`claude`, `codex`, `opencode`, `gemini`, `fx`) for full OS mount-namespace + `--network=none` + `egress.sock` enforcement!
+> - **Inside the sandbox shell (`/workspace`):** Run your chosen pre-installed agent CLI (`claude`, `codex`, `opencode`, `omp`, `gemini`, or `fx`), log in interactively, and paste `KICKOFF_PROMPT.txt`. `npm run cli` / `node src/cli.ts` is **not** inside `/workspace` because the host `litrpg-bench` repo is intentionally unmounted!
+> - **Back on the host (after `exit`):** Run `npm run cli -- sandbox-export <run-id>` (and `watch` from a second host terminal) from your `litrpg-bench` checkout to audit commits/egress, harvest `workspace/`, and run `inspect`.
+> - **Local vs. Container Mode in Track B:** `sandbox-start` defaults to `--isolation local` so host-installed tools (such as `agy`) and existing host logins work immediately inside a guarded subshell (`GIT_ALLOW_PROTOCOL=none`, `shim-bin` first on `PATH`, `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` stripped). Pass `--isolation container` whenever using the pre-installed container harnesses (`claude`, `codex`, `opencode`, `omp`, `gemini`, `fx`) for full OS mount-namespace + `--network=none` + `egress.sock` enforcement!
 
 ---
 
@@ -321,7 +323,7 @@ Security transparency matters. Know **exactly** what `--isolation container` gua
 
 | Protection Vector | `container` Mode *(Track A Default — `podman` / `docker`)* | `local` Mode *(Track B Default / Track A Explicit Opt-In)* |
 | :--- | :--- | :--- |
-| **Agent Binary & Auth** | Pre-installs latest `fx`, `claude`, `codex`, `opencode`, and `gemini` natively inside the container image (zero host binary mounts). Ephemeral `/fx-home` keeps interactive logins scoped to the sandbox. | Uses host-installed `fx` / `agy` / `claude` / `codex` / `opencode` / `gemini` binaries and native host interactive logins. |
+| **Agent Binary & Auth** | Pre-installs latest `fx`, `claude`, `codex`, `opencode`, `omp`, and `gemini` natively inside the container image (zero host binary mounts). Ephemeral `/fx-home` keeps interactive logins scoped to the sandbox. | Uses host-installed `fx` / `agy` / `claude` / `codex` / `opencode` / `omp` / `gemini` binaries and native host interactive logins. |
 | **Host Filesystem & Sibling Runs Isolation** | **OS-Enforced** (mount namespace—`litrpg-bench`, sibling `runs/`, host `$HOME` do not exist inside container) | **Not OS-Enforced** (a script reading absolute host paths allowed by your UID can still access them) |
 | **Network Isolation (`offline` & `web`)** | **Kernel-Enforced `--network=none`** (zero raw internet routes! Track A `offline` mounts ONLY `llm.sock`; Track A `web` & Track B mount `egress.sock` blocklist proxy—impossible to bypass by unsetting `HTTP_PROXY` or opening raw sockets) | Track A: best-effort `HTTP_PROXY`/`HTTPS_PROXY` (raw sockets ignoring proxy env vars are not firewall-blocked on host). Track B local: relies on host network + git/shim anti-clone guardrails so native first-party OAuth/apps work seamlessly. |
 | **API Key Protection** | **Zero API Keys Inside Container** (Track A injects `Authorization: Bearer` strictly on the host via `llm.sock`) | Track A injects Bearer auth on host TCP reverse proxy; Track B strips `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` while preserving your native first-party interactive login. |

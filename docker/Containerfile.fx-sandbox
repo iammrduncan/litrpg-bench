@@ -1,7 +1,7 @@
 # Reproducible kernel-isolated execution sandbox for litrpg-bench
 # - Pre-installs latest major coding agent CLI harnesses natively inside the image:
 #     fx (fx.sh), claude (@anthropic-ai/claude-code), codex (@openai/codex),
-#     opencode (opencode-ai), gemini (@google/gemini-cli)
+#     opencode (opencode-ai), omp (oh-my-pi), gemini (@google/gemini-cli)
 # - Runs non-root with --network=none and zero API keys inside the container
 # - Bridges localhost TCP ports inside the container to host-side Unix domain sockets:
 #     127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock    (host-side LLM reverse proxy; injects Bearer auth on host)
@@ -15,6 +15,7 @@
 FROM node:22-bookworm-slim
 
 ARG FX_INSTALL_URL=https://fx.sh/setup.sh
+ARG OMP_INSTALL_URL=https://omp.sh/install
 ARG BENCH_UID=10001
 ARG BENCH_GID=10001
 
@@ -27,6 +28,8 @@ RUN apt-get update \
         python3 \
         python3-venv \
         ripgrep \
+        unzip \
+        xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Install latest fx.sh natively inside the container image for non-root execution
@@ -39,6 +42,20 @@ RUN curl -fsSL "${FX_INSTALL_URL}" | bash \
          echo "fx binary not found after install" >&2 && exit 1; \
        fi
 
+# Install latest Oh My Pi (omp) standalone binary into /usr/local/bin/omp
+RUN curl -fsSL "${OMP_INSTALL_URL}" | sh \
+    && if [ -x /root/.local/bin/omp ]; then \
+         install -m 0755 /root/.local/bin/omp /usr/local/bin/omp; \
+       elif [ -x /root/.omp/bin/omp ]; then \
+         install -m 0755 /root/.omp/bin/omp /usr/local/bin/omp; \
+       elif [ -x /usr/local/bin/omp ]; then \
+         chmod 0755 /usr/local/bin/omp; \
+       elif command -v omp >/dev/null 2>&1; then \
+         install -m 0755 "$(command -v omp)" /usr/local/bin/omp; \
+       else \
+         echo "omp binary not found after install" >&2 && exit 1; \
+       fi
+
 # Install latest major interactive coding agent CLI harnesses globally into /usr/local/bin
 RUN npm install -g \
       @anthropic-ai/claude-code@latest \
@@ -47,6 +64,7 @@ RUN npm install -g \
       @google/gemini-cli@latest \
     && npm cache clean --force \
     && printf 'fx: ' && /usr/local/bin/fx --version \
+    && printf 'omp: ' && /usr/local/bin/omp --version \
     && printf 'claude: ' && claude --version \
     && printf 'codex: ' && codex --version \
     && printf 'opencode: ' && opencode --version \

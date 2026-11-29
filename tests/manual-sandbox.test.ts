@@ -40,7 +40,7 @@ async function captureCli(argv: string[]): Promise<{
 }
 
 describe("Kickoff prompt presets (Track B interactive agents)", () => {
-  it("generates tailored prefixes for all 5 presets and honors custom --prompt-prefix", () => {
+  it("generates tailored prefixes for all 6 presets (including omp) and honors custom --prompt-prefix", () => {
     const agy = renderKickoffPrompt({
       agent: "agy",
       tier: "standard",
@@ -74,6 +74,14 @@ describe("Kickoff prompt presets (Track B interactive agents)", () => {
     });
     assert.equal(opencode.startsWith("/"), false);
 
+    const omp = renderKickoffPrompt({
+      agent: "omp",
+      tier: "standard",
+      researchMode: "web",
+    });
+    assert.equal(omp.startsWith("/"), false);
+    assert.match(omp, /BRIEF\.md/);
+
     const generic = renderKickoffPrompt({
       agent: "generic",
       tier: "standard",
@@ -82,7 +90,7 @@ describe("Kickoff prompt presets (Track B interactive agents)", () => {
     assert.equal(generic.startsWith("/"), false);
 
     const custom = renderKickoffPrompt({
-      agent: "opencode",
+      agent: "omp",
       tier: "quick",
       researchMode: "web",
       promptPrefix: "/custom-loop",
@@ -123,12 +131,16 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
       assert.match(startRes.stdout, /\/swarm \/goal/);
       const expectedRunDir = path.join(runsDir, "agy-test-run");
       assert.ok(
-        startRes.stdout.includes(`sandbox-enter ${expectedRunDir}`),
-        "custom --runs-dir should be preserved in sandbox-enter command",
+        startRes.stdout.includes(`npm run cli -- sandbox-enter ${expectedRunDir}`),
+        "custom --runs-dir and npm run cli -- should be used in sandbox-enter command",
       );
       assert.ok(
-        startRes.stdout.includes(`sandbox-export ${expectedRunDir}`),
-        "custom --runs-dir should be preserved in sandbox-export command",
+        startRes.stdout.includes(`npm run cli -- watch ${expectedRunDir}`),
+        "npm run cli -- should be used in watch command",
+      );
+      assert.ok(
+        startRes.stdout.includes(`npm run cli -- sandbox-export ${expectedRunDir}`),
+        "custom --runs-dir and npm run cli -- should be used in sandbox-export command",
       );
 
       const runDir = path.join(runsDir, "agy-test-run");
@@ -353,16 +365,24 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
       const containerSession = loadSandboxSession(downgradeRunDir);
       assert.equal(containerSession.isolation_mode, "container");
 
-      // Verify container enter banner clearly separates in-container harnesses vs host sandbox-export
+      // Verify container enter banner clearly separates in-container harnesses (including omp) vs host sandbox-export
       const banner = formatSandboxEnterBanner(
         containerSession,
         downgradeRunDir,
         "container",
       );
-      assert.match(banner, /pre-installed harnesses: claude, codex, opencode, gemini, fx/);
+      assert.match(banner, /pre-installed harnesses: claude, codex, opencode, omp, gemini, fx/);
       assert.match(banner, /`claude`/);
       assert.match(banner, /type `exit`.*HOST:/s);
-      assert.ok(banner.includes(`sandbox-export ${downgradeRunDir}`));
+      assert.ok(banner.includes(`npm run cli -- sandbox-export ${downgradeRunDir}`));
+
+      // Verify omp preset banner recommends `omp`
+      const ompBanner = formatSandboxEnterBanner(
+        { ...containerSession, agent_preset: "omp" },
+        downgradeRunDir,
+        "container",
+      );
+      assert.match(ompBanner, /`omp`/);
 
       const enterLocal = await captureCli([
         "sandbox-enter",

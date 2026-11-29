@@ -35,6 +35,7 @@ export const AGENT_PRESETS: readonly AgentPreset[] = [
   "claude-code",
   "codex",
   "opencode",
+  "omp",
   "generic",
 ];
 

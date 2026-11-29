@@ -61,6 +61,7 @@ const DEFAULT_AGENT_PREFIXES: Readonly<Record<AgentPreset, string>> = {
   "claude-code": "/goal",
   codex: "/goal",
   opencode: "",
+  omp: "",
   generic: "",
 };
 
@@ -72,6 +73,8 @@ const AGENT_LAUNCH_HINTS: Readonly<Record<AgentPreset, string>> = {
     "Enter via `sandbox-enter` (or `cd <sandbox_repo>`), launch `codex`, sign in via official OpenAI login, and paste KICKOFF_PROMPT.txt.",
   opencode:
     "Enter via `sandbox-enter` (or `cd <sandbox_repo>`), launch `opencode`, configure your provider auth interactively, and paste KICKOFF_PROMPT.txt.",
+  omp:
+    "Enter via `sandbox-enter` (or `cd <sandbox_repo>`), launch `omp` (Oh My Pi), sign in natively, and paste KICKOFF_PROMPT.txt.",
   generic:
     "Enter via `sandbox-enter` (or open `<sandbox_repo>` in your agent), sign in natively, and paste KICKOFF_PROMPT.txt.",
 };
@@ -323,10 +326,11 @@ const AGENT_CLI_COMMAND: Readonly<Record<AgentPreset, string>> = {
   "claude-code": "claude",
   codex: "codex",
   opencode: "opencode",
-  generic: "claude | codex | opencode | gemini | fx",
+  omp: "omp",
+  generic: "claude | codex | opencode | omp | gemini | fx",
 };
 
-const CONTAINER_HARNESSES = "claude, codex, opencode, gemini, fx";
+const CONTAINER_HARNESSES = "claude, codex, opencode, omp, gemini, fx";
 
 function resolveRunTargetArg(runId: string, runDir: string): string {
   return path.resolve("runs", runId) === path.resolve(runDir)
@@ -348,7 +352,7 @@ export function formatSandboxEnterBanner(
       `[litrpg-bench] Inside container — pre-installed harnesses: ${CONTAINER_HARNESSES}`,
       `[litrpg-bench]   1) Run your agent inside /workspace (e.g. \`${recommended}\`), sign in natively, and paste KICKOFF_PROMPT.txt.`,
       `[litrpg-bench]   2) When finished, type \`exit\` to leave the container, then run on the HOST:`,
-      `[litrpg-bench]        node src/cli.ts sandbox-export ${exportTarget}`,
+      `[litrpg-bench]        npm run cli -- sandbox-export ${exportTarget}`,
       "",
     ].join("\n");
   }
@@ -356,7 +360,7 @@ export function formatSandboxEnterBanner(
     `[litrpg-bench] Entered isolated LOCAL sandbox for ${session.run_id} (${session.agent_preset}) at ${session.sandbox_repo}`,
     "[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset.",
     `[litrpg-bench] Inside this shell — run your agent (e.g. \`${recommended}\`) and paste KICKOFF_PROMPT.txt.`,
-    `[litrpg-bench] When finished, type \`exit\` and run on the host: node src/cli.ts sandbox-export ${exportTarget}`,
+    `[litrpg-bench] When finished, type \`exit\` and run on the host: npm run cli -- sandbox-export ${exportTarget}`,
     "",
   ].join("\n");
 }
@@ -384,16 +388,16 @@ export function formatSandboxStartGuide(result: SandboxStartResult): string {
     "Next Steps (100% ToS-Compliant Manual Login):",
     `  1. ${hint}`,
     `     Or drop into the guarded shell directly:`,
-    `       node src/cli.ts sandbox-enter ${runTargetArg}${s.isolation_mode === "container" ? " --isolation container" : ""}`,
+    `       npm run cli -- sandbox-enter ${runTargetArg}${s.isolation_mode === "container" ? " --isolation container" : ""}`,
     containerLine,
     "  2. Inside the sandbox, sign in via your agent CLI and paste the kickoff prompt below:",
     "  --- BEGIN KICKOFF_PROMPT.txt ---",
     result.kickoff_prompt,
     "  --- END KICKOFF_PROMPT.txt ---",
     "  3. (Optional) Watch progress live in a second host terminal:",
-    `       node src/cli.ts watch ${result.run_dir}`,
+    `       npm run cli -- watch ${result.run_dir}`,
     "  4. When your agent finishes, type `exit` (if inside a shell) and run on the HOST to audit & export:",
-    `       node src/cli.ts sandbox-export ${runTargetArg}`,
+    `       npm run cli -- sandbox-export ${runTargetArg}`,
   ];
   return lines.join("\n");
 }

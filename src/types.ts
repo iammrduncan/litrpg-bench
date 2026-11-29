@@ -13,7 +13,13 @@ export type IsolationBackend = "podman" | "docker" | "local";
 export type RunUiMode = "tui" | "fx" | "plain";
 export type FxPermissionMode = "auto" | "full-access";
 export type RunPhase = "PREPARING" | "RUNNING" | "AUDITING" | "COMPLETED" | "FAILED";
-export type AgentPreset = "agy" | "claude-code" | "codex" | "opencode" | "generic";
+export type AgentPreset =
+  | "agy"
+  | "claude-code"
+  | "codex"
+  | "opencode"
+  | "omp"
+  | "generic";
 export type ExecutionMode = "fx-automated" | "manual-interactive";
 export type SandboxSessionStatus = "active" | "exported";
 
