@@ -8,11 +8,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { RESEARCH_MODES, TIERS, VERSION } from "./config.ts";
+import { AGENT_PRESETS, RESEARCH_MODES, TIERS, VERSION } from "./config.ts";
 import { buildSandboxImage, runWithFx } from "./fx-runner.ts";
 import { initRun } from "./init-run.ts";
 import { inspectRun } from "./inspector.ts";
 import { DEFAULT_SANDBOX_IMAGE } from "./isolation.ts";
+import {
+  enterInteractiveSandbox,
+  exportInteractiveSandbox,
+  formatSandboxStartGuide,
+  startInteractiveSandbox,
+} from "./manual-sandbox.ts";
 import { validateJsonFile, validateScorecard } from "./schemas.ts";
 import {
   computeScorecardSummary,
@@ -21,6 +27,7 @@ import {
   writeReviewMarkdown,
 } from "./scoring.ts";
 import type {
+  AgentPreset,
   BuildGalleryOptions,
   BuildGalleryResult,
   FxAuthType,
@@ -65,14 +72,17 @@ function rootHelp(): string {
     "  litrpg-bench <command> [options]",
     "",
     "Commands:",
-    "  init-run <run-id>   Scaffold a candidate run folder with BRIEF.md, fresh git repo & scorecard.json",
-    "  run <run-id>        Run a candidate model via fx.sh in an isolated sandbox with anti-cheat & live TUI",
-    "  watch <run-dir>     Watch a running or completed run live via the ANSI split-pane TUI",
-    "  sandbox-build       Build the reproducible podman/docker fx.sh isolation image",
-    "  inspect <run-dir>   Validate run artifacts and compute static objective telemetry",
-    "  score <run-dir>     Initialize, validate, inspect, or render a run's human taste scorecard",
-    "  build-gallery       Build the static Taste Review Gallery for side-by-side inspection",
-    "  serve               Build (unless --no-build) and serve the interactive Taste Review Gallery",
+    "  init-run <run-id>         Scaffold a candidate run folder with BRIEF.md, fresh git repo & scorecard.json",
+    "  run <run-id>              Track A: run an OpenAI-compatible model via fx.sh in an isolated sandbox + live TUI",
+    "  sandbox-start <run-id>    Track B: start a ToS-compliant interactive sandbox for agy/claude-code/codex/opencode",
+    "  sandbox-enter <run>       Enter a guarded shell (container or local) for an active interactive sandbox",
+    "  sandbox-export <run>      Audit & export an interactive sandbox back into runs/<run-id>/ + inspect",
+    "  watch <run-dir>           Watch a running or completed run live via the ANSI split-pane TUI",
+    "  sandbox-build             Build the reproducible podman/docker fx.sh isolation image",
+    "  inspect <run-dir>         Validate run artifacts and compute static objective telemetry",
+    "  score <run-dir>           Initialize, validate, inspect, or render a run's human taste scorecard",
+    "  build-gallery             Build the static Taste Review Gallery for side-by-side inspection",
+    "  serve                     Build (unless --no-build) and serve the interactive Taste Review Gallery",
     "",
     "Global Options:",
     "  -h, --help          Show help message",
@@ -144,6 +154,47 @@ function cmdHelp(cmd: string): string {
         "  --sandbox-dir <dir>        Live sandbox workspace directory to poll (auto-detected from run-config if omitted)",
         "  --interval <ms>            Telemetry refresh interval in ms (default: 1500)",
         "  --once                     Render one snapshot and exit",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "sandbox-start":
+      return [
+        "Usage: litrpg-bench sandbox-start <run-id> --agent <preset> --model <model> [options]",
+        "",
+        "Options:",
+        `  --agent <preset>           First-party agent preset: ${AGENT_PRESETS.join(" | ")} (required)`,
+        "  --model <model>            Evaluated model identifier (required)",
+        "  --provider <name>          Optional provider label for run-config.json",
+        `  --tier <tier>              Benchmark tier: ${TIERS.join(" | ")} (default: standard)`,
+        `  --research-mode <mode>     Research mode: ${RESEARCH_MODES.join(" | ")} (default: web)`,
+        "  --isolation <mode>         local | container (default: local)",
+        `  --sandbox-image <image>    Container image tag when using --isolation container (default: ${DEFAULT_SANDBOX_IMAGE})`,
+        "  --sandbox-root <dir>       Base directory outside litrpg-bench for sandboxes (default: <tmpdir>/litrpg-bench-sandboxes)",
+        "  --runs-dir <dir>           Parent runs directory (default: runs)",
+        "  --prompt-prefix <text>     Override the agent-tailored kickoff command prefix (e.g. '/swarm /goal')",
+        "  --enter                    Immediately enter the interactive sandbox shell after provisioning",
+        "  --notes <text>             Optional operator notes",
+        "  --force                    Overwrite existing run & sandbox directory",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "sandbox-enter":
+      return [
+        "Usage: litrpg-bench sandbox-enter <run-id-or-dir> [options]",
+        "",
+        "Options:",
+        "  --runs-dir <dir>           Parent runs directory when passing a run-id (default: runs)",
+        "  --isolation <mode>         Override session isolation mode: container | local",
+        `  --sandbox-image <image>    Container image tag (default: ${DEFAULT_SANDBOX_IMAGE})`,
+        "  --block-domain <domain>    Extra domain to block in container egress proxy (repeatable)",
+        "  --print-prompt             Print KICKOFF_PROMPT.txt before opening the shell",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "sandbox-export":
+      return [
+        "Usage: litrpg-bench sandbox-export <run-id-or-dir> [options]",
+        "",
+        "Options:",
+        "  --runs-dir <dir>           Parent runs directory when passing a run-id (default: runs)",
+        "  --keep-sandbox             Preserve standalone sandbox directory after harvest",
         "  -h, --help                 Show this help message",
       ].join("\n");
     case "sandbox-build":
@@ -231,8 +282,14 @@ function formatInspectionSummary(report: InspectionReport): string {
     const modeBadge = iso.container_enforced
       ? `CONTAINER:${iso.backend}`
       : `LOCAL-SANDBOX`;
+    const execPrefix =
+      iso.execution_mode === "manual-interactive"
+        ? `INTERACTIVE (${iso.agent_preset ?? "manual"}) · `
+        : iso.execution_mode === "fx-automated"
+          ? `FX · `
+          : "";
     lines.push(
-      `Isolation: ${modeBadge} | Integrity: ${iso.integrity_passed ? "PASS" : "FAILED"} | ` +
+      `Isolation: ${execPrefix}${modeBadge} | Integrity: ${iso.integrity_passed ? "PASS" : "FAILED"} | ` +
         `Fresh Git: ${iso.root_commit_intact ? "OK" : "TAMPERED"} (${iso.commit_count} commits, remotes=${iso.remotes_found.length}) | ` +
         `Egress: ${iso.egress_allowed_count} allow / ${iso.egress_blocked_count} block | ` +
         `Blocked Cmds: ${iso.blocked_commands_count}` +
@@ -672,6 +729,203 @@ async function handleWatch(args: string[], io: CliIO): Promise<number> {
   }
 }
 
+async function handleSandboxStart(args: string[], io: CliIO): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      agent: { type: "string" },
+      model: { type: "string" },
+      provider: { type: "string", default: "" },
+      tier: { type: "string", default: "standard" },
+      "research-mode": { type: "string", default: "web" },
+      isolation: { type: "string", default: "local" },
+      "sandbox-image": { type: "string", default: DEFAULT_SANDBOX_IMAGE },
+      "sandbox-root": { type: "string" },
+      "runs-dir": { type: "string", default: "runs" },
+      "prompt-prefix": { type: "string" },
+      enter: { type: "boolean", default: false },
+      notes: { type: "string", default: "" },
+      force: { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("sandbox-start"));
+    return 0;
+  }
+
+  const runId = parsed.positionals[0];
+  if (!runId) {
+    io.stderr("Error: missing required positional argument <run-id>");
+    return 2;
+  }
+  const agent = parsed.values.agent as AgentPreset | undefined;
+  if (!agent) {
+    io.stderr(`Error: missing required option --agent <${AGENT_PRESETS.join("|")}>`);
+    return 2;
+  }
+  if (!AGENT_PRESETS.includes(agent)) {
+    io.stderr(`Error: invalid --agent ${JSON.stringify(agent)} (expected ${AGENT_PRESETS.join(" | ")})`);
+    return 2;
+  }
+  const model = parsed.values.model;
+  if (!model) {
+    io.stderr("Error: missing required option --model <model>");
+    return 2;
+  }
+
+  const tier = parsed.values.tier as Tier;
+  const researchMode = parsed.values["research-mode"] as ResearchMode;
+  const isolation = parsed.values.isolation;
+  if (!TIERS.includes(tier)) {
+    io.stderr(`Error: invalid --tier ${JSON.stringify(tier)}`);
+    return 2;
+  }
+  if (!RESEARCH_MODES.includes(researchMode)) {
+    io.stderr(`Error: invalid --research-mode ${JSON.stringify(researchMode)}`);
+    return 2;
+  }
+  if (isolation !== "container" && isolation !== "local") {
+    io.stderr(`Error: invalid --isolation ${JSON.stringify(isolation)} (expected container | local)`);
+    return 2;
+  }
+
+  try {
+    const res = await startInteractiveSandbox({
+      runId,
+      agent,
+      model,
+      provider: parsed.values.provider,
+      tier,
+      researchMode,
+      isolation,
+      sandboxImage: parsed.values["sandbox-image"],
+      sandboxRoot: parsed.values["sandbox-root"],
+      runsDir: parsed.values["runs-dir"],
+      promptPrefix: parsed.values["prompt-prefix"],
+      enter: false,
+      notes: parsed.values.notes,
+      force: parsed.values.force,
+    });
+    // Always display guide & KICKOFF_PROMPT.txt BEFORE launching an interactive shell
+    io.stdout(formatSandboxStartGuide(res));
+    if (parsed.values.enter) {
+      return await enterInteractiveSandbox(res.run_dir, {
+        isolation,
+        sandboxImage: parsed.values["sandbox-image"],
+        printPrompt: false,
+      });
+    }
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+async function handleSandboxEnter(args: string[], io: CliIO): Promise<number> {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      "runs-dir": { type: "string", default: "runs" },
+      isolation: { type: "string" },
+      "sandbox-image": { type: "string" },
+      "block-domain": { type: "string", multiple: true },
+      "print-prompt": { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("sandbox-enter"));
+    return 0;
+  }
+
+  const runTarget = parsed.positionals[0];
+  if (!runTarget) {
+    io.stderr("Error: missing required positional argument <run-id-or-dir>");
+    return 2;
+  }
+
+  const isolation = parsed.values.isolation;
+  if (
+    isolation !== undefined &&
+    isolation !== "container" &&
+    isolation !== "local"
+  ) {
+    io.stderr(`Error: invalid --isolation ${JSON.stringify(isolation)} (expected container | local)`);
+    return 2;
+  }
+
+  try {
+    return await enterInteractiveSandbox(runTarget, {
+      runsDir: parsed.values["runs-dir"],
+      isolation,
+      sandboxImage: parsed.values["sandbox-image"],
+      blockDomains: parsed.values["block-domain"] ?? [],
+      printPrompt: parsed.values["print-prompt"],
+    });
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+function handleSandboxExport(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      "runs-dir": { type: "string", default: "runs" },
+      "keep-sandbox": { type: "boolean", default: false },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("sandbox-export"));
+    return 0;
+  }
+
+  const runTarget = parsed.positionals[0];
+  if (!runTarget) {
+    io.stderr("Error: missing required positional argument <run-id-or-dir>");
+    return 2;
+  }
+
+  try {
+    const res = exportInteractiveSandbox(runTarget, {
+      runsDir: parsed.values["runs-dir"],
+      keepSandbox: parsed.values["keep-sandbox"],
+    });
+    const iso = res.isolation_report;
+    io.stdout(
+      `Exported interactive sandbox '${res.run_id}' (${iso.agent_preset ?? "manual"}) -> ${res.run_dir}`,
+    );
+    io.stdout(
+      `  - Integrity:    ${iso.integrity_passed ? "PASS" : "FAILED"} | root_commit_intact=${iso.root_commit_intact} | commits=${iso.commit_count} | remotes=${iso.remotes_found.length}`,
+    );
+    io.stdout(
+      `  - Blocked Cmds: ${iso.blocked_commands_count} | Egress: allow=${iso.egress_allowed_count} block=${iso.egress_blocked_count}`,
+    );
+    io.stdout(
+      `  - Sandbox Dir:  ${res.sandbox_cleaned ? "cleaned up" : `preserved at ${res.sandbox_root}`}`,
+    );
+    io.stdout("");
+    io.stdout(formatInspectionSummary(res.inspection_report));
+    for (const issue of iso.integrity_issues) {
+      io.stderr(`  [INTEGRITY] ${issue}`);
+    }
+    return iso.integrity_passed ? 0 : 1;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
 function handleSandboxBuild(args: string[], io: CliIO): number {
   const parsed = parseArgs({
     args,
@@ -967,6 +1221,12 @@ export async function runCli(
         return handleInitRun(rest, io);
       case "run":
         return await handleRun(rest, io);
+      case "sandbox-start":
+        return await handleSandboxStart(rest, io);
+      case "sandbox-enter":
+        return await handleSandboxEnter(rest, io);
+      case "sandbox-export":
+        return handleSandboxExport(rest, io);
       case "watch":
         return await handleWatch(rest, io);
       case "sandbox-build":

@@ -170,7 +170,7 @@ describe("fx.sh runner isolation policies & real dry-run", () => {
       assert.equal(inspectCli.code, 0, inspectCli.stderr);
       assert.match(
         inspectCli.stdout,
-        /Isolation: LOCAL-SANDBOX \| Integrity: PASS.*Blocked Cmds: 0/,
+        /Isolation: FX · LOCAL-SANDBOX \| Integrity: PASS.*Blocked Cmds: 0/,
       );
 
       // With --keep-sandbox, standalone sandbox directory is preserved after harvest

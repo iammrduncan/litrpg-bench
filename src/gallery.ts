@@ -394,6 +394,68 @@ function copyWorkspaceSafely(
   return copied;
 }
 
+const HOST_PATH_EXTRA_KEYS: readonly string[] = [
+  "sandbox_root",
+  "sandbox_repo",
+  "sandbox_home",
+  "sandbox_shim_bin",
+  "sandbox_audit_dir",
+  "kickoff_prompt_path",
+  "enter_script_path",
+  "git_bundle_path",
+];
+
+function sanitizeRunConfigForPublic(
+  cfg: RunConfig | null | undefined,
+): RunConfig | null {
+  if (!cfg || !isPlainObject(cfg)) return null;
+  if (!isPlainObject(cfg.extra)) {
+    return { ...cfg };
+  }
+  const cleanExtra: Record<string, unknown> = { ...cfg.extra };
+  for (const key of HOST_PATH_EXTRA_KEYS) {
+    const val = cleanExtra[key];
+    if (typeof val === "string" && val.length > 0) {
+      cleanExtra[key] = path.basename(val);
+    }
+  }
+  return {
+    ...cfg,
+    extra: cleanExtra,
+  };
+}
+
+function sanitizeValidationForPublic(
+  validation: InspectionReport["validation"],
+  runDirRaw: string,
+  runDirReal: string,
+  runDirLabel: string,
+): InspectionReport["validation"] {
+  const scrub = (msg: string): string => {
+    let out = msg;
+    if (runDirReal) out = out.replaceAll(runDirReal, runDirLabel);
+    if (runDirRaw && runDirRaw !== runDirReal) out = out.replaceAll(runDirRaw, runDirLabel);
+    return out;
+  };
+  return {
+    run_config: {
+      ...validation.run_config,
+      errors: validation.run_config.errors.map(scrub),
+      warnings: validation.run_config.warnings.map(scrub),
+    },
+    manifest: {
+      ...validation.manifest,
+      errors: validation.manifest.errors.map(scrub),
+      warnings: validation.manifest.warnings.map(scrub),
+    },
+    scorecard: {
+      ...validation.scorecard,
+      errors: validation.scorecard.errors.map(scrub),
+      warnings: validation.scorecard.warnings.map(scrub),
+    },
+  };
+}
+
 function sanitizeIsolationForPublic(
   report: IsolationReport | null | undefined,
 ): IsolationReport | null {
@@ -633,9 +695,19 @@ export function buildGallery(options: BuildGalleryOptions = {}): BuildGalleryRes
     const inlineTexts = collectInlineTexts(workspaceSrc, fileEntries);
 
     // Strip host-specific absolute paths from static gallery output
+    const runDirLabel = path.basename(runDir);
+    const runDirReal = runSources[runId];
+    const publicRunConfig = sanitizeRunConfigForPublic(inspection.run_config);
     const publicInspection: InspectionReport = {
       ...inspection,
-      run_dir: path.basename(runDir),
+      run_dir: runDirLabel,
+      run_config: publicRunConfig,
+      validation: sanitizeValidationForPublic(
+        inspection.validation,
+        inspection.run_dir,
+        runDirReal,
+        runDirLabel,
+      ),
       isolation: sanitizeIsolationForPublic(inspection.isolation),
     };
 
@@ -658,7 +730,7 @@ export function buildGallery(options: BuildGalleryOptions = {}): BuildGalleryRes
       run_id: runId,
       source_run_id: rawRunId,
       is_example: isExample,
-      run_config: inspection.run_config ?? {},
+      run_config: publicRunConfig ?? {},
       manifest: inspection.manifest ?? {},
       inspection: publicInspection,
       scorecard,

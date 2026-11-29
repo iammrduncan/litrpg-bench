@@ -19,6 +19,7 @@ import type {
   RunConfig,
   RunManifest,
   RunPhase,
+  SandboxSessionState,
   Tier,
   TuiController,
   WatchOptions,
@@ -1040,6 +1041,7 @@ export interface WatchRunSnapshot {
   workspaceDir: string;
   auditDir: string;
   transcriptPath: string;
+  activeSession: SandboxSessionState | null;
   state: TuiFrameState;
 }
 
@@ -1052,8 +1054,8 @@ export function loadWatchSnapshot(
     throw new Error(`Run directory does not exist: ${runDir}`);
   }
 
-  const auditDir = path.join(absRunDir, "audit");
-  const transcriptPath = path.join(auditDir, "fx-transcript.log");
+  const runAuditDir = path.join(absRunDir, "audit");
+  let auditDir = runAuditDir;
 
   let runConfig: Partial<RunConfig> = {};
   const cfgPath = path.join(absRunDir, "run-config.json");
@@ -1065,8 +1067,23 @@ export function loadWatchSnapshot(
     }
   }
 
+  let sandboxSession: SandboxSessionState | null = null;
+  const sessionPath = path.join(runAuditDir, "sandbox-session.json");
+  if (isFile(sessionPath)) {
+    try {
+      const parsed = JSON.parse(
+        fs.readFileSync(sessionPath, "utf8"),
+      ) as Partial<SandboxSessionState>;
+      if (parsed && typeof parsed.sandbox_repo === "string") {
+        sandboxSession = parsed as SandboxSessionState;
+      }
+    } catch {
+      sandboxSession = null;
+    }
+  }
+
   let isolationReport: Partial<IsolationReport> | null = null;
-  const isoPath = path.join(auditDir, "isolation-report.json");
+  const isoPath = path.join(runAuditDir, "isolation-report.json");
   if (isFile(isoPath)) {
     try {
       isolationReport = JSON.parse(
@@ -1077,40 +1094,90 @@ export function loadWatchSnapshot(
     }
   }
 
-  // Choose active workspace: explicit --sandbox-dir > live sandbox_repo > runDir/workspace
+  // Choose active workspace:
+  // explicit --sandbox-dir > active sandbox-session.json > live isolationReport.sandbox_repo > runDir/workspace
   let workspaceDir = path.join(absRunDir, "workspace");
+  let activeSession: SandboxSessionState | null = null;
+
   if (options.sandboxDir) {
     const candidate = path.resolve(options.sandboxDir);
     const repoSub = path.join(candidate, "repo");
     workspaceDir = isDir(repoSub) ? repoSub : candidate;
+  } else if (
+    sandboxSession &&
+    sandboxSession.status === "active" &&
+    isDir(sandboxSession.sandbox_repo)
+  ) {
+    activeSession = sandboxSession;
+    workspaceDir = sandboxSession.sandbox_repo;
+    if (sandboxSession.sandbox_audit_dir && isDir(sandboxSession.sandbox_audit_dir)) {
+      auditDir = sandboxSession.sandbox_audit_dir;
+    }
   } else if (isolationReport?.sandbox_repo && isDir(isolationReport.sandbox_repo)) {
     workspaceDir = isolationReport.sandbox_repo;
   }
+
+  const transcriptPath = path.join(auditDir, "fx-transcript.log");
+  const runId =
+    runConfig.run_id ??
+    sandboxSession?.run_id ??
+    isolationReport?.run_id ??
+    path.basename(absRunDir);
 
   const lines: TuiLogLine[] = [];
   if (isFile(transcriptPath)) {
     try {
       const raw = fs.readFileSync(transcriptPath, "utf8");
       const allLines = raw.replace(/\r\n?/g, "\n").split("\n");
-      const tail = allLines.slice(-MAX_LOG_LINES);
-      for (const ln of tail) {
-        if (ln.length > 0 || tail.length > 1) {
-          lines.push({ text: ln, stream: "stdout" });
+      const hasNonEmpty = allLines.some((ln) => ln.trim().length > 0);
+      if (hasNonEmpty) {
+        const tail = allLines.slice(-MAX_LOG_LINES);
+        for (const ln of tail) {
+          if (ln.length > 0 || tail.length > 1) {
+            lines.push({ text: ln, stream: "stdout" });
+          }
         }
       }
     } catch {
       // Ignore transient transcript read errors
     }
-  } else {
-    lines.push({
-      text: `Watching ${absRunDir} — waiting for audit/fx-transcript.log…`,
-      stream: "system",
-    });
+  }
+
+  if (lines.length === 0) {
+    if (activeSession) {
+      lines.push({
+        text: `Auto-discovered active interactive sandbox (${activeSession.agent_preset}): ${workspaceDir}`,
+        stream: "system",
+      });
+      lines.push({
+        text: "Monitoring live workspace files, 6-pillar progress, git commits & anti-cheat logs.",
+        stream: "system",
+      });
+      lines.push({
+        text: `When finished, run: node src/cli.ts sandbox-export ${runId}`,
+        stream: "system",
+      });
+    } else if (sandboxSession && sandboxSession.status === "exported") {
+      lines.push({
+        text: `Interactive sandbox (${sandboxSession.agent_preset}) exported and audited.`,
+        stream: "system",
+      });
+      lines.push({
+        text: `Inspect results: node src/cli.ts inspect ${absRunDir}`,
+        stream: "system",
+      });
+    } else {
+      lines.push({
+        text: `Watching ${absRunDir} — waiting for audit/fx-transcript.log…`,
+        stream: "system",
+      });
+    }
   }
 
   const telemetry = pollWorkspaceTelemetry(workspaceDir, auditDir);
   const createdMs =
     (isolationReport?.created_at && Date.parse(isolationReport.created_at)) ||
+    (sandboxSession?.created_at && Date.parse(sandboxSession.created_at)) ||
     (runConfig.created_at && Date.parse(runConfig.created_at)) ||
     Date.now();
 
@@ -1123,20 +1190,38 @@ export function loadWatchSnapshot(
       : isolationReport.integrity_passed === false
       ? "integrity check flagged"
       : "run completed";
+  } else if (activeSession) {
+    phase = "RUNNING";
+    phaseDetail = `interactive sandbox (${activeSession.agent_preset})`;
   } else if (!isFile(transcriptPath)) {
     phase = "PREPARING";
     phaseDetail = "awaiting transcript";
   }
 
-  const backend: IsolationBackend = isolationReport?.backend ?? "local";
-  const containerEnforced = Boolean(isolationReport?.container_enforced);
+  const backend: IsolationBackend =
+    isolationReport?.backend ??
+    (activeSession?.isolation_mode === "container" ? "podman" : "local");
+  const containerEnforced =
+    isolationReport !== null
+      ? Boolean(isolationReport.container_enforced)
+      : activeSession?.isolation_mode === "container";
+
+  const endpoint =
+    isolationReport?.endpoint_base_url ??
+    (activeSession
+      ? `interactive:${activeSession.agent_preset}`
+      : runConfig.endpoint ?? "manual");
 
   const state: TuiFrameState = {
-    runId: runConfig.run_id ?? isolationReport?.run_id ?? path.basename(absRunDir),
-    model: runConfig.model ?? "unknown",
-    endpoint: isolationReport?.endpoint_base_url ?? runConfig.endpoint ?? "manual",
-    tier: runConfig.tier ?? "standard",
-    researchMode: isolationReport?.research_mode ?? runConfig.research_mode ?? "offline",
+    runId,
+    model: runConfig.model ?? sandboxSession?.model ?? "unknown",
+    endpoint,
+    tier: runConfig.tier ?? sandboxSession?.tier ?? "standard",
+    researchMode:
+      isolationReport?.research_mode ??
+      sandboxSession?.research_mode ??
+      runConfig.research_mode ??
+      "offline",
     backend,
     containerEnforced,
     phase,
@@ -1154,6 +1239,7 @@ export function loadWatchSnapshot(
     workspaceDir,
     auditDir,
     transcriptPath,
+    activeSession,
     state,
   };
 }
@@ -1249,9 +1335,13 @@ export async function watchRun(
         }
       }
 
-      // Check if isolation-report.json completed while watching
-      const isoPath = path.join(snapshot.auditDir, "isolation-report.json");
-      if (isFile(isoPath)) {
+      // Check if isolation-report.json completed while watching (in runDir/audit or sandbox_audit_dir)
+      const isoCandidates = [
+        path.join(snapshot.runDir, "audit", "isolation-report.json"),
+        path.join(snapshot.auditDir, "isolation-report.json"),
+      ];
+      for (const isoPath of isoCandidates) {
+        if (!isFile(isoPath)) continue;
         try {
           const iso = JSON.parse(fs.readFileSync(isoPath, "utf8")) as Partial<IsolationReport>;
           if (iso.completed_at) {
@@ -1259,6 +1349,7 @@ export async function watchRun(
               iso.integrity_passed === false ? "FAILED" : "COMPLETED",
               iso.dry_run ? "dry-run complete" : "audit finalized",
             );
+            break;
           }
         } catch {
           // Ignore partial write

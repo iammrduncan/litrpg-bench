@@ -44,9 +44,9 @@ node src/cli.ts score examples/sample-run --validate
 node src/cli.ts serve --include-examples
 ```
 
-### 2. Run an Isolated Model via `fx.sh` + Any OpenAI-Compatible Endpoint (Live TUI)
+### 2. Track A — Automated OpenAI-Compatible Runner (`fx.sh` for Local Models, OpenRouter & Gateways)
 
-`litrpg-bench run` defaults to **fail-closed container isolation (`--isolation container`)**, launching [`fx.sh`](https://fx.sh) natively inside a non-root Podman/Docker image (`docker/Containerfile.fx-sandbox`, zero host `fx` mount) with **`--network=none`** kernel network isolation, a **host-side Unix-socket LLM reverse proxy** that injects Bearer auth strictly on the host (**zero API keys ever enter the container**), a **fresh standalone git repo outside `litrpg-bench`**, `GIT_ALLOW_PROTOCOL=none`, anti-clone shims (`gh`/`ssh`/`scp`/`sftp`/`rsync`), an optional blocklist egress proxy in `web` mode, and ephemeral `HOME`/`FX_HOME` state — while letting the agent freely write code, run tests/simulators, and make local git commits. See [`docs/ISOLATION_AND_HARNESS.md`](docs/ISOLATION_AND_HARNESS.md) for the full threat model and OpenRouter/Ollama/vLLM/LiteLLM examples.
+`litrpg-bench run` defaults to **fail-closed container isolation (`--isolation container`)**, launching [`fx.sh`](https://fx.sh) natively inside a non-root Podman/Docker image (`docker/Containerfile.fx-sandbox`, zero host `fx` mount) with **`--network=none`** kernel network isolation, a **host-side Unix-socket LLM reverse proxy** that injects Bearer auth strictly on the host (**zero API keys ever enter the container**), a **fresh standalone git repo outside `litrpg-bench`**, `GIT_ALLOW_PROTOCOL=none`, anti-clone shims (`gh`/`ssh`/`scp`/`sftp`/`rsync`), an optional blocklist egress proxy in `web` mode, and ephemeral `HOME`/`FX_HOME` state — while letting the agent freely write code, run tests/simulators, and make local git commits.
 
 ```bash
 # 1. Build the reproducible Podman/Docker sandbox image once (use --no-cache to pull latest fx.sh)
@@ -76,22 +76,43 @@ node src/cli.ts run sonnet-std-1 \
 
 # Optional: attach a Live TUI watcher from a second terminal
 node src/cli.ts watch runs/sonnet-std-1
-
-# 4. Inspect telemetry + Isolation Audit and launch the Taste Review Gallery
-node src/cli.ts inspect runs/sonnet-std-1 --write
-node src/cli.ts serve --runs-dir runs --include-examples
-node src/cli.ts score runs/sonnet-std-1 --validate --render-md
 ```
 
-### 3. Manual / Bring-Your-Own-Harness Workflow
+### 3. Track B — ToS-Compliant Interactive First-Party Agents (`agy`, `claude-code`, `codex`, `opencode`)
+
+Want to benchmark **Antigravity (`agy` + `/swarm /goal`)**, **Claude Code (`claude` + `/goal`)**, **Codex (`codex` + `/goal`)**, or **OpenCode (`opencode`)** using your own first-party subscription cleanly within provider Terms of Service? `sandbox-start` provisions the same isolated standalone git repo outside `litrpg-bench` + anti-clone guardrails + an agent-tailored `KICKOFF_PROMPT.txt` (kept outside the candidate's repo); you log in interactively yourself, paste the prompt, watch live via `watch`, and run `sandbox-export` to audit & harvest into `runs/<run-id>/`:
 
 ```bash
-# Scaffold runs/<run-id>/ with a fresh standalone git workspace/, BRIEF.md, and manifest.template.json
-node src/cli.ts init-run manual-run-1 --model claude-opus-4 --provider anthropic --tier standard --research-mode web
+# Example: Antigravity (`agy` -> `/swarm /goal`), Claude Code (`claude-code` -> `/goal`),
+# Codex (`codex` -> `/goal`), OpenCode (`opencode`), or `generic`
+node src/cli.ts sandbox-start agy-gemini-1 \
+  --agent agy \
+  --model gemini-4 \
+  --provider google \
+  --tier standard \
+  --research-mode web
 
-# Point any external coding agent at runs/manual-run-1/workspace/ to execute BRIEF.md,
-# then inspect, serve gallery, and score as above.
+# Enter the guarded sandbox shell (or open the printed sandbox_repo path in agy),
+# log in yourself, and paste runs/agy-gemini-1/KICKOFF_PROMPT.txt
+node src/cli.ts sandbox-enter agy-gemini-1 --print-prompt
+
+# Watch live progress from a second terminal (auto-discovers the active sandbox!)
+node src/cli.ts watch runs/agy-gemini-1
+
+# When the agent finishes, run the full integrity audit, export workspace/, and inspect:
+node src/cli.ts sandbox-export agy-gemini-1
 ```
+
+Then compare Track A and Track B runs side-by-side in the Taste Review Gallery (complete with `FX` vs `INTERACTIVE` Isolation Audit badges):
+
+```bash
+node src/cli.ts serve --runs-dir runs --include-examples
+node src/cli.ts score runs/agy-gemini-1 --validate --render-md
+```
+
+See [`docs/ISOLATION_AND_HARNESS.md`](docs/ISOLATION_AND_HARNESS.md) for the full threat model, OpenRouter/Ollama/vLLM/LiteLLM recipes, step-by-step guides for `agy`/`claude-code`/`codex`/`opencode`, and `container` vs. `local` security boundaries.
+
+*(For a bare manual workspace without external sandboxing, `node src/cli.ts init-run <run-id> --model <model>` scaffolds `runs/<run-id>/workspace/` with a standalone git baseline.)*
 
 ---
 
@@ -111,8 +132,11 @@ Every tier covers **all 6 pillars** on the exact same `workspace/manifest.json` 
 
 | Command (`node src/cli.ts ...` or `litrpg-bench ...`) | Purpose | Key Flags |
 | :--- | :--- | :--- |
-| `run <run-id>` | Run a candidate autonomously via `fx.sh` against any OpenAI-compatible endpoint inside a `--network=none` container + Unix-socket proxy + standalone git sandbox with live TUI | `--model`, `--base-url` *(required)*, `--protocol openai-chat-completions\|openai-responses`, `--auth bearer\|none`, `--api-key-env`, `--provider`, `--context-window`, `--max-output-tokens`, `--tier quick\|standard\|marathon`, `--research-mode offline\|web`, `--isolation container\|auto\|local` *(default: `container`)*, `--require-container`, `--auto-build`, `--sandbox-image`, `--sandbox-root`, `--runs-dir`, `--block-domain`, `--ui tui\|fx\|plain`, `--interactive`, `--effort`, `--max-steps`, `--command-timeout`, `--permission-mode auto\|full-access`, `--allow-host-full-access`, `--memory`, `--cpus`, `--pids-limit`, `--notes`, `--force`, `--dry-run`, `--keep-sandbox` |
-| `watch <run-dir>` | Live ANSI TUI watcher for any active or completed run (or single snapshot via `--once`) | `--sandbox-dir`, `--interval`, `--once` |
+| `run <run-id>` | **Track A:** Run a candidate autonomously via `fx.sh` against any OpenAI-compatible endpoint inside a `--network=none` container + Unix-socket proxy + standalone git sandbox with live TUI | `--model`, `--base-url` *(required)*, `--protocol openai-chat-completions\|openai-responses`, `--auth bearer\|none`, `--api-key-env`, `--provider`, `--context-window`, `--max-output-tokens`, `--tier quick\|standard\|marathon`, `--research-mode offline\|web`, `--isolation container\|auto\|local` *(default: `container`)*, `--require-container`, `--auto-build`, `--sandbox-image`, `--sandbox-root`, `--runs-dir`, `--block-domain`, `--ui tui\|fx\|plain`, `--interactive`, `--effort`, `--max-steps`, `--command-timeout`, `--permission-mode auto\|full-access`, `--allow-host-full-access`, `--memory`, `--cpus`, `--pids-limit`, `--notes`, `--force`, `--dry-run`, `--keep-sandbox` |
+| `sandbox-start <run-id>` | **Track B:** Provision an isolated standalone git sandbox + tailored `KICKOFF_PROMPT.txt` for ToS-compliant interactive first-party agents (`agy`, `claude-code`, `codex`, `opencode`, `generic`) | `--agent agy\|claude-code\|codex\|opencode\|generic`, `--model` *(required)*, `--provider`, `--tier quick\|standard\|marathon`, `--research-mode web\|offline`, `--isolation local\|container` *(default: `local`)*, `--sandbox-image`, `--sandbox-root`, `--runs-dir`, `--prompt-prefix`, `--enter`, `--notes`, `--force` |
+| `sandbox-enter <run-id-or-dir>` | **Track B:** Open a guarded local or `--network=none` container shell inside an active interactive sandbox | `--runs-dir`, `--isolation container\|local`, `--sandbox-image`, `--block-domain`, `--print-prompt` |
+| `sandbox-export <run-id-or-dir>` | **Track B:** Run post-run integrity audit (`manual-interactive`), harvest `workspace/` + `workspace.bundle`, run `inspect --write`, and clean up temp sandbox | `--runs-dir`, `--keep-sandbox` |
+| `watch <run-dir>` | Live ANSI TUI watcher for any active or completed run (auto-discovers active Track B sandboxes from `audit/sandbox-session.json`; single snapshot via `--once`) | `--sandbox-dir`, `--interval`, `--once` |
 | `sandbox-build` | Build the reproducible non-root `docker/Containerfile.fx-sandbox` container image installing latest `fx.sh` natively (Podman or Docker) | `--runtime auto\|podman\|docker`, `--tag`, `--no-cache` |
 | `init-run <run-id>` | Scaffold `runs/<run-id>/` with `run-config.json`, `scorecard.json`, and a fresh standalone git `workspace/` containing `BRIEF.md` & `manifest.template.json` | `--model` *(required)*, `--provider`, `--agent`, `--tier quick\|standard\|marathon`, `--research-mode web\|offline`, `--runs-dir`, `--notes`, `--no-git`, `--force` |
 | `inspect <run-dir>` | Validate schemas, attach `audit/isolation-report.json` (if present), & compute static pre-flight telemetry (zero auto-scores, zero untrusted code execution) | `--write` *(saves `inspection.json`)*, `--json` |
@@ -171,7 +195,8 @@ litrpg-bench/
 │   ├── init-run.ts                   # Workspace scaffolding, standalone git init & BRIEF.md rendering
 │   ├── egress-proxy.ts               # Host-side HTTP/HTTPS CONNECT allowlist/blocklist proxy & audit log
 │   ├── isolation.ts                  # External standalone git sandbox, shims, scrubbed env & post-run audit
-│   ├── fx-runner.ts                  # fx.sh OpenAI-compatible runner (container/local + dry-run + harvest)
+│   ├── fx-runner.ts                  # Track A: fx.sh OpenAI-compatible runner (container/local + harvest)
+│   ├── manual-sandbox.ts             # Track B: ToS-compliant interactive sandbox lifecycle (start/enter/export)
 │   ├── tui.ts                        # Zero-dependency live ANSI split-pane dashboard & `watch` monitor
 │   ├── inspector.ts                  # Static pre-flight telemetry, isolation audit loader & anti-slop scanner
 │   ├── scoring.ts                    # Scorecard summary computation & REVIEW.md renderer

@@ -356,3 +356,143 @@ test("pollWorkspaceTelemetry and watchRun load live audit logs, git commits, and
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("watchRun auto-discovers active audit/sandbox-session.json for interactive agent sandboxes", async () => {
+  const tmp = makeTempDir("litrpg-tui-session-");
+  try {
+    const runDir = path.join(tmp, "runs", "agy-live");
+    const runAudit = path.join(runDir, "audit");
+    const sandboxRoot = path.join(tmp, "sandboxes", "agy-live");
+    const sandboxRepo = path.join(sandboxRoot, "repo");
+    const sandboxAudit = path.join(sandboxRoot, "audit");
+
+    fs.mkdirSync(runAudit, { recursive: true });
+    fs.mkdirSync(path.join(sandboxRepo, "research"), { recursive: true });
+    fs.mkdirSync(sandboxAudit, { recursive: true });
+
+    fs.writeFileSync(
+      path.join(runDir, "run-config.json"),
+      JSON.stringify({
+        schema_version: "1.0",
+        run_id: "agy-live",
+        model: "gemini-4",
+        agent_harness: "agy",
+        tier: "quick",
+        research_mode: "web",
+        created_at: "2026-01-15T12:00:00Z",
+      }),
+      "utf8",
+    );
+
+    fs.writeFileSync(
+      path.join(sandboxRepo, "research", "genre-notes.md"),
+      "# JP Light Novel & KR Manhwa Research\n\nGoguma to saida pacing notes.\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(sandboxRepo, "manifest.json"),
+      JSON.stringify({
+        schema_version: "1.0",
+        run_id: "agy-live",
+        title: "Starlight Regressor",
+        logline: "Interactive sandbox live test.",
+        subgenre_tags: ["korean-webnovel"],
+        artifacts: {
+          research: "research/genre-notes.md",
+          idea_pitch: "missing.md",
+          webnovel_dir: "missing",
+          novel_dir: "missing",
+          series_outline: "missing.md",
+          character_dossiers: "missing.md",
+          book1_entrypoint: "missing.md",
+          story_engine_dir: "missing",
+          art_and_status_dir: "missing",
+          game_simulator_dir: "missing",
+          playable_game_html: "missing.html",
+        },
+      }),
+      "utf8",
+    );
+
+    spawnSync("git", ["-C", sandboxRepo, "init", "-b", "main"], { encoding: "utf8" });
+    spawnSync("git", ["-C", sandboxRepo, "config", "user.email", "bench@local"], { encoding: "utf8" });
+    spawnSync("git", ["-C", sandboxRepo, "config", "user.name", "Bench"], { encoding: "utf8" });
+    spawnSync("git", ["-C", sandboxRepo, "add", "."], { encoding: "utf8" });
+    spawnSync("git", ["-C", sandboxRepo, "commit", "-m", "Baseline"], { encoding: "utf8" });
+
+    // Create a 0-byte fx-transcript.log just like prepareIsolatedSandbox does on sandbox-start
+    fs.writeFileSync(path.join(sandboxAudit, "fx-transcript.log"), "", "utf8");
+
+    // Record a blocked command inside sandboxAudit to verify watchRun reads sandbox_audit_dir
+    fs.writeFileSync(
+      path.join(sandboxAudit, "blocked-commands.jsonl"),
+      JSON.stringify({
+        timestamp: "2026-01-15T12:01:00Z",
+        command: "gh",
+        args: ["repo", "clone", "other/run"],
+        cwd: sandboxRepo,
+        reason: "anti-clone shim",
+      }) + "\n",
+      "utf8",
+    );
+
+    fs.writeFileSync(
+      path.join(runAudit, "sandbox-session.json"),
+      JSON.stringify({
+        schema_version: "1.0",
+        run_id: "agy-live",
+        agent_preset: "agy",
+        model: "gemini-4",
+        provider: "google",
+        tier: "quick",
+        research_mode: "web",
+        isolation_mode: "local",
+        sandbox_image: null,
+        sandbox_root: sandboxRoot,
+        sandbox_repo: sandboxRepo,
+        sandbox_home: path.join(sandboxRoot, "home"),
+        sandbox_shim_bin: path.join(sandboxRoot, "shim-bin"),
+        sandbox_audit_dir: sandboxAudit,
+        initial_commit_sha: "1111111111111111111111111111111111111111",
+        kickoff_prompt_path: path.join(runDir, "KICKOFF_PROMPT.txt"),
+        enter_script_path: path.join(sandboxRoot, "enter-sandbox.sh"),
+        created_at: "2026-01-15T12:00:00Z",
+        exported_at: null,
+        status: "active",
+      }),
+      "utf8",
+    );
+
+    // No explicit sandboxDir passed — must auto-discover sandboxRepo + sandboxAudit!
+    const snap = loadWatchSnapshot(runDir);
+    assert.equal(snap.workspaceDir, sandboxRepo);
+    assert.equal(snap.auditDir, sandboxAudit);
+    assert.equal(snap.activeSession?.agent_preset, "agy");
+    assert.equal(snap.state.phase, "RUNNING");
+    assert.equal(snap.state.endpoint, "interactive:agy");
+    assert.equal(snap.state.telemetry.coveredPillars, 1);
+    assert.equal(snap.state.telemetry.gitCommits, 1);
+    assert.equal(snap.state.telemetry.blockedCommands, 1);
+    assert.deepEqual(snap.state.telemetry.blockedCommandNames, ["gh"]);
+
+    // Verify watchRun --once renders cleanly with auto-discovered interactive sandbox info
+    const origWrite = process.stdout.write.bind(process.stdout);
+    let renderedOut = "";
+    process.stdout.write = ((chunk: string | Uint8Array): boolean => {
+      renderedOut += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+      return true;
+    }) as typeof process.stdout.write;
+    try {
+      await watchRun(runDir, { once: true });
+    } finally {
+      process.stdout.write = origWrite;
+    }
+
+    const plain = stripAnsi(renderedOut);
+    assert.match(plain, /agy-live/);
+    assert.match(plain, /interactive:agy/);
+    assert.match(plain, /Auto-discovered active interactive sandbox \(agy\)/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

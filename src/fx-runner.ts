@@ -730,6 +730,8 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
   const isolationReport = auditAndHarvestSandbox({
     runId,
     createdAt,
+    executionMode: "fx-automated",
+    agentPreset: "fx.sh",
     isolationRequested,
     backend: isolation.backend,
     containerEnforced: isolation.containerEnforced,

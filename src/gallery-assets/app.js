@@ -306,11 +306,35 @@
     if (iso.integrity_passed === false) {
       return '<span class="badge badge-rose" title="Post-run integrity audit flagged issues">Audit Failed</span>' + blockedChip;
     }
-    if (iso.container_enforced) {
-      const label = "Container · " + String(iso.backend || "sandbox");
-      return '<span class="badge badge-emerald" title="Container-enforced isolated run">' + esc(label) + "</span>" + blockedChip;
+    const isInteractive = iso.execution_mode === "manual-interactive";
+    const preset = iso.agent_preset || (isInteractive ? "agent" : "fx.sh");
+    if (isInteractive) {
+      const blindInteractive = state.blindMode;
+      const label = blindInteractive
+        ? (iso.container_enforced ? "INTERACTIVE (" + (iso.backend || "container") + ")" : "INTERACTIVE")
+        : (iso.container_enforced
+            ? "INTERACTIVE · " + preset + " (" + (iso.backend || "container") + ")"
+            : "INTERACTIVE · " + preset);
+      if (iso.container_enforced) {
+        return (
+          '<span class="badge badge-emerald" title="Container-enforced interactive first-party agent run">' +
+          esc(label) +
+          "</span>" +
+          blockedChip
+        );
+      }
+      return (
+        '<span class="badge badge-cyan" title="Interactive first-party agent run in guarded local sandbox">' +
+        esc(label) +
+        "</span>" +
+        blockedChip
+      );
     }
-    return '<span class="badge badge-gold" title="Local sandbox guardrails (proxy + git + shims)">Local Sandbox</span>' + blockedChip;
+    if (iso.container_enforced) {
+      const label = "FX · " + String(iso.backend || "container");
+      return '<span class="badge badge-emerald" title="Container-enforced automated fx.sh run">' + esc(label) + "</span>" + blockedChip;
+    }
+    return '<span class="badge badge-gold" title="Automated fx.sh run in local sandbox (proxy + git + shims)">FX · Local Sandbox</span>' + blockedChip;
   }
 
   function isolationSortScore(run) {
@@ -349,11 +373,32 @@
     const doctor = iso.fx_doctor;
     const shortSha = (sha) => (sha ? String(sha).slice(0, 10) : "—");
 
+    const isInteractive = iso.execution_mode === "manual-interactive";
+    const presetLabel = iso.agent_preset || (isInteractive ? "interactive" : "fx.sh");
+    const trackBadge = state.blindMode
+      ? (isInteractive
+          ? '<span class="badge badge-cyan">INTERACTIVE</span>'
+          : '<span class="badge badge-violet">FX</span>')
+      : (isInteractive
+          ? '<span class="badge badge-cyan">INTERACTIVE · ' + esc(presetLabel) + "</span>"
+          : '<span class="badge badge-violet">FX · ' + esc(presetLabel) + "</span>");
+    const trackDetail = state.blindMode
+      ? (isInteractive
+          ? "manual-interactive (hidden in blind mode)"
+          : (iso.execution_mode || "fx-automated") + " (hidden in blind mode)")
+      : (isInteractive
+          ? "manual-interactive (" + presetLabel + ")"
+          : (iso.execution_mode || "fx-automated") + " (" + presetLabel + ")");
+    const allowedHostsDisplay = state.blindMode
+      ? (allowedHosts.length > 0 ? "(hidden in blind mode)" : "none")
+      : (allowedHosts.join(", ") || "none");
+
     return (
       '<details class="' + panelCls + '"' + (iso.integrity_passed === false || totalBlocked > 0 ? " open" : "") + ">" +
         '<summary class="isolation-audit-summary">' +
           '<span class="mono" style="font-weight:700;">[ISOLATION &amp; ANTI-CHEAT AUDIT]</span>' +
           '<span class="tag-row">' +
+            trackBadge +
             '<span class="badge ' + (iso.container_enforced ? "badge-emerald" : "badge-gold") + '">' +
               esc(iso.container_enforced ? "Container (" + iso.backend + ")" : "Local Sandbox") +
             "</span>" +
@@ -367,11 +412,12 @@
           "</span>" +
         "</summary>" +
         '<div class="isolation-audit-grid">' +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Execution Track / Agent</span><div class="mono">' + esc(trackDetail) + "</div></div>" +
           '<div class="isolation-audit-kv"><span class="stat-tile-label">Backend / Image</span><div class="mono">' + esc(iso.backend || "local") + (iso.container_image ? " · " + esc(iso.container_image) : "") + (iso.container_enforced ? " · --network=none" : "") + "</div></div>" +
           '<div class="isolation-audit-kv"><span class="stat-tile-label">Fresh Git Integrity</span><div class="mono ' + (iso.root_commit_intact ? "text-emerald" : "text-rose") + '">' + (iso.root_commit_intact ? "Root Intact" : "Root Tampered") + " (" + esc(shortSha(iso.initial_commit_sha)) + " → " + esc(shortSha(iso.final_commit_sha)) + ")</div></div>" +
           '<div class="isolation-audit-kv"><span class="stat-tile-label">Git Remotes / Protocol</span><div class="mono ' + (iso.zero_remotes ? "text-emerald" : "text-rose") + '">' + (iso.zero_remotes ? "0 remotes" : esc((iso.remotes_found || []).join(", "))) + " · GIT_ALLOW_PROTOCOL=" + esc(iso.git_allow_protocol || "none") + "</div></div>" +
           '<div class="isolation-audit-kv"><span class="stat-tile-label">Shimmed Commands</span><div class="mono">' + esc(shims.join(", ") || "none") + "</div></div>" +
-          '<div class="isolation-audit-kv"><span class="stat-tile-label">Allowed Hosts (' + allowedHosts.length + ')</span><div class="mono text-secondary">' + esc(allowedHosts.join(", ") || "none") + "</div></div>" +
+          '<div class="isolation-audit-kv"><span class="stat-tile-label">Allowed Hosts (' + allowedHosts.length + ')</span><div class="mono text-secondary">' + esc(allowedHostsDisplay) + "</div></div>" +
           '<div class="isolation-audit-kv"><span class="stat-tile-label">Blocked Hosts (' + blockedHosts.length + ')</span><div class="mono ' + (blockedHosts.length > 0 ? "text-rose" : "text-emerald") + '">' + esc(blockedHosts.join(", ") || "none") + "</div></div>" +
           (doctor
             ? '<div class="isolation-audit-kv"><span class="stat-tile-label">fx doctor</span><div class="mono ' + (doctor.fail_count === 0 ? "text-emerald" : "text-rose") + '">' + (doctor.version ? "fx v" + esc(doctor.version) + " · " : "") + "pass:" + (doctor.pass_count || 0) + " warn:" + (doctor.warn_count || 0) + " fail:" + (doctor.fail_count || 0) + "</div></div>"

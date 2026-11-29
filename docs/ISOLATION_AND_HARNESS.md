@@ -1,8 +1,11 @@
-# Context Isolation, Anti-Cheat Enforcement & `fx.sh` Runner Guide
+# Context Isolation, Anti-Cheat Enforcement & Harness Runner Guide
 
 `litrpg-bench` asks candidate models to act like real autonomous software & creative studios: writing code, executing continuity validators and combat simulators, generating SVG/HTML visual assets, and building playable HTML/JS Three.js games. That creates a hard systems challenge: **how do you let an agent freely write and execute code while preventing it from reading sibling runs, peeking at `litrpg-bench`'s rubric/fixtures, stealing API keys, or cloning external repositories?**
 
-This document details the threat model, container-first kernel-enforced isolation architecture (`--network=none` + host Unix-socket reverse/egress proxies), `fx.sh` OpenAI-compatible harness workflow, live TUI monitoring, and honest security boundaries between `container` and `local` modes.
+`litrpg-bench` solves this across **two first-class execution tracks** sharing the exact same isolated fresh-git sandbox, anti-clone guardrails, live `watch` TUI, post-run integrity audit (`audit/isolation-report.json`), and Taste Review Gallery:
+
+- **Track A — Automated OpenAI-Compatible Runner (`fx.sh`):** Launch local models (Ollama/vLLM), OpenRouter, LiteLLM, or OpenAI-compatible gateways end-to-end via `node src/cli.ts run ...` inside a `--network=none` container with zero API keys inside the sandbox.
+- **Track B — ToS-Compliant Interactive First-Party Agent Sandboxes (`sandbox-start` → manual login & kickoff → `sandbox-export`):** Evaluate **Antigravity (`agy` + `/swarm /goal`)**, **Claude Code (`claude` + `/goal`)**, **Codex (`codex` + `/goal`)**, **OpenCode (`opencode`)**, or any custom CLI/IDE agent while 100% respecting provider Terms of Service (you log in interactively yourself—never automating or scraping subscription credentials) and keeping full standalone-git isolation, anti-clone guardrails, live TUI watching, and post-run integrity auditing.
 
 ---
 
@@ -17,29 +20,30 @@ Running an AI coding agent directly inside `litrpg-bench/runs/<run-id>/workspace
 
 ---
 
-## 2. Defense-in-Depth Isolation Architecture (Container-First Default)
+## 2. Defense-in-Depth Isolation Architecture
 
-`node src/cli.ts run ...` defaults to **fail-closed container isolation (`--isolation container`)**, wrapping every run in **seven interlocking layers** (implemented across `docker/Containerfile.fx-sandbox`, `src/egress-proxy.ts`, `src/isolation.ts`, and `src/fx-runner.ts`) while preserving full freedom to write code, run tests/simulators, and make local git commits inside `/workspace`:
+Both tracks share the same core isolation primitives (implemented across `docker/Containerfile.fx-sandbox`, `src/egress-proxy.ts`, `src/isolation.ts`, `src/fx-runner.ts`, and `src/manual-sandbox.ts`), preserving full freedom to write code, run tests/simulators, and make local git commits inside the workspace:
 
 ```text
 Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into container)
   │
-  ├── Host-Side Unix-Socket LLM Reverse Proxy (llm.sock -> src/egress-proxy.ts)
+  ├── Host-Side Unix-Socket LLM Reverse Proxy (Track A: llm.sock -> src/egress-proxy.ts)
   │     • Injects `Authorization: Bearer <key>` STRICTLY ON THE HOST (zero API keys inside container!)
   │     • Works identically for remote HTTPS endpoints AND local Ollama / vLLM / LiteLLM
   │     • Logs every LLM proxy call to audit/network.jsonl
   │
-  ├── Optional Host-Side Unix-Socket Egress Proxy (egress.sock — mounted ONLY in `web` mode)
-  │     • `offline` mode (default): egress.sock NOT mounted — true kernel air-gap!
-  │     • `web` mode: allows open web research; hard-blocks GitHub/GitLab/Bitbucket/Codeberg/
-  │       sr.ht/HuggingFace, custom --block-domain entries, and private/loopback IPs -> audit/network.jsonl
+  ├── Optional Host-Side Unix-Socket Egress Proxy (egress.sock — `web` mode / Track B container)
+  │     • Track A `offline` mode (default): egress.sock NOT mounted — true kernel air-gap!
+  │     • Track A `web` mode & Track B container: allows open web / provider auth HTTPS;
+  │       hard-blocks GitHub/GitLab/Bitbucket/Codeberg/sr.ht/HuggingFace, custom --block-domain
+  │       entries, and private/loopback IPs -> audit/network.jsonl
   │
   └── Hardened Container Boundary (`podman`/`docker` via docker/Containerfile.fx-sandbox)
         • `--network=none` (zero raw internet routes — impossible to bypass by unsetting HTTP_PROXY!)
-        • Non-root `bench` user, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, cgroup limits
+        • Non-root `bench` user (UID 10001), `--cap-drop=ALL`, `--security-opt=no-new-privileges`, cgroups
         • Installs latest `fx.sh` natively inside image (`/usr/local/bin/fx`; never mounts host `fx`)
         • `/opt/litrpg-sandbox/entrypoint.mjs` bridges `127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock`
-          (and in `web` mode, `127.0.0.1:18080 -> /run/litrpg-proxy/egress.sock`)
+          and `127.0.0.1:18080 -> /run/litrpg-proxy/egress.sock`
         • `/workspace` = fresh standalone `git init -b main` repo (ONLY BRIEF.md + manifest.template.json)
         • `/fx-home/.fx` = ephemeral `0700`/`0600` HOME + FX_HOME (`auth: { type: "none" }`, no real keys)
         • `GIT_ALLOW_PROTOCOL=none` + `/opt/litrpg-shims` blocking `gh`, `ssh`, `scp`, `sftp`, `rsync`
@@ -50,16 +54,16 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
 1. **Container-First Filesystem, Kernel Network & Privilege Hardening (`docker/Containerfile.fx-sandbox`):**
    - Reproducible non-root (`bench`) image bundling Node 22, Python 3, `git`, `curl`, `ripgrep`, `jq`, and the **latest `fx.sh` installed natively inside the image** (`/usr/local/bin/fx`)—never mounting or depending on the host's `fx` binary.
    - Runs with **`--network=none`**, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, and cgroup resource limits (`--memory`, `--cpus`, `--pids-limit`).
-   - Mounts **only** the candidate's fresh `repo/` at `/workspace`, ephemeral `home/` at `/fx-home`, and `/run/litrpg-proxy` for Unix socket bridges—so the host `litrpg-bench` repo, `examples/`, `docs/`, sibling `runs/`, and host `$HOME` physically do not exist inside the container.
-   - Fails closed by default (`--isolation container`) if the image isn't built yet, instructing you to run `node src/cli.ts sandbox-build` (or pass `--auto-build`, or explicitly opt into `--isolation local`).
+   - Mounts **only** the candidate's fresh `repo/` at `/workspace`, ephemeral `home/` at `/fx-home`, `audit/` at `/audit`, and `/run/litrpg-proxy` for Unix socket bridges—so the host `litrpg-bench` repo, `examples/`, `docs/`, sibling `runs/`, and host `$HOME` physically do not exist inside the container.
+   - Track A (`run`) fails closed by default (`--isolation container`) if the image isn't built yet, instructing you to run `node src/cli.ts sandbox-build` (or pass `--auto-build`, or explicitly opt into `--isolation local`).
 2. **Host-Side Unix-Socket LLM Reverse Proxy — Zero API Keys Inside Container (`src/egress-proxy.ts`):**
    - The host binds `llm.sock` (mounted at `/run/litrpg-proxy/llm.sock`), bridged inside the container by `/opt/litrpg-sandbox/entrypoint.mjs` (`127.0.0.1:18081 -> /run/litrpg-proxy/llm.sock`).
    - Inside the container, `$FX_HOME/settings.json` configures `base_url: "http://127.0.0.1:18081/v1"` with `auth: { "type": "none" }`.
    - The host reverse proxy forwards requests to your real OpenAI-compatible `base_url` and **attaches `Authorization: Bearer <key>` strictly on the host**. Even if a model runs `env` or reads `~/.fx/settings.json`, your real API key is never present inside the container!
    - Works identically whether your endpoint is remote HTTPS (OpenRouter, OpenAI-compatible gateways) or host-local (`http://127.0.0.1:11434/v1` Ollama / vLLM) with zero `host.docker.internal` portability headaches.
 3. **Kernel-Enforced `offline` vs. Blocklisted `web` Egress (`src/egress-proxy.ts`):**
-   - **`offline` mode *(default for `run`)*:** `egress.sock` is **not mounted at all**. Combined with `--network=none`, the container has literally zero route to the internet—only `llm.sock` for LLM inference.
-   - **`web` mode:** The host additionally mounts `egress.sock` at `/run/litrpg-proxy/egress.sock` (bridged to `127.0.0.1:18080`, wired via `HTTP_PROXY`/`HTTPS_PROXY=http://127.0.0.1:18080`), while the container **still runs under `--network=none`** (preventing raw-socket bypasses!). The host proxy permits open web research while hard-blocking code-hosting / competing-repo domains (`github.com`, `api.github.com`, `raw.githubusercontent.com`, `gist.github.com`, `codeload.github.com`, `objects.githubusercontent.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`, `sr.ht`, `git.sr.ht`, `huggingface.co`, plus any repeatable `--block-domain`, plus loopback/private IPs) with HTTP `403 Forbidden`.
+   - **`offline` mode *(default for Track A `run`)*:** `egress.sock` is **not mounted at all**. Combined with `--network=none`, the container has literally zero route to the internet—only `llm.sock` for LLM inference.
+   - **`web` mode (and Track B container sessions):** The host mounts `egress.sock` at `/run/litrpg-proxy/egress.sock` (bridged to `127.0.0.1:18080`, wired via `HTTP_PROXY`/`HTTPS_PROXY=http://127.0.0.1:18080`), while the container **still runs under `--network=none`** (preventing raw-socket bypasses!). The host proxy permits open web research & first-party provider auth/API HTTPS while hard-blocking code-hosting / competing-repo domains (`github.com`, `api.github.com`, `raw.githubusercontent.com`, `gist.github.com`, `codeload.github.com`, `objects.githubusercontent.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`, `sr.ht`, `git.sr.ht`, `huggingface.co`, plus any repeatable `--block-domain`, plus loopback/private IPs) with HTTP `403 Forbidden`.
    - Every allow and block event is logged to `audit/network.jsonl` and streamed live to the TUI.
 4. **Fresh Standalone Git Repository Outside `litrpg-bench`:**
    - Provisioned under `<os.tmpdir()>/litrpg-bench-sandboxes/<run-id>/repo/` (override via `--sandbox-root`).
@@ -69,19 +73,20 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
    - `GIT_ALLOW_PROTOCOL=none` blocks ALL `git clone`, `git fetch`, `git pull`, and `git ls-remote` transports (including `file://`!) while keeping local `git status`, `git add`, `git commit`, `git diff`, and `git log` 100% functional.
    - Executable shims in `/opt/litrpg-shims` and `shim-bin/` intercept `gh`, `ssh`, `scp`, `sftp`, and `rsync`, append structured events to `audit/blocked-commands.jsonl`, and exit `126`.
 6. **Ephemeral `fx v0.0.18` State & Scrubbed Environment:**
-   - Sets **both** `HOME` and `FX_HOME` (`0700` `.fx/` directory + `0600` `settings.json`), `FX_DISABLE_KEYCHAIN=1`, `FX_SKIP_ONBOARDING=1`, `FX_NO_OPEN_BROWSER=1`, `FX_AUTO_UPGRADE=0`, `FX_PROVIDER=bench`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, and strips host tokens (`GITHUB_TOKEN`, `GH_TOKEN`, `SSH_AUTH_SOCK`, `AWS_*`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, etc.).
+   - Track A sets **both** `HOME` and `FX_HOME` (`0700` `.fx/` directory + `0600` `settings.json`), `FX_DISABLE_KEYCHAIN=1`, `FX_SKIP_ONBOARDING=1`, `FX_NO_OPEN_BROWSER=1`, `FX_AUTO_UPGRADE=0`, `FX_PROVIDER=bench`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, and strips host tokens (`GITHUB_TOKEN`, `GH_TOKEN`, `SSH_AUTH_SOCK`, `AWS_*`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, etc.).
 7. **Post-Run Harvest & Integrity Audit (`runs/<run-id>/audit/`):**
-   - Harvests the finished workspace safely back into `runs/<run-id>/workspace/`, exports `audit/workspace.bundle` and `audit/git-commits.log`, and writes `audit/isolation-report.json` recording:
+   - Both Track A (`run`) and Track B (`sandbox-export`) harvest the finished workspace cleanly back into `runs/<run-id>/workspace/`, export `audit/workspace.bundle` and `audit/git-commits.log`, and write `audit/isolation-report.json` recording:
+     - `execution_mode` (`"fx-automated"` | `"manual-interactive"`), `agent_preset` (`"fx.sh"` | `"agy"` | `"claude-code"` | `"codex"` | `"opencode"` | `"generic"`)
      - `backend` (`podman` | `docker` | `local`), `container_enforced`, `container_image`
      - `initial_commit_sha`, `final_commit_sha`, `commit_count`, `root_commit_intact`
      - `remotes_found` and `zero_remotes`
      - `egress_allowed_count`, `egress_blocked_count`, `egress_allowed_hosts`, `egress_blocked_hosts`
      - `blocked_commands_count`, `blocked_commands`, `fx_doctor` (`version`, `pass_count`, `warn_count`, `fail_count`), and `integrity_passed` / `integrity_issues`
-   - `node src/cli.ts inspect <run-dir>` automatically attaches `audit/isolation-report.json` to `inspection.json`, and the Taste Review Gallery renders an **Isolation & Anti-Cheat Audit Badge** (sanitizing host paths) on every run card, in the Comparison Matrix, and inside the Run Inspector.
+   - `node src/cli.ts inspect <run-dir>` automatically attaches `audit/isolation-report.json` to `inspection.json`, and the Taste Review Gallery renders an **Isolation & Anti-Cheat Audit Badge** (showing e.g. `FX · podman` vs `INTERACTIVE · agy`, sanitizing host paths) on every run card, in the Comparison Matrix, and inside the Run Inspector.
 
 ---
 
-## 3. Running Candidate Models with `fx.sh` + OpenAI-Compatible Endpoints
+## 3. Track A — Automated `fx.sh` Runner + OpenAI-Compatible Endpoints
 
 ### Step 1: Build (or Refresh) the Sandbox Container Image
 
@@ -178,32 +183,136 @@ By default, `run` passes `--permission-mode auto` to `fx`. Passing `--permission
 
 ---
 
-## 4. Watching Runs Live via TUI
+## 4. Track B — ToS-Compliant Interactive First-Party Agents (`agy`, `claude-code`, `codex`, `opencode`)
 
-`litrpg-bench` supports three live execution UI modes plus an attachable standalone watcher (`src/tui.ts`):
+Many flagship coding agents are accessed through first-party apps/CLIs and consumer subscriptions whose Terms of Service forbid headless credential automation or third-party token scraping. **Track B** gives you a 100% ToS-compliant, isolated workflow in three commands:
 
-| Mode | Invocation | Best For |
+1. **`sandbox-start`** creates a fresh standalone git repository strictly outside `litrpg-bench` (seeded with ONLY `BRIEF.md`, `manifest.template.json`, `.gitignore`, and a recorded baseline commit), saves `runs/<run-id>/KICKOFF_PROMPT.txt` (outside the candidate's repo!), records `runs/<run-id>/audit/sandbox-session.json`, and creates a convenience `enter-sandbox.sh` script.
+2. **You enter the sandbox (`sandbox-enter` or open `<sandbox_repo>` directly in your agent), log in interactively yourself**, and paste `KICKOFF_PROMPT.txt`. While it works, open a second terminal and run `node src/cli.ts watch runs/<run-id>` (which auto-discovers the active sandbox automatically!).
+3. **`sandbox-export`** runs the full post-run integrity audit (root-commit ancestry, zero remotes, blocked-command & network audit logs, `execution_mode: "manual-interactive"`, `agent_preset`), exports `workspace/` + `audit/workspace.bundle` + `audit/isolation-report.json`, runs `inspectRun(..., { write: true })`, and cleans up the temp sandbox (unless `--keep-sandbox` is passed)—making the run appear seamlessly side-by-side with Track A `fx.sh` runs in the Taste Review Gallery!
+
+### Agent-Tailored Kickoff Prompt Presets (`KICKOFF_PROMPT.txt`)
+
+| `--agent` Preset | Default Prefix | Behavior |
 | :--- | :--- | :--- |
-| **Live Split-Pane Benchmark TUI *(Default)*** | `node src/cli.ts run ... --ui tui` | Watching `fx ask` stream output in the left scrollable pane (`↑/↓` or `j/k` scroll, `p` pause/resume, `r` refresh, `q` quit) while monitoring the right `TELEMETRY & AUDIT` sidebar (live 6-pillar checklist, files/commits/words/anti-slop counts, emerald `CONTAINER` vs amber `LOCAL-SANDBOX` badge, and bright-red alerts on any blocked egress/command). Automatically adapts to compact layout on `<96`-col terminals and falls back cleanly on non-TTY stdout. |
-| **Native `fx` Terminal / Interactive TUI** | `node src/cli.ts run ... --ui fx` *(or add `--interactive`)* | Raw `fx` terminal streaming, or with `--interactive`, launching `fx v0.0.18`'s native interactive TUI (`fx --no-additional-dirs --provider bench --model <id> --permission-mode <mode> "<prompt>"`) with the initial benchmark prompt already submitted. |
-| **Plain Log Streaming** | `node src/cli.ts run ... --ui plain` | CI pipelines, non-TTY shells, or redirecting logs cleanly into files. |
-| **Attachable Watcher (Second Terminal)** | `node src/cli.ts watch runs/<run-id>` | Monitoring any active or completed run from another terminal window (tails `audit/fx-transcript.log`, `audit/network.jsonl`, `audit/blocked-commands.jsonl`, `audit/isolation-report.json`, and workspace metrics; supports `--sandbox-dir <dir>`, `--interval <ms>`, and `--once` single-frame snapshot). |
+| **`agy`** | `/swarm /goal` | Launches Antigravity's autonomous swarm/goal execution against `BRIEF.md` inside the isolated repo. |
+| **`claude-code`** | `/goal` | Launches Claude Code's goal loop against `BRIEF.md` inside the isolated repo. |
+| **`codex`** | `/goal` | Launches Codex's goal loop against `BRIEF.md` inside the isolated repo. |
+| **`opencode`** | *(none)* | Clean autonomous goal prompt directing OpenCode to read `BRIEF.md`, build all 6 pillars, self-test, and commit locally. |
+| **`generic`** | *(none)* | Agent-agnostic autonomous prompt (override any preset's prefix via `--prompt-prefix "<text>"`). |
+
+### Step-by-Step Recipes for Each First-Party Agent
+
+#### 1. Antigravity (`agy` + `/swarm /goal`)
+```bash
+# 1. Provision isolated standalone git sandbox + tailored /swarm /goal kickoff prompt
+node src/cli.ts sandbox-start agy-gemini-std \
+  --agent agy \
+  --model gemini-4 \
+  --provider google \
+  --tier standard \
+  --research-mode web
+
+# 2. Enter the guarded local shell (prints KICKOFF_PROMPT.txt; or open the printed sandbox_repo path in agy)
+node src/cli.ts sandbox-enter agy-gemini-std --print-prompt
+# Inside the guarded shell: launch `agy`, log in interactively if needed, and paste KICKOFF_PROMPT.txt (/swarm /goal ...)
+
+# 3. (Optional, second terminal) Watch live pillar progress, commits & anti-cheat alerts
+node src/cli.ts watch runs/agy-gemini-std
+
+# 4. When finished, audit & export into runs/agy-gemini-std/ (cleans up temp sandbox automatically)
+node src/cli.ts sandbox-export agy-gemini-std
+```
+
+#### 2. Claude Code (`claude` + `/goal`)
+```bash
+# 1. Start sandbox & drop directly into the guarded interactive shell (--enter)
+node src/cli.ts sandbox-start claude-opus-std \
+  --agent claude-code \
+  --model claude-opus-4 \
+  --provider anthropic \
+  --tier standard \
+  --research-mode web \
+  --enter
+# Inside the guarded shell: run `claude`, authenticate interactively via your own account,
+# and paste runs/claude-opus-std/KICKOFF_PROMPT.txt (/goal ...)
+
+# 2. (Optional, second terminal) Watch progress live
+node src/cli.ts watch runs/claude-opus-std
+
+# 3. Exit the shell when complete, then audit & export:
+node src/cli.ts sandbox-export claude-opus-std
+```
+
+#### 3. Codex (`codex` + `/goal`)
+```bash
+# Local guarded shell (default --isolation local — uses your host-installed `codex` binary & login):
+node src/cli.ts sandbox-start codex-gpt5-std \
+  --agent codex \
+  --model gpt-5 \
+  --provider openai \
+  --tier standard \
+  --research-mode web \
+  --enter
+# Inside the guarded shell: run `codex`, log in interactively if prompted, and paste KICKOFF_PROMPT.txt (/goal ...)
+
+# Optional: Container-isolated interactive shell (install/login inside ephemeral `/fx-home`,
+# --network=none + host egress.sock blocking GitHub/GitLab/competing repos while allowing provider HTTPS):
+node src/cli.ts sandbox-enter codex-gpt5-std \
+  --isolation container \
+  --block-domain pastebin.com \
+  --print-prompt
+
+# Export & inspect once done:
+node src/cli.ts sandbox-export codex-gpt5-std
+```
+
+#### 4. OpenCode (`opencode`)
+```bash
+node src/cli.ts sandbox-start opencode-std \
+  --agent opencode \
+  --model claude-sonnet-4 \
+  --tier standard \
+  --research-mode web \
+  --enter
+# Inside the guarded shell: launch `opencode`, select/log into your provider interactively,
+# and paste runs/opencode-std/KICKOFF_PROMPT.txt
+
+# Watch live from a second terminal, then export:
+node src/cli.ts watch runs/opencode-std
+node src/cli.ts sandbox-export opencode-std
+```
+
+> **Local vs. Container Mode in Track B:** `sandbox-start` defaults to `--isolation local` so your host-installed first-party binaries (`agy`, `claude`, `codex`, `opencode`) and native interactive logins work immediately inside a guarded subshell (`cwd: sandbox_repo`, `GIT_ALLOW_PROTOCOL=none`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null`, `shim-bin` prepended to `PATH`, `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` stripped). Pass `--isolation container` on `sandbox-start` or `sandbox-enter` whenever your first-party CLI is installed/available inside the container image and you want full OS mount-namespace + `--network=none` + `egress.sock` enforcement!
 
 ---
 
-## 5. Honest Security Boundaries (`container` vs. `local` Fallback)
+## 5. Watching Runs Live via TUI
 
-Security transparency matters. Know **exactly** what the default `--isolation container` mode guarantees compared to explicit opt-in `--isolation local`:
+`litrpg-bench` supports three live execution UI modes for Track A plus an attachable standalone watcher (`src/tui.ts`) that works seamlessly across **both Track A and Track B**:
 
-| Protection Vector | `container` Mode *(Default — `podman` / `docker`)* | `local` Mode *(Explicit Opt-In — Host Process)* |
+| Mode | Invocation | Best For |
 | :--- | :--- | :--- |
-| **`fx.sh` Binary Source** | **Latest `fx.sh` installed natively inside container image** (zero host `fx` mount) | Uses host-installed `fx` binary |
+| **Live Split-Pane Benchmark TUI *(Track A Default)*** | `node src/cli.ts run ... --ui tui` | Watching `fx ask` stream output in the left scrollable pane (`↑/↓` or `j/k` scroll, `p` pause/resume, `r` refresh, `q` quit) while monitoring the right `TELEMETRY & AUDIT` sidebar (live 6-pillar checklist, files/commits/words/anti-slop counts, emerald `CONTAINER` vs amber `LOCAL-SANDBOX` badge, and bright-red alerts on any blocked egress/command). Automatically adapts to compact layout on `<96`-col terminals and falls back cleanly on non-TTY stdout. |
+| **Native `fx` Terminal / Interactive TUI** | `node src/cli.ts run ... --ui fx` *(or add `--interactive`)* | Raw `fx` terminal streaming, or with `--interactive`, launching `fx v0.0.18`'s native interactive TUI (`fx --no-additional-dirs --provider bench --model <id> --permission-mode <mode> "<prompt>"`) with the initial benchmark prompt already submitted. |
+| **Plain Log Streaming** | `node src/cli.ts run ... --ui plain` | CI pipelines, non-TTY shells, or redirecting logs cleanly into files. |
+| **Attachable Watcher (Track A & Track B)** | `node src/cli.ts watch runs/<run-id>` | Monitoring any active or completed run from a second terminal window. Automatically discovers active Track B sandboxes from `audit/sandbox-session.json` (no `--sandbox-dir` flag needed!), tails `audit/fx-transcript.log`, `audit/network.jsonl`, `audit/blocked-commands.jsonl`, `audit/isolation-report.json`, and live workspace metrics; supports `--sandbox-dir <dir>`, `--interval <ms>`, and `--once` single-frame snapshot. |
+
+---
+
+## 6. Honest Security Boundaries (`container` vs. `local`)
+
+Security transparency matters. Know **exactly** what `--isolation container` guarantees compared to `--isolation local` across both tracks:
+
+| Protection Vector | `container` Mode *(Track A Default — `podman` / `docker`)* | `local` Mode *(Track B Default / Track A Explicit Opt-In)* |
+| :--- | :--- | :--- |
+| **Agent Binary & Auth** | Track A: latest `fx.sh` installed natively inside container (zero host `fx` mount). Track B: ephemeral `/fx-home` keeps CLI logins scoped to the sandbox. | Uses host-installed `fx` / `agy` / `claude` / `codex` / `opencode` binaries and native host interactive logins. |
 | **Host Filesystem & Sibling Runs Isolation** | **OS-Enforced** (mount namespace—`litrpg-bench`, sibling `runs/`, host `$HOME` do not exist inside container) | **Not OS-Enforced** (a script reading absolute host paths allowed by your UID can still access them) |
-| **Network Isolation (`offline` & `web`)** | **Kernel-Enforced `--network=none`** (zero raw internet routes! Only host-proxied `llm.sock`, plus `egress.sock` blocklist proxy in `web` mode—impossible to bypass by unsetting `HTTP_PROXY` or opening raw sockets) | **Best-Effort Proxy** (`HTTP_PROXY`/`HTTPS_PROXY` honored by `fx`, `curl`, and standard HTTP clients, but raw sockets ignoring proxy env vars are not firewall-blocked on host) |
-| **API Key Protection** | **Zero API Keys Inside Container** (`Authorization: Bearer` injected strictly on the host by `llm.sock` reverse proxy) | Host TCP reverse proxy also injects Bearer auth on the host side (`settings.json` stores no real key) |
+| **Network Isolation (`offline` & `web`)** | **Kernel-Enforced `--network=none`** (zero raw internet routes! Track A `offline` mounts ONLY `llm.sock`; Track A `web` & Track B mount `egress.sock` blocklist proxy—impossible to bypass by unsetting `HTTP_PROXY` or opening raw sockets) | Track A: best-effort `HTTP_PROXY`/`HTTPS_PROXY` (raw sockets ignoring proxy env vars are not firewall-blocked on host). Track B local: relies on host network + git/shim anti-clone guardrails so native first-party OAuth/apps work seamlessly. |
+| **API Key Protection** | **Zero API Keys Inside Container** (Track A injects `Authorization: Bearer` strictly on the host via `llm.sock`) | Track A injects Bearer auth on host TCP reverse proxy; Track B strips `GITHUB_TOKEN`/`GH_TOKEN`/`SSH_AUTH_SOCK` while preserving your native first-party interactive login. |
 | **Fresh Standalone Git Repo Outside `litrpg-bench`** | Enforced (`repo/` mounted as `/workspace`, zero parent `.git`) | Enforced (`repo/` created under `--sandbox-root` outside `litrpg-bench`) |
 | **Anti-Clone Git (`GIT_ALLOW_PROTOCOL=none`) & Shims** | Enforced inside container env + baked-in `/opt/litrpg-shims` (`gh`/`ssh`/`scp`/`sftp`/`rsync`) | Enforced via scrubbed env & prepended `PATH` shims (direct `/usr/bin/ssh` or unsetting env in a subshell could bypass on host) |
 | **Capabilities & Resource Caps** | **OS-Enforced** (`--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--memory`, `--cpus`, `--pids-limit`) | Not enforced by container runtime |
-| **Post-Run Audit (`isolation-report.json`)** | Enforced (`container_enforced: true`, commit ancestry, zero-remotes, proxy & shim logs) | Enforced (`container_enforced: false` clearly flagged in report, TUI amber badge & Gallery badge) |
+| **Post-Run Audit (`isolation-report.json`)** | Enforced (`container_enforced: true`, `execution_mode`, `agent_preset`, commit ancestry, zero-remotes, proxy & shim logs) | Enforced (`container_enforced: false` clearly flagged in report, TUI amber badge & Gallery badge) |
 
-> **Recommendation:** Keep the default **`--isolation container`** (build once via `node src/cli.ts sandbox-build`, or pass `--auto-build`) for every serious cross-model comparison or `--permission-mode full-access` run. Use `--isolation local` only for rapid development/testing on trusted hosts when no container runtime is available.
+> **Recommendation:** For Track A (`fx.sh`), keep the default **`--isolation container`** (build once via `node src/cli.ts sandbox-build`, or pass `--auto-build`) for every serious cross-model comparison or `--permission-mode full-access` run. For Track B first-party interactive agents, start with `--isolation local` for frictionless ToS-compliant host logins inside a fresh standalone git + anti-clone sandbox, or add `--isolation container` when running containerized first-party CLIs.

@@ -13,6 +13,9 @@ export type IsolationBackend = "podman" | "docker" | "local";
 export type RunUiMode = "tui" | "fx" | "plain";
 export type FxPermissionMode = "auto" | "full-access";
 export type RunPhase = "PREPARING" | "RUNNING" | "AUDITING" | "COMPLETED" | "FAILED";
+export type AgentPreset = "agy" | "claude-code" | "codex" | "opencode" | "generic";
+export type ExecutionMode = "fx-automated" | "manual-interactive";
+export type SandboxSessionStatus = "active" | "exported";
 
 export type ArtifactKey =
   | "research"
@@ -334,13 +337,15 @@ export interface IsolationReport {
   run_id: string;
   created_at: string;
   completed_at: string | null;
+  execution_mode?: ExecutionMode;
+  agent_preset?: string;
   isolation_requested: IsolationMode;
   backend: IsolationBackend;
   container_enforced: boolean;
   container_image: string | null;
   research_mode: ResearchMode;
   endpoint_base_url: string;
-  endpoint_protocol: FxProviderProtocol;
+  endpoint_protocol: FxProviderProtocol | "interactive";
   sandbox_root: string;
   sandbox_repo: string;
   initial_commit_sha: string;
@@ -467,6 +472,83 @@ export interface FxRunResult {
   sandbox_root: string;
   exit_code: number;
   dry_run: boolean;
+  isolation_report: IsolationReport;
+  inspection_report: InspectionReport;
+}
+
+export interface SandboxSessionState {
+  schema_version: "1.0";
+  run_id: string;
+  agent_preset: AgentPreset;
+  model: string;
+  provider: string;
+  tier: Tier;
+  research_mode: ResearchMode;
+  isolation_mode: "container" | "local";
+  sandbox_image: string | null;
+  sandbox_root: string;
+  sandbox_repo: string;
+  sandbox_home: string;
+  sandbox_shim_bin: string;
+  sandbox_audit_dir: string;
+  initial_commit_sha: string;
+  kickoff_prompt_path: string;
+  enter_script_path: string;
+  created_at: string;
+  exported_at: string | null;
+  status: SandboxSessionStatus;
+}
+
+export interface SandboxStartOptions {
+  runId: string;
+  agent: AgentPreset;
+  model: string;
+  provider?: string;
+  tier?: Tier;
+  researchMode?: ResearchMode;
+  isolation?: "container" | "local";
+  sandboxImage?: string;
+  sandboxRoot?: string;
+  runsDir?: string;
+  promptPrefix?: string;
+  enter?: boolean;
+  notes?: string;
+  force?: boolean;
+  promptsDir?: string;
+}
+
+export interface SandboxStartResult {
+  run_id: string;
+  run_dir: string;
+  session: SandboxSessionState;
+  kickoff_prompt: string;
+  kickoff_prompt_path: string;
+  enter_script_path: string;
+  enter_exit_code?: number;
+}
+
+export interface SandboxEnterOptions {
+  runsDir?: string;
+  isolation?: "container" | "local";
+  sandboxImage?: string;
+  blockDomains?: string[];
+  printPrompt?: boolean;
+  memory?: string;
+  cpus?: string;
+  pidsLimit?: number;
+}
+
+export interface SandboxExportOptions {
+  runsDir?: string;
+  keepSandbox?: boolean;
+}
+
+export interface SandboxExportResult {
+  run_id: string;
+  run_dir: string;
+  sandbox_root: string;
+  sandbox_cleaned: boolean;
+  session: SandboxSessionState;
   isolation_report: IsolationReport;
   inspection_report: InspectionReport;
 }

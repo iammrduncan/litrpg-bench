@@ -476,14 +476,32 @@ test("JS assets pass node --check, markdown handles XSS/duplicate TOC/Constellat
     appSource.includes("Manual / Unverified"),
     "Gallery must gracefully label runs without isolation-report.json",
   );
+  assert.ok(
+    appSource.includes("INTERACTIVE · "),
+    "Gallery must display interactive first-party agent preset badges",
+  );
+  assert.ok(
+    appSource.includes("manual-interactive (hidden in blind mode)"),
+    "Gallery must mask agent_preset during Blind Mode review",
+  );
 });
 
-test("buildGallery propagates sanitized isolation audit metadata into gallery-data.json", () => {
+test("buildGallery propagates sanitized isolation audit metadata (including execution_mode & agent_preset) into gallery-data.json", () => {
   const tmp = makeTempDir("litrpg-gallery-isolation-");
   try {
     const runsDir = path.join(tmp, "runs");
     const runCopy = path.join(runsDir, "sample-run");
     fs.cpSync(SAMPLE_RUN_DIR, runCopy, { recursive: true });
+
+    // Inject host-specific sandbox paths into run-config.json extra (as sandbox-start does)
+    const cfgPath = path.join(runCopy, "run-config.json");
+    const cfgObj = JSON.parse(fs.readFileSync(cfgPath, "utf8")) as Record<string, unknown>;
+    cfgObj.extra = {
+      ...(typeof cfgObj.extra === "object" && cfgObj.extra !== null ? cfgObj.extra : {}),
+      sandbox_root: "/tmp/secret-host-path/sandboxes/sample-run",
+      sandbox_repo: "/tmp/secret-host-path/sandboxes/sample-run/repo",
+    };
+    fs.writeFileSync(cfgPath, JSON.stringify(cfgObj, null, 2), "utf8");
 
     const auditDir = path.join(runCopy, "audit");
     fs.mkdirSync(auditDir, { recursive: true });
@@ -492,13 +510,15 @@ test("buildGallery propagates sanitized isolation audit metadata into gallery-da
       run_id: "sample-run",
       created_at: "2026-01-15T12:00:00Z",
       completed_at: "2026-01-15T12:12:00Z",
+      execution_mode: "manual-interactive",
+      agent_preset: "agy",
       isolation_requested: "container",
       backend: "podman",
       container_enforced: true,
       container_image: "litrpg-bench-fx-sandbox:latest",
       research_mode: "offline",
-      endpoint_base_url: "http://127.0.0.1:11434/v1",
-      endpoint_protocol: "openai-chat-completions",
+      endpoint_base_url: "interactive",
+      endpoint_protocol: "interactive",
       sandbox_root: "/tmp/secret-host-path/sandboxes/sample-run",
       sandbox_repo: "/tmp/secret-host-path/sandboxes/sample-run/repo",
       initial_commit_sha: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -548,6 +568,8 @@ test("buildGallery propagates sanitized isolation audit metadata into gallery-da
       runs: Array<{
         inspection: {
           isolation: {
+            execution_mode?: string;
+            agent_preset?: string;
             backend: string;
             container_enforced: boolean;
             sandbox_root: string;
@@ -565,6 +587,8 @@ test("buildGallery propagates sanitized isolation audit metadata into gallery-da
 
     const iso = data.runs[0].inspection.isolation;
     assert.ok(iso, "expected inspection.isolation to propagate into gallery-data.json");
+    assert.equal(iso.execution_mode, "manual-interactive");
+    assert.equal(iso.agent_preset, "agy");
     assert.equal(iso.backend, "podman");
     assert.equal(iso.container_enforced, true);
     assert.equal(iso.egress_allowed_count, 14);
@@ -573,10 +597,16 @@ test("buildGallery propagates sanitized isolation audit metadata into gallery-da
     assert.equal(iso.blocked_commands_count, 1);
     assert.equal(iso.integrity_passed, true);
 
-    // Host absolute paths must be stripped down to basenames in public static output
+    // Host absolute paths must be stripped down to basenames across the entire public JSON output
     assert.equal(iso.sandbox_root.includes("/tmp/secret-host-path"), false);
     assert.equal(iso.sandbox_repo.includes("/tmp/secret-host-path"), false);
     assert.equal(iso.git_bundle_path, "workspace.bundle");
+    const rawGalleryJson = fs.readFileSync(summary.data_json, "utf8");
+    assert.equal(
+      rawGalleryJson.includes("/tmp/secret-host-path"),
+      false,
+      "host absolute sandbox paths must not leak anywhere in gallery-data.json",
+    );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

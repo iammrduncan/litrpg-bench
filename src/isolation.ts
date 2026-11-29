@@ -14,6 +14,7 @@ import { manifestTemplate, renderBriefContent } from "./init-run.ts";
 import type {
   BlockedCommandEvent,
   EgressAuditEvent,
+  ExecutionMode,
   FxAuthType,
   FxDoctorSummary,
   FxProviderProtocol,
@@ -217,7 +218,7 @@ export interface PrepareSandboxOptions {
   researchMode: ResearchMode;
   sandboxRootBase?: string;
   auditDir: string;
-  fxSettings: FxSettingsConfig;
+  fxSettings?: FxSettingsConfig;
   promptsDir?: string;
   force?: boolean;
 }
@@ -227,7 +228,7 @@ export interface PreparedSandbox {
   repoDir: string;
   homeDir: string;
   shimBinDir: string;
-  fxSettingsPath: string;
+  fxSettingsPath: string | null;
   blockedLogPath: string;
   networkLogPath: string;
   transcriptPath: string;
@@ -298,7 +299,9 @@ export function prepareIsolatedSandbox(
   fs.writeFileSync(path.join(repoDir, ".gitignore"), WORKSPACE_GITIGNORE, "utf8");
 
   const initialCommitSha = initFreshWorkspaceGitRepo(repoDir);
-  const fxSettingsPath = writeEphemeralFxHome(homeDir, options.fxSettings);
+  const fxSettingsPath = options.fxSettings
+    ? writeEphemeralFxHome(homeDir, options.fxSettings)
+    : null;
   const shimmedCommands = writeAntiCloneShims(shimBinDir, blockedLogPath);
 
   if (!fs.existsSync(networkLogPath)) {
@@ -662,13 +665,15 @@ function copyWorkspaceSnapshot(srcRepo: string, destWorkspace: string): void {
 export interface AuditSandboxOptions {
   runId: string;
   createdAt: string;
+  executionMode?: ExecutionMode;
+  agentPreset?: string;
   isolationRequested: IsolationMode;
   backend: IsolationBackend;
   containerEnforced: boolean;
   containerImage: string | null;
   researchMode: ResearchMode;
   endpointBaseUrl: string;
-  endpointProtocol: FxProviderProtocol;
+  endpointProtocol: FxProviderProtocol | "interactive";
   sandboxRoot: string;
   sandboxRepo: string;
   initialCommitSha: string;
@@ -805,6 +810,8 @@ export function auditAndHarvestSandbox(
     run_id: options.runId,
     created_at: options.createdAt,
     completed_at: utcNowIso(),
+    execution_mode: options.executionMode,
+    agent_preset: options.agentPreset,
     isolation_requested: options.isolationRequested,
     backend: options.backend,
     container_enforced: options.containerEnforced,

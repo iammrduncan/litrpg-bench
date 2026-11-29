@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type {
+  AgentPreset,
   ArtifactKey,
   PillarDefinition,
   ResearchMode,
@@ -28,6 +29,13 @@ export const SCORECARD_STATUSES: readonly ScorecardStatus[] = [
   "unreviewed",
   "in_progress",
   "reviewed",
+];
+export const AGENT_PRESETS: readonly AgentPreset[] = [
+  "agy",
+  "claude-code",
+  "codex",
+  "opencode",
+  "generic",
 ];
 
 export const ARTIFACT_KEYS: readonly ArtifactKey[] = [
