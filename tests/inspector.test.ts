@@ -194,4 +194,61 @@ describe("inspectRun edge cases", () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it("counts playable_game sibling JS/CSS LOC (excluding *.min.js) and detects dynamic Three.js WebGLRenderer canvas", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litrpg-threejs-"));
+    try {
+      const runDir = path.join(tmp, "threejs-run");
+      fs.cpSync(SAMPLE_RUN, runDir, { recursive: true });
+      const gameDir = path.join(runDir, "workspace", "game");
+
+      // HTML has NO static <canvas> tag; Three.js creates canvas dynamically in main.js
+      fs.writeFileSync(
+        path.join(gameDir, "index.html"),
+        '<!doctype html><link rel="stylesheet" href="hud.css"><script type="module" src="main.js"></script>\n',
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(gameDir, "hud.css"),
+        "body { margin: 0; background: #070b14; }\n.hud { color: #38bdf8; }\n",
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(gameDir, "main.js"),
+        [
+          "import * as THREE from './three.min.js';",
+          "const renderer = new THREE.WebGLRenderer({ antialias: true });",
+          "document.body.appendChild(renderer.domElement);",
+          "export function tick() { renderer.render(); }",
+        ].join("\n") + "\n",
+        "utf8",
+      );
+      // Large vendored minified bundle must be excluded from candidate LOC!
+      fs.writeFileSync(
+        path.join(gameDir, "three.min.js"),
+        Array.from({ length: 200 }, (_, i) => `var _v${i}=${i};`).join("\n") + "\n",
+        "utf8",
+      );
+
+      const report = inspectRun(runDir, { write: false });
+      assert.equal(report.playable_game.has_canvas, true);
+      assert.equal(report.playable_game.has_script, true);
+      assert.ok(report.playable_game.engine_hints.includes("three.js"));
+      assert.ok(report.playable_game.engine_hints.includes("webgl"));
+      assert.equal(report.playable_game.ready, true);
+
+      const pgCode = report.code_and_systems.playable_game;
+      assert.ok(pgCode);
+      assert.equal(pgCode.exists, true);
+      // Counts index.html (1) + hud.css (2) + main.js (4) = 7 LOC, NOT three.min.js's 200 lines!
+      assert.equal(pgCode.loc, 7);
+      assert.equal(
+        pgCode.files.some((f) => f.endsWith("three.min.js")),
+        false,
+      );
+      assert.ok("JavaScript" in report.code_and_systems.totals.languages);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

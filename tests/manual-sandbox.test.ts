@@ -174,12 +174,19 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
         "manifest.template.json",
       ]);
 
-      // Local interactive env strips GITHUB_TOKEN/GH_TOKEN and enforces GIT_ALLOW_PROTOCOL=none + shim-bin
+      // Local interactive env strips GITHUB_TOKEN/GH_TOKEN and enforces GIT_ALLOW_PROTOCOL (`https` in web mode) + shim-bin
       const localEnv = buildLocalInteractiveEnv(session);
-      assert.equal(localEnv.GIT_ALLOW_PROTOCOL, "none");
+      assert.equal(localEnv.GIT_ALLOW_PROTOCOL, "https");
       assert.equal(localEnv.GITHUB_TOKEN, undefined);
       assert.equal(localEnv.GH_TOKEN, undefined);
       assert.ok(localEnv.PATH.startsWith(`${session.sandbox_shim_bin}:`));
+
+      // Offline session must enforce GIT_ALLOW_PROTOCOL=none
+      const offlineEnv = buildLocalInteractiveEnv({
+        ...session,
+        research_mode: "offline",
+      });
+      assert.equal(offlineEnv.GIT_ALLOW_PROTOCOL, "none");
 
       // 2) Simulate candidate writing a file + local git commit inside sandbox repo
       fs.mkdirSync(path.join(session.sandbox_repo, "research"), {

@@ -32,10 +32,13 @@ import {
   chownRecursiveForContainer,
   containerImageExists,
   detectContainerRuntime,
+  gitAllowProtocolForMode,
+  mergeBlockedRepoSlugs,
   prepareIsolatedSandbox,
 } from "./isolation.ts";
 import { validateRunConfig } from "./schemas.ts";
 import { defaultScorecard, saveScorecard } from "./scoring.ts";
+import { harvestAgentTraces } from "./trace-harvester.ts";
 import type {
   AgentPreset,
   ResearchMode,
@@ -151,12 +154,13 @@ export function saveSandboxSession(
 
 function writeEnterSandboxScript(session: SandboxSessionState): string {
   const scriptPath = path.join(session.sandbox_root, "enter-sandbox.sh");
+  const gitProto = gitAllowProtocolForMode(session.research_mode);
   const lines = [
     "#!/bin/sh",
     "# Convenience anti-clone subshell launcher for litrpg-bench interactive sandbox.",
     "# Kept OUTSIDE repo/ so the candidate workspace stays completely clean.",
     `export PATH=${JSON.stringify(session.sandbox_shim_bin)}:"$PATH"`,
-    "export GIT_ALLOW_PROTOCOL=none",
+    `export GIT_ALLOW_PROTOCOL=${gitProto}`,
     "export GIT_CONFIG_NOSYSTEM=1",
     "export GIT_CONFIG_GLOBAL=/dev/null",
     `export LITRPG_BENCH_BLOCKED_LOG=${JSON.stringify(path.join(session.sandbox_audit_dir, "blocked-commands.jsonl"))}`,
@@ -164,7 +168,7 @@ function writeEnterSandboxScript(session: SandboxSessionState): string {
     "unset GITHUB_TOKEN GH_TOKEN SSH_AUTH_SOCK",
     `cd ${JSON.stringify(session.sandbox_repo)} || exit 1`,
     `echo "[litrpg-bench] Entered isolated sandbox for ${session.run_id} (${session.agent_preset}) at $PWD"`,
-    'echo "[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset."',
+    `echo "[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=${gitProto}, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset."`,
     'exec "${SHELL:-/bin/bash}" -i',
     "",
   ];
@@ -345,10 +349,11 @@ export function formatSandboxEnterBanner(
 ): string {
   const exportTarget = resolveRunTargetArg(session.run_id, runDir);
   const recommended = AGENT_CLI_COMMAND[session.agent_preset];
+  const gitProto = gitAllowProtocolForMode(session.research_mode);
   if (isolation === "container") {
     return [
       `[litrpg-bench] Entering CONTAINER sandbox for ${session.run_id} (${session.agent_preset}) at /workspace`,
-      `[litrpg-bench] Guardrails active: --network=none + egress proxy (blocks github/gitlab/bitbucket/huggingface), GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync.`,
+      `[litrpg-bench] Guardrails active: --network=none + host egress proxy (public web & GitHub skills allowed; benchmark repo & private IPs blocked on host), GIT_ALLOW_PROTOCOL=${gitProto}, shims=gh/ssh/scp/sftp/rsync.`,
       `[litrpg-bench] Inside container — pre-installed harnesses: ${CONTAINER_HARNESSES}`,
       `[litrpg-bench]   1) Run your agent inside /workspace (e.g. \`${recommended}\`), sign in natively, and paste KICKOFF_PROMPT.txt.`,
       `[litrpg-bench]   2) When finished, type \`exit\` to leave the container, then run on the HOST:`,
@@ -358,7 +363,7 @@ export function formatSandboxEnterBanner(
   }
   return [
     `[litrpg-bench] Entered isolated LOCAL sandbox for ${session.run_id} (${session.agent_preset}) at ${session.sandbox_repo}`,
-    "[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=none, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset.",
+    `[litrpg-bench] Guardrails active: GIT_ALLOW_PROTOCOL=${gitProto}, shims=gh/ssh/scp/sftp/rsync, GITHUB_TOKEN/GH_TOKEN unset.`,
     `[litrpg-bench] Inside this shell — run your agent (e.g. \`${recommended}\`) and paste KICKOFF_PROMPT.txt.`,
     `[litrpg-bench] When finished, type \`exit\` and run on the host: npm run cli -- sandbox-export ${exportTarget}`,
     "",
@@ -420,7 +425,7 @@ export function buildLocalInteractiveEnv(
 
   const basePath = process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin";
   env.PATH = `${session.sandbox_shim_bin}:${basePath}`;
-  env.GIT_ALLOW_PROTOCOL = "none";
+  env.GIT_ALLOW_PROTOCOL = gitAllowProtocolForMode(session.research_mode);
   env.GIT_CONFIG_NOSYSTEM = "1";
   env.GIT_CONFIG_GLOBAL = "/dev/null";
   env.GIT_AUTHOR_NAME = "litrpg-bench-candidate";
@@ -482,7 +487,11 @@ export async function enterInteractiveSandbox(
     const proxySockDir = path.join(session.sandbox_root, "proxy-socks");
     fs.mkdirSync(proxySockDir, { recursive: true, mode: 0o755 });
 
-    // Start host-side egress blocklist proxy blocking git/competing-repo hosts while permitting provider auth & API HTTPS
+    // Host-only benchmark repo slug list (NEVER passed into container env!)
+    const hostBlockedRepoSlugs = mergeBlockedRepoSlugs(options.blockRepos ?? []);
+
+    // Start host-side egress gateway allowing public web/GitHub skills & provider auth/API HTTPS
+    // while blocking our benchmark repo slugs, custom blocked domains, and private/loopback IPs
     let egressProxy: EgressProxyHandle | null = null;
     egressProxy = await startEgressProxy({
       researchMode: "web",
@@ -490,6 +499,7 @@ export async function enterInteractiveSandbox(
       socketPath: path.join(proxySockDir, "egress.sock"),
       auditLogPath: path.join(session.sandbox_audit_dir, "network.jsonl"),
       customBlockedDomains: options.blockDomains ?? [],
+      blockedRepoSlugs: hostBlockedRepoSlugs,
     });
 
     chownRecursiveForContainer(session.sandbox_repo);
@@ -501,6 +511,7 @@ export async function enterInteractiveSandbox(
       homeDir: "/fx-home",
       shimBinDir: "/opt/litrpg-shims",
       model: session.model,
+      researchMode: session.research_mode,
       proxyUrl: "http://127.0.0.1:18080",
       noProxy: "127.0.0.1,localhost",
       blockedLogPath: "/audit/blocked-commands.jsonl",
@@ -587,6 +598,8 @@ export function exportInteractiveSandbox(
     );
   }
 
+  const hostBlockedRepoSlugs = mergeBlockedRepoSlugs();
+
   const isolationReport = auditAndHarvestSandbox({
     runId: session.run_id,
     createdAt: session.created_at,
@@ -609,6 +622,7 @@ export function exportInteractiveSandbox(
     blockedLogPath: path.join(auditDir, "blocked-commands.jsonl"),
     fxDoctor: null,
     dryRun: false,
+    blockedRepoSlugs: hostBlockedRepoSlugs,
     warnings,
     harvestWorkspace: true,
   });
@@ -619,6 +633,14 @@ export function exportInteractiveSandbox(
     exported_at: utcNowIso(),
   };
   saveSandboxSession(runDir, updatedSession);
+
+  // Harvest sanitized agent session traces BEFORE removing the sandbox directory
+  harvestAgentTraces({
+    sandboxHome: session.sandbox_home,
+    auditDir,
+    agentPreset: session.agent_preset,
+    writeIfEmpty: false,
+  });
 
   const inspectionReport = inspectRun(runDir, { write: true });
 

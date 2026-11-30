@@ -39,12 +39,14 @@ import {
   buildScrubbedEnv,
   chownRecursiveForContainer,
   detectContainerRuntime,
+  mergeBlockedRepoSlugs,
   prepareIsolatedSandbox,
   resolveIsolationBackend,
   writeEphemeralFxHome,
 } from "./isolation.ts";
 import { validateRunConfig } from "./schemas.ts";
 import { defaultScorecard, saveScorecard } from "./scoring.ts";
+import { harvestAgentTraces } from "./trace-harvester.ts";
 import type {
   FxAuthType,
   FxDoctorSummary,
@@ -371,6 +373,9 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
   const authHeader =
     auth === "bearer" && apiKeyValue ? `Bearer ${apiKeyValue}` : undefined;
 
+  // Host-only blocked benchmark repo slugs (NEVER passed into container env or prompts)
+  const hostBlockedRepoSlugs = mergeBlockedRepoSlugs(options.blockRepos ?? []);
+
   if (isolation.containerEnforced) {
     // Container mode: --network=none + host Unix socket LLM reverse proxy (+ optional egress.sock in web mode)
     llmProxy = await startLlmReverseProxy({
@@ -388,6 +393,7 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
         socketPath: path.join(proxySockDir, "egress.sock"),
         auditLogPath: sandbox.networkLogPath,
         customBlockedDomains: options.blockDomains ?? [],
+        blockedRepoSlugs: hostBlockedRepoSlugs,
         onEvent: (ev) => tui?.recordEgress(ev),
       });
     }
@@ -420,6 +426,7 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
       bindPort: 0,
       auditLogPath: sandbox.networkLogPath,
       customBlockedDomains: options.blockDomains ?? [],
+      blockedRepoSlugs: hostBlockedRepoSlugs,
       additionalAllowedEndpoints: [endpointInfo],
       onEvent: (ev) => tui?.recordEgress(ev),
     });
@@ -482,6 +489,7 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
       ? "/opt/litrpg-shims"
       : sandbox.shimBinDir,
     model: options.model.trim(),
+    researchMode,
     proxyUrl: effectiveProxyUrl,
     noProxy: effectiveNoProxy,
     blockedLogPath: isolation.containerEnforced
@@ -749,8 +757,17 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
     blockedLogPath: sandbox.blockedLogPath,
     fxDoctor,
     dryRun,
+    blockedRepoSlugs: hostBlockedRepoSlugs,
     warnings: isolation.warnings,
     harvestWorkspace: true,
+  });
+
+  // Harvest sanitized session traces before optional sandbox cleanup
+  harvestAgentTraces({
+    sandboxHome: sandbox.homeDir,
+    auditDir,
+    agentPreset: "fx.sh",
+    writeIfEmpty: false,
   });
 
   const inspectionReport = inspectRun(runDir, { write: true });

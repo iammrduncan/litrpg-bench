@@ -17,6 +17,8 @@ import {
   enterInteractiveSandbox,
   exportInteractiveSandbox,
   formatSandboxStartGuide,
+  loadSandboxSession,
+  resolveManualRunDir,
   startInteractiveSandbox,
 } from "./manual-sandbox.ts";
 import { validateJsonFile, validateScorecard } from "./schemas.ts";
@@ -26,6 +28,7 @@ import {
   saveScorecard,
   writeReviewMarkdown,
 } from "./scoring.ts";
+import { harvestAgentTraces } from "./trace-harvester.ts";
 import type {
   AgentPreset,
   BuildGalleryOptions,
@@ -77,6 +80,7 @@ function rootHelp(): string {
     "  sandbox-start <run-id>    Track B: start a ToS-compliant interactive sandbox for agy/claude-code/codex/opencode",
     "  sandbox-enter <run>       Enter a guarded shell (container or local) for an active interactive sandbox",
     "  sandbox-export <run>      Audit & export an interactive sandbox back into runs/<run-id>/ + inspect",
+    "  harvest-traces <run>      Harvest sanitized agent session traces & compute token/time telemetry",
     "  watch <run-dir>           Watch a running or completed run live via the ANSI split-pane TUI",
     "  sandbox-build             Build the reproducible podman/docker fx.sh isolation image",
     "  inspect <run-dir>         Validate run artifacts and compute static objective telemetry",
@@ -130,6 +134,7 @@ function cmdHelp(cmd: string): string {
         "  --sandbox-root <dir>       Base directory outside litrpg-bench for sandboxes (default: <tmpdir>/litrpg-bench-sandboxes)",
         "  --runs-dir <dir>           Parent runs directory (default: runs)",
         "  --block-domain <domain>    Extra domain to block in web mode (repeatable)",
+        "  --block-repo <owner/repo>  Extra repo slug blocked strictly at the host gateway (repeatable)",
         "  --ui <mode>                tui | fx | plain (default: tui)",
         "  --interactive              Launch interactive fx session instead of streaming `fx ask`",
         "  --effort <level>           Reasoning effort passed to fx (--effort)",
@@ -185,6 +190,7 @@ function cmdHelp(cmd: string): string {
         "  --isolation <mode>         Override session isolation mode: container | local",
         `  --sandbox-image <image>    Container image tag (default: ${DEFAULT_SANDBOX_IMAGE})`,
         "  --block-domain <domain>    Extra domain to block in container egress proxy (repeatable)",
+        "  --block-repo <owner/repo>  Extra repo slug blocked strictly at the host gateway (repeatable)",
         "  --print-prompt             Print KICKOFF_PROMPT.txt before opening the shell",
         "  -h, --help                 Show this help message",
       ].join("\n");
@@ -195,6 +201,15 @@ function cmdHelp(cmd: string): string {
         "Options:",
         "  --runs-dir <dir>           Parent runs directory when passing a run-id (default: runs)",
         "  --keep-sandbox             Preserve standalone sandbox directory after harvest",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "harvest-traces":
+      return [
+        "Usage: litrpg-bench harvest-traces <run-id-or-dir> [options]",
+        "",
+        "Options:",
+        "  --sandbox-home <dir>       Sandbox $HOME directory to scan (auto-detected from audit/sandbox-session.json if omitted)",
+        "  --runs-dir <dir>           Parent runs directory when passing a run-id (default: runs)",
         "  -h, --help                 Show this help message",
       ].join("\n");
     case "sandbox-build":
@@ -253,6 +268,23 @@ function cmdHelp(cmd: string): string {
     default:
       return rootHelp();
   }
+}
+
+function formatCompactTokens(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2).replace(/\.00$/, "")}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
+  return String(n);
+}
+
+function formatDurationSeconds(sec: number | null): string {
+  if (sec === null || !Number.isFinite(sec)) return "n/a";
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  if (h > 0) return `${h}h ${m}m ${rem}s`;
+  if (m > 0) return `${m}m ${rem}s`;
+  return `${rem}s`;
 }
 
 function formatInspectionSummary(report: InspectionReport): string {
@@ -363,6 +395,42 @@ function formatInspectionSummary(report: InspectionReport): string {
       `(canvas=${game.has_canvas}, script=${game.has_script}, ` +
       `engines=[${hints}], broken_links=${game.broken_local_links.length})`,
   );
+
+  if (report.traces && report.traces.trace_files_count > 0) {
+    const tr = report.traces;
+    const tk = tr.tokens;
+    lines.push("");
+    lines.push("Session Traces, Tokens & Time:");
+    lines.push(
+      `  Tokens:       ${formatCompactTokens(tk.total_tokens)} total ` +
+        `(out: ${formatCompactTokens(tk.output_tokens)}, think: ${formatCompactTokens(tk.thinking_tokens)}, ` +
+        `cache_r: ${formatCompactTokens(tk.cache_read_tokens)}, cache_w: ${formatCompactTokens(tk.cache_creation_tokens)}, ` +
+        `in: ${formatCompactTokens(tk.input_tokens)})`,
+    );
+    if (tr.subagent_count > 0) {
+      lines.push(
+        `  Main/Sub:     main=${formatCompactTokens(tr.main_agent_tokens.total_tokens)} (out: ${formatCompactTokens(tr.main_agent_tokens.output_tokens)}) | ` +
+          `subagents=${formatCompactTokens(tr.subagent_tokens.total_tokens)} (out: ${formatCompactTokens(tr.subagent_tokens.output_tokens)})`,
+      );
+    }
+    lines.push(
+      `  Duration:     active=${formatDurationSeconds(tr.active_duration_seconds)} | ` +
+        `wall=${formatDurationSeconds(tr.wall_clock_seconds)} | ` +
+        `sessions=${tr.session_count} | subagents=${tr.subagent_count}`,
+    );
+    const topTools = Object.entries(tr.tool_calls_by_name)
+      .slice(0, 5)
+      .map(([name, count]) => `${name}(${count})`)
+      .join(", ");
+    lines.push(
+      `  Activity:     user_turns=${tr.user_turns} | assistant_turns=${tr.assistant_turns} | ` +
+        `tool_calls=${tr.tool_call_count}` +
+        (topTools ? ` [${topTools}]` : ""),
+    );
+    if (tr.reported_cost_usd !== null) {
+      lines.push(`  Reported Cost: $${tr.reported_cost_usd.toFixed(4)} USD`);
+    }
+  }
 
   lines.push("");
   lines.push(
@@ -487,6 +555,7 @@ async function handleRun(args: string[], io: CliIO): Promise<number> {
       "sandbox-root": { type: "string" },
       "runs-dir": { type: "string", default: "runs" },
       "block-domain": { type: "string", multiple: true },
+      "block-repo": { type: "string", multiple: true },
       ui: { type: "string", default: "tui" },
       interactive: { type: "boolean", default: false },
       effort: { type: "string" },
@@ -622,6 +691,7 @@ async function handleRun(args: string[], io: CliIO): Promise<number> {
       sandboxRoot: parsed.values["sandbox-root"],
       runsDir: parsed.values["runs-dir"],
       blockDomains: parsed.values["block-domain"] ?? [],
+      blockRepos: parsed.values["block-repo"] ?? [],
       ui,
       interactive: parsed.values.interactive,
       effort: parsed.values.effort,
@@ -834,6 +904,7 @@ async function handleSandboxEnter(args: string[], io: CliIO): Promise<number> {
       isolation: { type: "string" },
       "sandbox-image": { type: "string" },
       "block-domain": { type: "string", multiple: true },
+      "block-repo": { type: "string", multiple: true },
       "print-prompt": { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
@@ -866,6 +937,7 @@ async function handleSandboxEnter(args: string[], io: CliIO): Promise<number> {
       isolation,
       sandboxImage: parsed.values["sandbox-image"],
       blockDomains: parsed.values["block-domain"] ?? [],
+      blockRepos: parsed.values["block-repo"] ?? [],
       printPrompt: parsed.values["print-prompt"],
     });
   } catch (err) {
@@ -920,6 +992,98 @@ function handleSandboxExport(args: string[], io: CliIO): number {
       io.stderr(`  [INTEGRITY] ${issue}`);
     }
     return iso.integrity_passed ? 0 : 1;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+function handleHarvestTraces(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      "sandbox-home": { type: "string" },
+      "runs-dir": { type: "string", default: "runs" },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("harvest-traces"));
+    return 0;
+  }
+
+  const runTarget = parsed.positionals[0];
+  if (!runTarget) {
+    io.stderr("Error: missing required positional argument <run-id-or-dir>");
+    return 2;
+  }
+
+  try {
+    const runDir = resolveManualRunDir(runTarget, parsed.values["runs-dir"]);
+    let sandboxHome = parsed.values["sandbox-home"];
+    let agentPreset: string | undefined;
+
+    if (!sandboxHome) {
+      try {
+        const session = loadSandboxSession(runDir);
+        sandboxHome = session.sandbox_home;
+        agentPreset = session.agent_preset;
+      } catch {
+        // Fallback: check run-config.json extra.sandbox_root
+        const cfgPath = path.join(runDir, "run-config.json");
+        if (fs.existsSync(cfgPath)) {
+          const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8")) as Partial<RunConfig>;
+          const sbRoot =
+            cfg.extra && typeof cfg.extra.sandbox_root === "string"
+              ? cfg.extra.sandbox_root
+              : undefined;
+          if (sbRoot) {
+            sandboxHome = path.join(sbRoot, "home");
+          }
+          if (typeof cfg.agent_harness === "string") {
+            agentPreset = cfg.agent_harness;
+          }
+        }
+      }
+    }
+
+    if (!sandboxHome) {
+      io.stderr(
+        "Error: could not auto-detect sandbox home from audit/sandbox-session.json or run-config.json; pass --sandbox-home <dir>.",
+      );
+      return 1;
+    }
+
+    if (!fs.existsSync(sandboxHome)) {
+      io.stderr(`Error: sandbox home directory not found: ${sandboxHome}`);
+      return 1;
+    }
+
+    const auditDir = path.join(runDir, "audit");
+    const result = harvestAgentTraces({
+      sandboxHome,
+      auditDir,
+      agentPreset,
+      writeIfEmpty: true,
+    });
+    const inspection = inspectRun(runDir, { write: true });
+
+    io.stdout(
+      `Harvested ${result.copied_files.length} trace file(s) (${result.summary.trace_total_bytes.toLocaleString("en-US")} bytes) -> ${result.traces_dir}`,
+    );
+    if (result.skipped_secret_files.length > 0) {
+      io.stdout(
+        `  - Excluded ${result.skipped_secret_files.length} secret/auth file(s) cleanly.`,
+      );
+    }
+    if (result.summary_path) {
+      io.stdout(`  - Wrote ${result.summary_path}`);
+    }
+    io.stdout("");
+    io.stdout(formatInspectionSummary(inspection));
+    return 0;
   } catch (err) {
     io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
@@ -1227,6 +1391,8 @@ export async function runCli(
         return await handleSandboxEnter(rest, io);
       case "sandbox-export":
         return handleSandboxExport(rest, io);
+      case "harvest-traces":
+        return handleHarvestTraces(rest, io);
       case "watch":
         return await handleWatch(rest, io);
       case "sandbox-build":

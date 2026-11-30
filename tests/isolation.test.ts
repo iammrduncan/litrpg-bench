@@ -21,6 +21,7 @@ import {
   buildContainerExecArgs,
   buildScrubbedEnv,
   chownRecursiveForContainer,
+  detectOwnBenchmarkRepoSlugs,
   initFreshWorkspaceGitRepo,
   isolatedGitEnv,
   prepareIsolatedSandbox,
@@ -115,7 +116,7 @@ describe("Standalone sandbox & anti-cheat enforcement", () => {
       assert.equal(env.OPENAI_API_KEY, undefined);
       assert.equal(env.LITRPG_BENCH_API_KEY, undefined);
 
-      // 1) `git clone file://...` MUST be blocked by GIT_ALLOW_PROTOCOL=none
+      // 1) `git clone file://...` MUST be blocked in BOTH offline (`none`) AND web (`https`) modes
       const cloneAttempt = spawnSync(
         "git",
         ["clone", `file://${otherRepo}`, "stolen"],
@@ -124,6 +125,24 @@ describe("Standalone sandbox & anti-cheat enforcement", () => {
       assert.notEqual(cloneAttempt.status, 0);
       assert.match(cloneAttempt.stderr, /transport 'file' not allowed/i);
       assert.equal(fs.existsSync(path.join(sandbox.repoDir, "stolen")), false);
+
+      const webEnv = buildScrubbedEnv({
+        homeDir: sandbox.homeDir,
+        shimBinDir: sandbox.shimBinDir,
+        model: "test-model",
+        researchMode: "web",
+        proxyUrl: "http://127.0.0.1:18080",
+        blockedLogPath: sandbox.blockedLogPath,
+      });
+      assert.equal(webEnv.GIT_ALLOW_PROTOCOL, "https");
+      const webFileClone = spawnSync(
+        "git",
+        ["clone", `file://${otherRepo}`, "stolen-web"],
+        { cwd: sandbox.repoDir, env: webEnv, encoding: "utf8" },
+      );
+      assert.notEqual(webFileClone.status, 0);
+      assert.match(webFileClone.stderr, /transport 'file' not allowed/i);
+      assert.equal(fs.existsSync(path.join(sandbox.repoDir, "stolen-web")), false);
 
       // 2) Local `git add` & `git commit` MUST succeed freely
       fs.writeFileSync(
@@ -231,6 +250,42 @@ describe("Standalone sandbox & anti-cheat enforcement", () => {
       assert.equal(chownedAudit.zero_remotes, true);
       assert.equal(chownedAudit.integrity_passed, true);
 
+      // 4c) Host-side post-run audit catches .gitmodules referencing a blocked benchmark repo
+      const gmPath = path.join(sandbox.repoDir, ".gitmodules");
+      fs.writeFileSync(
+        gmPath,
+        '[submodule "cheat"]\n\turl = https://github.com/iammrduncan/litrpg-bench.git\n',
+        "utf8",
+      );
+      const gmAudit = auditAndHarvestSandbox({
+        runId: "iso-test",
+        createdAt: "2026-01-15T12:00:00Z",
+        isolationRequested: "local",
+        backend: "local",
+        containerEnforced: false,
+        containerImage: null,
+        researchMode: "web",
+        endpointBaseUrl: "http://127.0.0.1:11434/v1",
+        endpointProtocol: "openai-chat-completions",
+        sandboxRoot: sandbox.sandboxRoot,
+        sandboxRepo: sandbox.repoDir,
+        initialCommitSha: sandbox.initialCommitSha,
+        shimmedCommands: sandbox.shimmedCommands,
+        runDir,
+        auditDir,
+        networkLogPath: sandbox.networkLogPath,
+        blockedLogPath: sandbox.blockedLogPath,
+        fxDoctor: null,
+        dryRun: false,
+        blockedRepoSlugs: ["iammrduncan/litrpg-bench"],
+        harvestWorkspace: false,
+      });
+      assert.equal(gmAudit.integrity_passed, false);
+      assert.ok(
+        gmAudit.integrity_issues.some((i) => i.includes(".gitmodules")),
+      );
+      fs.unlinkSync(gmPath);
+
       // 5) Tampering by adding a remote fails integrity audit
       execFileSync(
         "git",
@@ -279,12 +334,25 @@ describe("Standalone sandbox & anti-cheat enforcement", () => {
       homeDir: "/fx-home",
       shimBinDir: "/opt/litrpg-shims",
       model: "test-model",
+      researchMode: "web",
       blockedLogPath: "/audit/blocked-commands.jsonl",
       apiKeyValue: "must-never-enter-container",
       inContainer: true,
     });
     assert.equal(containerEnv.LITRPG_BENCH_API_KEY, undefined);
     assert.equal(containerEnv.FX_HOME, "/fx-home/.fx");
+    assert.equal(containerEnv.GIT_ALLOW_PROTOCOL, "https");
+
+    // Host-detected benchmark repo slugs MUST NEVER appear anywhere in container env vars
+    const ownSlugs = detectOwnBenchmarkRepoSlugs();
+    const envSerialized = JSON.stringify(containerEnv).toLowerCase();
+    for (const slug of ownSlugs) {
+      assert.equal(
+        envSerialized.includes(slug),
+        false,
+        `Container env must never contain host repo slug ${slug}`,
+      );
+    }
 
     const podmanArgs = buildContainerExecArgs({
       runtime: "podman",
@@ -303,6 +371,8 @@ describe("Standalone sandbox & anti-cheat enforcement", () => {
     assert.ok(podmanArgs.includes("--network=none"));
     assert.ok(podmanArgs.includes("--cap-drop=ALL"));
     assert.ok(podmanArgs.includes("--security-opt=no-new-privileges"));
+    assert.ok(podmanArgs.includes("--pids-limit=512"));
+    assert.ok(podmanArgs.includes("--shm-size=256m"));
     assert.ok(podmanArgs.includes("--userns=keep-id"));
     assert.ok(podmanArgs.includes("--user"));
     assert.ok(podmanArgs.includes("1000:1000"));

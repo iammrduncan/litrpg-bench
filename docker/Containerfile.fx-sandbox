@@ -22,15 +22,20 @@ ARG BENCH_GID=10001
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
+        chromium \
         curl \
+        fonts-dejavu-core \
         git \
         jq \
+        librsvg2-bin \
         python3 \
         python3-venv \
         ripgrep \
         unzip \
         xz-utils \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && printf 'chromium: ' && chromium --version \
+    && printf 'rsvg-convert: ' && rsvg-convert --version
 
 # Install latest fx.sh natively inside the container image for non-root execution
 RUN curl -fsSL "${FX_INSTALL_URL}" | bash \
@@ -179,6 +184,11 @@ RUN chmod 0755 /opt/litrpg-sandbox/entrypoint.mjs
 ENV PATH="/opt/litrpg-shims:/usr/local/bin:/usr/bin:/bin" \
     HOME="/fx-home" \
     FX_HOME="/fx-home/.fx" \
+    CHROME_BIN="/usr/bin/chromium" \
+    CHROMIUM_BIN="/usr/bin/chromium" \
+    PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/usr/bin/chromium" \
+    PUPPETEER_EXECUTABLE_PATH="/usr/bin/chromium" \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD="1" \
     GIT_ALLOW_PROTOCOL="none" \
     GIT_CONFIG_NOSYSTEM="1" \
     GIT_CONFIG_GLOBAL="/dev/null" \

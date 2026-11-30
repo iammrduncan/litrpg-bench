@@ -13,6 +13,8 @@ import { describe, it } from "node:test";
 import {
   buildUpstreamLlmPath,
   evaluateEgressDecision,
+  matchesBlockedRepoSlug,
+  normalizeRepoSlug,
   parseEndpointHostPort,
   startEgressProxy,
   startLlmReverseProxy,
@@ -255,31 +257,63 @@ describe("Egress allowlist/blocklist proxy", () => {
     }
   });
 
-  it("web mode blocks github/gitlab/huggingface/custom/private hosts over Unix socket while allowing public web", async () => {
+  it("web mode allows public GitHub/web skills while blocking benchmark repo slugs (without leaking slug), custom domains, and private IPs", async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litrpg-egress-web-"));
+    assert.equal(
+      normalizeRepoSlug("https://github.com/iammrduncan/litrpg-bench.git"),
+      "iammrduncan/litrpg-bench",
+    );
+    assert.equal(
+      normalizeRepoSlug("git@github.com:iammrduncan/litrpg-bench.git"),
+      "iammrduncan/litrpg-bench",
+    );
+    assert.equal(
+      matchesBlockedRepoSlug(
+        "https://raw.githubusercontent.com/iammrduncan/litrpg-bench/main/README.md",
+        ["iammrduncan/litrpg-bench"],
+      ),
+      "iammrduncan/litrpg-bench",
+    );
+
     const policy = {
       researchMode: "web" as const,
       allowedEndpoint: parseEndpointHostPort("https://openrouter.ai/api/v1"),
       customBlockedDomains: ["evil-mirror.example"],
+      blockedRepoSlugs: ["iammrduncan/litrpg-bench"],
     };
 
-    assert.equal(
-      evaluateEgressDecision("openrouter.ai", 443, policy).decision,
-      "allow",
-    );
-    assert.equal(
-      evaluateEgressDecision("en.wikipedia.org", 443, policy).decision,
-      "allow",
-    );
+    // Public web & public GitHub skill repos ARE allowed in web mode
+    for (const [host, port, target] of [
+      ["openrouter.ai", 443, "https://openrouter.ai/api/v1/chat/completions"],
+      ["en.wikipedia.org", 443, "https://en.wikipedia.org/wiki/Light_novel"],
+      ["github.com", 443, "https://github.com/mrdoob/three.js"],
+      ["raw.githubusercontent.com", 443, "https://raw.githubusercontent.com/mrdoob/three.js/dev/README.md"],
+      ["api.github.com", 443, "https://api.github.com/repos/mrdoob/three.js"],
+    ] as const) {
+      const res = evaluateEgressDecision(host, port, policy, target);
+      assert.equal(
+        res.decision,
+        "allow",
+        `Expected ${target} to be allowed in web mode`,
+      );
+    }
 
+    // Benchmark repo URLs MUST be blocked with reason=blocked_benchmark_repo
+    for (const target of [
+      "https://github.com/iammrduncan/litrpg-bench",
+      "https://github.com/iammrduncan/litrpg-bench.git",
+      "https://raw.githubusercontent.com/iammrduncan/litrpg-bench/main/prompts/BRIEF.md",
+      "https://api.github.com/repos/iammrduncan/litrpg-bench/contents",
+      "https://codeload.github.com/iammrduncan/litrpg-bench/tar.gz/main",
+    ]) {
+      const u = new URL(target);
+      const res = evaluateEgressDecision(u.hostname, 443, policy, target);
+      assert.equal(res.decision, "block", `Expected ${target} to be blocked`);
+      assert.equal(res.reason, "blocked_benchmark_repo");
+    }
+
+    // Custom blocked domains & private/loopback/metadata IPs MUST stay blocked
     for (const blocked of [
-      ["github.com", 443],
-      ["raw.githubusercontent.com", 443],
-      ["gitlab.com", 443],
-      ["bitbucket.org", 443],
-      ["codeberg.org", 443],
-      ["sr.ht", 443],
-      ["huggingface.co", 443],
       ["sub.evil-mirror.example", 443],
       ["127.0.0.1", 8080],
       ["169.254.169.254", 80],
@@ -292,36 +326,62 @@ describe("Egress allowlist/blocklist proxy", () => {
       );
     }
 
-    // Verify Unix socket egress proxy rejects CONNECT github.com:443 with 403 and logs JSONL
-    const sockPath = path.join(tmp, "egress.sock");
+    // Live HTTP proxy test: returns 403 for blocked benchmark repo URL WITHOUT echoing slug name, and logs to JSONL
     const auditPath = path.join(tmp, "network.jsonl");
+    const tcpProxy = await startEgressProxy({
+      researchMode: "web",
+      baseUrl: "https://openrouter.ai/api/v1",
+      auditLogPath: auditPath,
+      customBlockedDomains: ["evil-mirror.example"],
+      blockedRepoSlugs: ["iammrduncan/litrpg-bench"],
+    });
+
+    const sockPath = path.join(tmp, "egress.sock");
     const sockProxy = await startEgressProxy({
       researchMode: "web",
       baseUrl: "https://openrouter.ai/api/v1",
       socketPath: sockPath,
       auditLogPath: auditPath,
       customBlockedDomains: ["evil-mirror.example"],
+      blockedRepoSlugs: ["iammrduncan/litrpg-bench"],
     });
 
     try {
-      const reply1 = await connectViaSocketOrTcp({ socketPath: sockPath }, "github.com:443");
-      assert.match(reply1, /^HTTP\/1\.1 403 Forbidden/);
-      const reply2 = await connectViaSocketOrTcp(
+      const blockedRepoRes = await httpViaProxy(
+        tcpProxy.host!,
+        tcpProxy.port!,
+        "http://raw.githubusercontent.com/iammrduncan/litrpg-bench/main/README.md",
+      );
+      assert.equal(blockedRepoRes.status, 403);
+      assert.match(blockedRepoRes.body, /blocked_benchmark_repo/);
+      // CRITICAL: Never leak our benchmark repo slug in the 403 response body!
+      assert.equal(blockedRepoRes.body.includes("iammrduncan"), false);
+      assert.equal(blockedRepoRes.body.includes("litrpg-bench/"), false);
+
+      const replyCustom = await connectViaSocketOrTcp(
         { socketPath: sockPath },
         "sub.evil-mirror.example:443",
       );
-      assert.match(reply2, /^HTTP\/1\.1 403 Forbidden/);
+      assert.match(replyCustom, /^HTTP\/1\.1 403 Forbidden/);
+
+      const replyPrivate = await connectViaSocketOrTcp(
+        { socketPath: sockPath },
+        "127.0.0.1:9999",
+      );
+      assert.match(replyPrivate, /^HTTP\/1\.1 403 Forbidden/);
 
       const logged = fs
         .readFileSync(auditPath, "utf8")
         .trim()
         .split("\n")
         .map((l) => JSON.parse(l) as EgressAuditEvent);
-      assert.equal(logged.length, 2);
+      assert.equal(logged.length, 3);
       assert.equal(logged[0].decision, "block");
-      assert.match(logged[0].reason, /blocked_code_host/);
+      assert.equal(logged[0].reason, "blocked_benchmark_repo");
       assert.match(logged[1].reason, /blocked_custom_domain/);
+      assert.equal(logged[2].reason, "blocked_private_or_loopback");
     } finally {
+      await tcpProxy.close();
       await sockProxy.close();
       fs.rmSync(tmp, { recursive: true, force: true });
     }

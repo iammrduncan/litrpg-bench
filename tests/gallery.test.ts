@@ -484,6 +484,14 @@ test("JS assets pass node --check, markdown handles XSS/duplicate TOC/Constellat
     appSource.includes("manual-interactive (hidden in blind mode)"),
     "Gallery must mask agent_preset during Blind Mode review",
   );
+  assert.ok(
+    appSource.includes("renderTraceMetricsPanel"),
+    "Run inspector must render Run Telemetry & Token Trace Metrics panel",
+  );
+  assert.ok(
+    appSource.includes('const shownModel = state.blindMode ? "Model " + (idx + 1) : modelName;'),
+    "Gallery must mask trace by_model keys during Blind Mode review",
+  );
 });
 
 test("buildGallery propagates sanitized isolation audit metadata (including execution_mode & agent_preset) into gallery-data.json", () => {
@@ -607,6 +615,128 @@ test("buildGallery propagates sanitized isolation audit metadata (including exec
       false,
       "host absolute sandbox paths must not leak anywhere in gallery-data.json",
     );
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("buildGallery propagates sanitized trace metrics into gallery-data.json with zero host path leaks", () => {
+  const tmp = makeTempDir("litrpg-gallery-traces-");
+  try {
+    const runsDir = path.join(tmp, "runs");
+    const runCopy = path.join(runsDir, "sample-run");
+    fs.cpSync(SAMPLE_RUN_DIR, runCopy, { recursive: true });
+
+    const auditDir = path.join(runCopy, "audit");
+    fs.mkdirSync(auditDir, { recursive: true });
+    const traceSummary = {
+      schema_version: "1.0",
+      harvested_at: "2026-01-15T13:00:00Z",
+      trace_files_count: 3,
+      trace_total_bytes: 245_760,
+      agents_detected: ["claude-code"],
+      session_count: 1,
+      subagent_count: 2,
+      first_event_at: "2026-01-15T12:00:00Z",
+      last_event_at: "2026-01-15T13:24:00Z",
+      wall_clock_seconds: 5040,
+      active_duration_seconds: 3120,
+      user_turns: 4,
+      assistant_turns: 62,
+      tool_call_count: 118,
+      tool_calls_by_name: { Write: 45, Bash: 38, Read: 35 },
+      tokens: {
+        input_tokens: 18_500,
+        output_tokens: 185_000,
+        thinking_tokens: 42_000,
+        cache_read_tokens: 11_800_000,
+        cache_creation_tokens: 380_000,
+        total_tokens: 12_383_500,
+      },
+      main_agent_tokens: {
+        input_tokens: 12_000,
+        output_tokens: 120_000,
+        thinking_tokens: 30_000,
+        cache_read_tokens: 8_000_000,
+        cache_creation_tokens: 250_000,
+        total_tokens: 8_382_000,
+      },
+      subagent_tokens: {
+        input_tokens: 6_500,
+        output_tokens: 65_000,
+        thinking_tokens: 12_000,
+        cache_read_tokens: 3_800_000,
+        cache_creation_tokens: 130_000,
+        total_tokens: 4_001_500,
+      },
+      by_model: {
+        "claude-opus-4-6": {
+          turns: 42,
+          input_tokens: 12_000,
+          output_tokens: 120_000,
+          thinking_tokens: 30_000,
+          cache_read_tokens: 8_000_000,
+          cache_creation_tokens: 250_000,
+          total_tokens: 8_382_000,
+        },
+        "claude-sonnet-4-6": {
+          turns: 20,
+          input_tokens: 6_500,
+          output_tokens: 65_000,
+          thinking_tokens: 12_000,
+          cache_read_tokens: 3_800_000,
+          cache_creation_tokens: 130_000,
+          total_tokens: 4_001_500,
+        },
+      },
+      reported_cost_usd: 4.82,
+      // Stray unexpected host path field must be dropped by sanitizeTracesForPublic
+      host_trace_dir: "/tmp/secret-host-trace-path/.claude/projects",
+    };
+    fs.writeFileSync(
+      path.join(auditDir, "trace-summary.json"),
+      JSON.stringify(traceSummary, null, 2),
+      "utf8",
+    );
+
+    const outDir = path.join(tmp, "site");
+    const summary = buildGallery({ runsDir, includeExamples: false, outDir });
+    const rawGalleryJson = fs.readFileSync(summary.data_json, "utf8");
+    assert.equal(
+      rawGalleryJson.includes("/tmp/secret-host-trace-path"),
+      false,
+      "unexpected host path keys must not leak from trace-summary.json into gallery-data.json",
+    );
+
+    const data = JSON.parse(rawGalleryJson) as {
+      runs: Array<{
+        inspection: {
+          traces: {
+            agents_detected: string[];
+            active_duration_seconds: number | null;
+            wall_clock_seconds: number | null;
+            subagent_count: number;
+            tool_call_count: number;
+            tokens: { total_tokens: number; output_tokens: number; thinking_tokens: number };
+            by_model: Record<string, { turns: number; total_tokens: number }>;
+            reported_cost_usd: number | null;
+          } | null;
+        };
+      }>;
+    };
+
+    const tr = data.runs[0].inspection.traces;
+    assert.ok(tr, "expected inspection.traces to propagate into gallery-data.json");
+    assert.deepEqual(tr.agents_detected, ["claude-code"]);
+    assert.equal(tr.active_duration_seconds, 3120);
+    assert.equal(tr.wall_clock_seconds, 5040);
+    assert.equal(tr.subagent_count, 2);
+    assert.equal(tr.tool_call_count, 118);
+    assert.equal(tr.tokens.total_tokens, 12_383_500);
+    assert.equal(tr.tokens.output_tokens, 185_000);
+    assert.equal(tr.tokens.thinking_tokens, 42_000);
+    assert.equal(tr.by_model["claude-opus-4-6"].turns, 42);
+    assert.equal(tr.reported_cost_usd, 4.82);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

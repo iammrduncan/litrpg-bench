@@ -39,6 +39,7 @@ import type {
   RunManifest,
   Scorecard,
   SeriesOutlineCheck,
+  TraceSummary,
 } from "./types.ts";
 
 const PROSE_EXTENSIONS = new Set([".md", ".markdown", ".txt", ".rst"]);
@@ -559,10 +560,26 @@ function sortedRecord(map: Map<string, number>): Record<string, number> {
   return out;
 }
 
+function isVendoredOrMinifiedAsset(filePath: string): boolean {
+  const base = path.basename(filePath).toLowerCase();
+  if (base.endsWith(".min.js") || base.endsWith(".min.mjs") || base.endsWith(".min.css")) {
+    return true;
+  }
+  if (/^three(?:\.(?:module|core|cjs))?\.m?js$/.test(base)) {
+    return true;
+  }
+  const parts = filePath.split(path.sep).map((p) => p.toLowerCase());
+  if (parts.includes("vendor") || parts.includes("vendors")) {
+    return true;
+  }
+  return false;
+}
+
 function inventoryCodeDir(
   target: string | null,
   workspaceDir: string,
   collectVisualAssets = false,
+  excludeVendorBundles = false,
 ): CodeDirInventory {
   if (!target || !fs.existsSync(target)) {
     const empty: CodeDirInventory = {
@@ -582,7 +599,10 @@ function inventoryCodeDir(
     return empty;
   }
 
-  const files = walkFiles(target);
+  const allFiles = walkFiles(target);
+  const files = excludeVendorBundles
+    ? allFiles.filter((fp) => !isVendoredOrMinifiedAsset(fp))
+    : allFiles;
   let codeFiles = 0;
   let dataFiles = 0;
   let assetFiles = 0;
@@ -656,35 +676,6 @@ function inspectPlayableGame(
 
   const htmlText = readTextSafe(target);
   const withoutComments = htmlText.replace(/<!--[\s\S]*?-->/g, "");
-  const lower = withoutComments.toLowerCase();
-
-  const hasCanvas =
-    /<canvas\b/i.test(withoutComments) ||
-    /createelement\s*\(\s*['"]canvas['"]\s*\)/i.test(withoutComments);
-  const hasScript = /<script\b/i.test(withoutComments);
-
-  const engineHints: string[] = [];
-  if (/\bthree\b|three(?:\.module)?\.min\.js|three\.js/.test(lower)) {
-    engineHints.push("three.js");
-  }
-  if (/getcontext\s*\(\s*['"]webgl2?['"]/.test(lower) || lower.includes("webglrenderer")) {
-    engineHints.push("webgl");
-  }
-  if (lower.includes("babylon")) {
-    engineHints.push("babylon.js");
-  }
-  if (lower.includes("phaser")) {
-    engineHints.push("phaser");
-  }
-  if (lower.includes("pixi")) {
-    engineHints.push("pixi.js");
-  }
-  if (/getcontext\s*\(\s*['"]2d['"]/.test(lower)) {
-    engineHints.push("canvas-2d");
-  }
-  if (lower.includes("<svg") && !hasCanvas) {
-    engineHints.push("svg");
-  }
 
   const rawLinks: string[] = [];
   const tagRe = /<(script|link|a|img|source|audio|video|iframe)\b([^>]*)>/gi;
@@ -704,6 +695,8 @@ function inspectPlayableGame(
   const externalUrls: string[] = [];
   const localLinks: string[] = [];
   const brokenLocalLinks: string[] = [];
+  const localScriptContents: string[] = [];
+  let localScriptBytes = 0;
 
   const wsResolved = fs.existsSync(workspaceDir)
     ? fs.realpathSync(workspaceDir)
@@ -742,12 +735,64 @@ function inspectPlayableGame(
     const relToWs = path.relative(wsResolved, resolved);
     if (relToWs.startsWith("..") || path.isAbsolute(relToWs) || !fs.existsSync(resolved)) {
       brokenLocalLinks.push(link);
+    } else if (
+      /\.(?:m?js|ts)$/i.test(resolved) &&
+      !isVendoredOrMinifiedAsset(resolved) &&
+      localScriptBytes < 512_000
+    ) {
+      const jsText = readTextSafe(resolved);
+      localScriptBytes += jsText.length;
+      localScriptContents.push(jsText);
     }
+  }
+
+  // Also scan sibling non-minified JS/TS scripts in dedicated game/ subdir for dynamic canvas/Three.js detection
+  if (gameParent !== wsResolved && localScriptBytes < 512_000) {
+    for (const fp of walkFiles(gameParent)) {
+      if (localScriptBytes >= 512_000) break;
+      if (!/\.(?:m?js|ts)$/i.test(fp) || isVendoredOrMinifiedAsset(fp)) continue;
+      const jsText = readTextSafe(fp);
+      localScriptBytes += jsText.length;
+      localScriptContents.push(jsText);
+    }
+  }
+
+  const combinedSource = `${withoutComments}\n${localScriptContents.join("\n")}`;
+  const lower = combinedSource.toLowerCase();
+
+  const hasCanvas =
+    /<canvas\b/i.test(withoutComments) ||
+    /createelement\s*\(\s*['"]canvas['"]\s*\)/i.test(combinedSource) ||
+    /\bwebglrenderer\s*\(/i.test(combinedSource) ||
+    /\brenderer\.domElement\b/i.test(combinedSource);
+  const hasScript = /<script\b/i.test(withoutComments);
+
+  const engineHints: string[] = [];
+  if (/\bthree\b|three(?:\.module)?\.min\.js|three\.js|webglrenderer/.test(lower)) {
+    engineHints.push("three.js");
+  }
+  if (/getcontext\s*\(\s*['"]webgl2?['"]/.test(lower) || lower.includes("webglrenderer")) {
+    engineHints.push("webgl");
+  }
+  if (lower.includes("babylon")) {
+    engineHints.push("babylon.js");
+  }
+  if (lower.includes("phaser")) {
+    engineHints.push("phaser");
+  }
+  if (lower.includes("pixi")) {
+    engineHints.push("pixi.js");
+  }
+  if (/getcontext\s*\(\s*['"]2d['"]/.test(lower)) {
+    engineHints.push("canvas-2d");
+  }
+  if (lower.includes("<svg") && !hasCanvas) {
+    engineHints.push("svg");
   }
 
   const esImportRe = /(?:from\s+|import\s*\(\s*)['"](https?:\/\/[^'"]+)['"]/g;
   let impMatch: RegExpExecArray | null;
-  while ((impMatch = esImportRe.exec(withoutComments)) !== null) {
+  while ((impMatch = esImportRe.exec(combinedSource)) !== null) {
     const url = impMatch[1];
     if (!externalUrls.includes(url)) {
       externalUrls.push(url);
@@ -1040,8 +1085,38 @@ export function inspectRun(
     workspaceDir,
   );
 
+  // Include playable game directory sibling code (excluding minified vendor bundles like three.min.js)
+  let playableGameTarget: string | null = null;
+  if (resolvedPaths.playable_game_html && fs.existsSync(resolvedPaths.playable_game_html)) {
+    const gameDir = path.dirname(resolvedPaths.playable_game_html);
+    const wsReal = fs.existsSync(workspaceDir)
+      ? fs.realpathSync(workspaceDir)
+      : path.resolve(workspaceDir);
+    const gameDirReal = fs.realpathSync(gameDir);
+    const alreadyCountedDirs = new Set(
+      [
+        resolvedPaths.story_engine_dir,
+        resolvedPaths.art_and_status_dir,
+        resolvedPaths.game_simulator_dir,
+      ]
+        .filter((p): p is string => Boolean(p && fs.existsSync(p)))
+        .map((p) => fs.realpathSync(p)),
+    );
+    if (gameDirReal !== wsReal && !alreadyCountedDirs.has(gameDirReal)) {
+      playableGameTarget = gameDir;
+    } else if (!alreadyCountedDirs.has(gameDirReal)) {
+      playableGameTarget = resolvedPaths.playable_game_html;
+    }
+  }
+  const playableGameCodeInv = inventoryCodeDir(
+    playableGameTarget,
+    workspaceDir,
+    false,
+    true,
+  );
+
   const combinedLangs = new Map<string, number>();
-  for (const inv of [storyEngineInv, artStatusInv, gameSimInv]) {
+  for (const inv of [storyEngineInv, artStatusInv, gameSimInv, playableGameCodeInv]) {
     for (const [lang, count] of Object.entries(inv.languages)) {
       combinedLangs.set(lang, (combinedLangs.get(lang) ?? 0) + count);
     }
@@ -1086,6 +1161,19 @@ export function inspectRun(
       }
     } catch {
       warnings.push("audit/isolation-report.json could not be parsed as JSON");
+    }
+  }
+
+  let traceSummary: TraceSummary | null = null;
+  const tracePath = path.join(runDir, "audit", "trace-summary.json");
+  if (fs.existsSync(tracePath) && fs.statSync(tracePath).isFile()) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(tracePath, "utf8")) as TraceSummary;
+      if (parsed && typeof parsed === "object") {
+        traceSummary = parsed;
+      }
+    } catch {
+      warnings.push("audit/trace-summary.json could not be parsed as JSON");
     }
   }
 
@@ -1135,16 +1223,23 @@ export function inspectRun(
       story_engine: storyEngineInv,
       art_and_status: artStatusInv,
       game_simulator: gameSimInv,
+      playable_game: playableGameCodeInv,
       totals: {
         file_count:
           storyEngineInv.file_count +
           artStatusInv.file_count +
-          gameSimInv.file_count,
+          gameSimInv.file_count +
+          playableGameCodeInv.file_count,
         code_files:
           storyEngineInv.code_files +
           artStatusInv.code_files +
-          gameSimInv.code_files,
-        loc: storyEngineInv.loc + artStatusInv.loc + gameSimInv.loc,
+          gameSimInv.code_files +
+          playableGameCodeInv.code_files,
+        loc:
+          storyEngineInv.loc +
+          artStatusInv.loc +
+          gameSimInv.loc +
+          playableGameCodeInv.loc,
         visual_assets: artStatusInv.visual_assets.length,
         languages: sortedRecord(combinedLangs),
       },
@@ -1152,6 +1247,7 @@ export function inspectRun(
     playable_game: playableGame,
     anti_slop: antiSlop,
     isolation: isolationReport,
+    traces: traceSummary,
   };
 
   if (write) {

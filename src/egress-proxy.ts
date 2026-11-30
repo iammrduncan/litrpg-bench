@@ -7,10 +7,12 @@
  *    so real API keys NEVER enter the candidate sandbox.
  * 2. `startEgressProxy`: HTTP + HTTPS `CONNECT` allowlist/blocklist proxy (Unix socket or TCP):
  *    - `offline` mode: allows ONLY the configured LLM endpoint host:port; returns 403 to all others.
- *    - `web` mode: allows public web research while hard-blocking code-hosting/competing-repo
- *      domains (`github.com`, `gitlab.com`, `bitbucket.org`, `codeberg.org`, `sr.ht`,
- *      `huggingface.co`), custom `--block-domain` entries, and private/loopback/link-local hosts
- *      (except explicitly allowed endpoints).
+ *    - `web` mode: allows public web & public GitHub access (so agents can research & pull open-source
+ *      skills/craft references) while hard-blocking:
+ *        (a) any configured benchmark repo slugs (`blockedRepoSlugs`, kept strictly in host memory —
+ *            NEVER leaked into container env, prompts, or 403 response bodies!),
+ *        (b) custom `--block-domain` entries, and
+ *        (c) private/loopback/link-local SSRF addresses (except explicitly allowed endpoints).
  *    - Logs every allow/block decision as JSONL to `audit/network.jsonl`.
  */
 
@@ -23,20 +25,12 @@ import path from "node:path";
 import { utcNowIso } from "./config.ts";
 import type { EgressAuditEvent, ResearchMode } from "./types.ts";
 
-export const DEFAULT_BLOCKED_CODE_HOSTS: readonly string[] = [
-  "github.com",
-  "api.github.com",
-  "raw.githubusercontent.com",
-  "gist.github.com",
-  "codeload.github.com",
-  "objects.githubusercontent.com",
-  "gitlab.com",
-  "bitbucket.org",
-  "codeberg.org",
-  "sr.ht",
-  "git.sr.ht",
-  "huggingface.co",
-];
+/**
+ * Default web-mode domain blocklist (empty by default so public GitHub / web skill discovery
+ * works in `web` mode; SSRF private/loopback ranges, host-only `blockedRepoSlugs`, and
+ * user `--block-domain` entries are always enforced).
+ */
+export const DEFAULT_WEB_BLOCKED_HOSTS: readonly string[] = [];
 
 export interface ParsedEndpoint {
   host: string;
@@ -50,6 +44,74 @@ export function normalizeHost(raw: string): string {
     return trimmed.slice(1, -1);
   }
   return trimmed;
+}
+
+/**
+ * Normalize a git repository URL or `owner/repo` slug into lowercase `owner/repo`.
+ * Returns `null` if input cannot be normalized safely.
+ */
+export function normalizeRepoSlug(raw: string): string | null {
+  let cleaned = raw.trim();
+  if (!cleaned) return null;
+
+  // Strip SSH scp-like prefix (git@github.com:owner/repo.git)
+  const sshMatch = /^[^@\s]+@[^:\s]+:(.+)$/.exec(cleaned);
+  if (sshMatch) {
+    cleaned = sshMatch[1];
+  } else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(cleaned)) {
+    try {
+      cleaned = new URL(cleaned).pathname;
+    } catch {
+      return null;
+    }
+  }
+
+  cleaned = cleaned.replace(/^\/+|\/+$/g, "").replace(/\.git$/i, "");
+  const parts = cleaned.split("/").filter(Boolean);
+  if (parts.length < 2) return null;
+
+  // Handle GitHub API paths like `repos/owner/repo`
+  const slug =
+    parts[0].toLowerCase() === "repos" && parts.length >= 3
+      ? `${parts[1]}/${parts[2]}`
+      : `${parts[0]}/${parts[1]}`;
+
+  const lower = slug.toLowerCase();
+  if (!/^[a-z0-9._-]+\/[a-z0-9._-]+$/.test(lower)) {
+    return null;
+  }
+  return lower;
+}
+
+/**
+ * Check whether an HTTP URL/path references any host-only blocked `owner/repo` slug.
+ */
+export function matchesBlockedRepoSlug(
+  targetUrlOrPath: string,
+  blockedRepoSlugs: readonly string[],
+): string | null {
+  if (!targetUrlOrPath || blockedRepoSlugs.length === 0) return null;
+  let candidate = targetUrlOrPath;
+  try {
+    candidate = decodeURIComponent(candidate);
+  } catch {
+    // Keep raw string if percent-encoding is malformed
+  }
+  const lower = candidate.toLowerCase();
+
+  for (const rawSlug of blockedRepoSlugs) {
+    const slug = normalizeRepoSlug(rawSlug);
+    if (!slug) continue;
+    const escaped = slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const slugRe = new RegExp(
+      `(?:^|/)${escaped}(?:$|/|\\?|#|\\.git\\b|\\.tar\\b|\\.zip\\b)`,
+      "i",
+    );
+    if (slugRe.test(lower)) {
+      return slug;
+    }
+  }
+  return null;
 }
 
 export function parseEndpointHostPort(rawUrl: string): ParsedEndpoint {
@@ -127,8 +189,10 @@ export interface EgressPolicy {
   researchMode: ResearchMode;
   allowedEndpoint: ParsedEndpoint;
   additionalAllowedEndpoints?: ParsedEndpoint[];
-  blockedCodeHosts?: readonly string[];
+  blockedHosts?: readonly string[];
   customBlockedDomains?: readonly string[];
+  /** Host-only normalized `owner/repo` slugs blocked at the gateway without leaking slug names. */
+  blockedRepoSlugs?: readonly string[];
 }
 
 export interface EgressDecision {
@@ -140,6 +204,7 @@ export function evaluateEgressDecision(
   host: string,
   port: number,
   policy: EgressPolicy,
+  targetUrlOrPath?: string,
 ): EgressDecision {
   const normHost = normalizeHost(host);
 
@@ -160,12 +225,25 @@ export function evaluateEgressDecision(
     };
   }
 
-  const codeHosts = policy.blockedCodeHosts ?? DEFAULT_BLOCKED_CODE_HOSTS;
-  const codeMatch = matchesDomainList(normHost, codeHosts);
-  if (codeMatch) {
+  // Host-only benchmark repo slug check (NEVER echo the matched slug back to the sandbox!)
+  if (
+    targetUrlOrPath &&
+    policy.blockedRepoSlugs &&
+    policy.blockedRepoSlugs.length > 0 &&
+    matchesBlockedRepoSlug(targetUrlOrPath, policy.blockedRepoSlugs)
+  ) {
     return {
       decision: "block",
-      reason: `blocked_code_host:${codeMatch}`,
+      reason: "blocked_benchmark_repo",
+    };
+  }
+
+  const defaultBlocked = policy.blockedHosts ?? DEFAULT_WEB_BLOCKED_HOSTS;
+  const hostMatch = matchesDomainList(normHost, defaultBlocked);
+  if (hostMatch) {
+    return {
+      decision: "block",
+      reason: `blocked_host:${hostMatch}`,
     };
   }
 
@@ -351,7 +429,6 @@ export async function startLlmReverseProxy(
         resolve();
       });
     });
-    // Allow non-root container UID to connect over bind-mounted socket
     fs.chmodSync(options.socketPath, 0o666);
 
     return {
@@ -411,6 +488,8 @@ export interface StartEgressProxyOptions {
   bindPort?: number;
   auditLogPath?: string;
   customBlockedDomains?: string[];
+  /** Host-only `owner/repo` slugs blocked without leaking names into the sandbox. */
+  blockedRepoSlugs?: string[];
   additionalAllowedEndpoints?: ParsedEndpoint[];
   onEvent?: (event: EgressAuditEvent) => void;
 }
@@ -462,12 +541,21 @@ export async function startEgressProxy(
   const allowedEndpoint = parseEndpointHostPort(options.baseUrl);
   ensureAuditLogFile(options.auditLogPath);
 
+  const normalizedRepos = Array.from(
+    new Set(
+      (options.blockedRepoSlugs ?? [])
+        .map((s) => normalizeRepoSlug(s))
+        .filter((s): s is string => s !== null),
+    ),
+  );
+
   const policy: EgressPolicy = {
     researchMode: options.researchMode,
     allowedEndpoint,
     additionalAllowedEndpoints: options.additionalAllowedEndpoints,
-    blockedCodeHosts: DEFAULT_BLOCKED_CODE_HOSTS,
+    blockedHosts: DEFAULT_WEB_BLOCKED_HOSTS,
     customBlockedDomains: options.customBlockedDomains ?? [],
+    blockedRepoSlugs: normalizedRepos,
   };
 
   const events: EgressAuditEvent[] = [];
@@ -499,7 +587,12 @@ export async function startEgressProxy(
         ? 443
         : 80;
 
-    const evalRes = evaluateEgressDecision(targetHost, targetPort, policy);
+    const evalRes = evaluateEgressDecision(
+      targetHost,
+      targetPort,
+      policy,
+      targetUrl.toString(),
+    );
     record({
       timestamp: utcNowIso(),
       method: req.method ?? "GET",

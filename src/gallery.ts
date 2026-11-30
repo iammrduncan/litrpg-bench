@@ -38,6 +38,7 @@ import type {
   Scorecard,
   ScorecardSummary,
   ServeGalleryOptions,
+  TraceSummary,
 } from "./types.ts";
 
 function resolveAssetsSourceDir(): string {
@@ -482,6 +483,68 @@ function loadIsolationFallback(runDir: string): IsolationReport | null {
   return null;
 }
 
+function sanitizeTracesForPublic(
+  traces: TraceSummary | null | undefined,
+): TraceSummary | null {
+  if (!traces || !isPlainObject(traces) || !isPlainObject(traces.tokens)) {
+    return null;
+  }
+  return {
+    schema_version: "1.0",
+    harvested_at: String(traces.harvested_at ?? ""),
+    trace_files_count: Number(traces.trace_files_count ?? 0),
+    trace_total_bytes: Number(traces.trace_total_bytes ?? 0),
+    agents_detected: Array.isArray(traces.agents_detected)
+      ? traces.agents_detected.map((a) => String(a))
+      : [],
+    session_count: Number(traces.session_count ?? 0),
+    subagent_count: Number(traces.subagent_count ?? 0),
+    first_event_at: typeof traces.first_event_at === "string" ? traces.first_event_at : null,
+    last_event_at: typeof traces.last_event_at === "string" ? traces.last_event_at : null,
+    wall_clock_seconds:
+      typeof traces.wall_clock_seconds === "number" ? traces.wall_clock_seconds : null,
+    active_duration_seconds:
+      typeof traces.active_duration_seconds === "number"
+        ? traces.active_duration_seconds
+        : null,
+    user_turns: Number(traces.user_turns ?? 0),
+    assistant_turns: Number(traces.assistant_turns ?? 0),
+    tool_call_count: Number(traces.tool_call_count ?? 0),
+    tool_calls_by_name: isPlainObject(traces.tool_calls_by_name)
+      ? (traces.tool_calls_by_name as Record<string, number>)
+      : {},
+    tokens: traces.tokens,
+    main_agent_tokens: traces.main_agent_tokens ?? traces.tokens,
+    subagent_tokens: traces.subagent_tokens ?? {
+      input_tokens: 0,
+      output_tokens: 0,
+      thinking_tokens: 0,
+      cache_read_tokens: 0,
+      cache_creation_tokens: 0,
+      total_tokens: 0,
+    },
+    by_model: isPlainObject(traces.by_model)
+      ? (traces.by_model as TraceSummary["by_model"])
+      : {},
+    reported_cost_usd:
+      typeof traces.reported_cost_usd === "number" ? traces.reported_cost_usd : null,
+  };
+}
+
+function loadTracesFallback(runDir: string): TraceSummary | null {
+  const tracePath = path.join(runDir, "audit", "trace-summary.json");
+  if (!isFile(tracePath)) return null;
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(tracePath, "utf8"));
+    if (isPlainObject(parsed) && isPlainObject(parsed.tokens)) {
+      return parsed as unknown as TraceSummary;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function loadOrComputeInspection(runDir: string): InspectionReport {
   const inspPath = path.join(runDir, "inspection.json");
   if (isFile(inspPath)) {
@@ -498,6 +561,9 @@ function loadOrComputeInspection(runDir: string): InspectionReport {
         if (report.isolation === undefined) {
           report.isolation = loadIsolationFallback(runDir);
         }
+        if (report.traces === undefined) {
+          report.traces = loadTracesFallback(runDir);
+        }
         return report;
       }
     } catch {
@@ -507,6 +573,9 @@ function loadOrComputeInspection(runDir: string): InspectionReport {
   const fresh = inspectRun(runDir, { write: false });
   if (fresh.isolation === undefined) {
     fresh.isolation = loadIsolationFallback(runDir);
+  }
+  if (fresh.traces === undefined) {
+    fresh.traces = loadTracesFallback(runDir);
   }
   return fresh;
 }
@@ -709,6 +778,7 @@ export function buildGallery(options: BuildGalleryOptions = {}): BuildGalleryRes
         runDirLabel,
       ),
       isolation: sanitizeIsolationForPublic(inspection.isolation),
+      traces: sanitizeTracesForPublic(inspection.traces),
     };
 
     const playable = inspection.playable_game;

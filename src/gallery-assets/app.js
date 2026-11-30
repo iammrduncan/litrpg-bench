@@ -105,6 +105,31 @@
     return (bytes / (1024 * 1024)).toFixed(2) + " MB";
   }
 
+  function fmtTokens(n) {
+    if (n == null || Number.isNaN(Number(n))) return "—";
+    const v = Number(n);
+    if (v >= 1_000_000_000) return (v / 1_000_000_000).toFixed(2) + "B";
+    if (v >= 1_000_000) return (v / 1_000_000).toFixed(1) + "M";
+    if (v >= 1_000) return (v >= 100_000 ? Math.round(v / 1_000) : (v / 1_000).toFixed(1)) + "k";
+    return String(Math.round(v));
+  }
+
+  function fmtDuration(seconds) {
+    if (seconds == null || Number.isNaN(Number(seconds))) return "—";
+    const total = Math.max(0, Math.round(Number(seconds)));
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    if (hrs > 0) return hrs + "h " + mins + "m";
+    if (mins > 0) return mins + "m " + secs + "s";
+    return secs + "s";
+  }
+
+  function fmtUsd(amount) {
+    if (amount == null || Number.isNaN(Number(amount))) return null;
+    return "$" + Number(amount).toFixed(2);
+  }
+
   function rankFromScore(score) {
     if (score == null || Number.isNaN(Number(score))) return "U";
     const s = Number(score);
@@ -438,6 +463,127 @@
     );
   }
 
+  function renderTraceMetricsPanel(run) {
+    const insp = (run && run.inspection) || {};
+    const tr = insp.traces;
+    const prose = insp.prose_metrics || {};
+    const codeTotals = (insp.code_and_systems && insp.code_and_systems.totals) || {};
+    const iso = insp.isolation || null;
+    const langs = Object.entries(codeTotals.languages || {})
+      .map(([k, v]) => k + "(" + v + ")")
+      .join(", ");
+
+    if (!tr) {
+      return (
+        '<div class="trace-metrics-panel muted">' +
+          '<div class="trace-summary-inline">' +
+            '<span class="mono" style="font-weight:700;">[RUN TELEMETRY &amp; TRACES]</span>' +
+            '<span class="tag-row">' +
+              '<span class="badge">Words: ' + fmtNum(prose.total_prose_words || 0) + "</span>" +
+              '<span class="badge">Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + " w</span>" +
+              '<span class="badge">Code LOC: ' + fmtNum(codeTotals.loc || 0) + "</span>" +
+              '<span class="badge">Visuals: ' + (codeTotals.visual_assets || 0) + "</span>" +
+              (iso && iso.commit_count != null ? '<span class="badge">Commits: ' + iso.commit_count + "</span>" : "") +
+              '<span class="badge">Traces: none harvested</span>' +
+            "</span>" +
+          "</div>" +
+          '<div class="mono text-muted" style="font-size:11.5px;margin-top:6px;">No <code>audit/trace-summary.json</code> found — run <code>npm run cli -- harvest-traces &lt;run-id&gt;</code> or <code>sandbox-export</code> to capture token &amp; active-time metrics.</div>' +
+        "</div>"
+      );
+    }
+
+    const tok = tr.tokens || {};
+    const mainTok = tr.main_agent_tokens || {};
+    const subTok = tr.subagent_tokens || {};
+    const costStr = fmtUsd(tr.reported_cost_usd);
+    const topTools = Object.entries(tr.tool_calls_by_name || {}).slice(0, 10);
+    const modelEntries = Object.entries(tr.by_model || {});
+    const agentsDisplay = state.blindMode
+      ? "(hidden in blind mode)"
+      : ((tr.agents_detected || []).join(", ") || "unknown");
+
+    return (
+      '<details class="trace-metrics-panel" open>' +
+        '<summary class="isolation-audit-summary">' +
+          '<span class="mono" style="font-weight:700;">[RUN TELEMETRY &amp; TOKEN TRACE METRICS]</span>' +
+          '<span class="tag-row">' +
+            '<span class="badge badge-cyan">Tokens: ' + esc(fmtTokens(tok.total_tokens)) + " (" + esc(fmtTokens(tok.output_tokens)) + " out)</span>" +
+            '<span class="badge badge-gold">Active: ' + esc(fmtDuration(tr.active_duration_seconds)) + "</span>" +
+            '<span class="badge">Words: ' + fmtNum(prose.total_prose_words || 0) + "</span>" +
+            '<span class="badge">LOC: ' + fmtNum(codeTotals.loc || 0) + "</span>" +
+            '<span class="badge">Tools: ' + fmtNum(tr.tool_call_count || 0) + "</span>" +
+            (tr.subagent_count > 0 ? '<span class="badge badge-violet">Subagents: ' + tr.subagent_count + "</span>" : "") +
+            (costStr ? '<span class="badge badge-emerald">' + esc(costStr) + "</span>" : "") +
+          "</span>" +
+        "</summary>" +
+
+        '<div class="trace-sections">' +
+          // 1. Token Breakdown
+          '<div class="trace-section-block">' +
+            '<div class="section-kicker" style="margin-bottom:8px;">TOKEN BREAKDOWN</div>' +
+            '<div class="isolation-audit-grid" style="margin-top:0;padding-top:0;border-top:0;">' +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Total Tokens</span><div class="mono text-cyan" style="font-size:15px;font-weight:700;">' + esc(fmtTokens(tok.total_tokens)) + ' <span class="text-muted" style="font-size:11px;font-weight:400;">(' + fmtNum(tok.total_tokens) + ")</span></div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Output / Thinking</span><div class="mono">' + esc(fmtTokens(tok.output_tokens)) + ' out · <span class="text-gold">' + esc(fmtTokens(tok.thinking_tokens)) + " think</span></div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Input / Cache</span><div class="mono">' + esc(fmtTokens(tok.input_tokens)) + " in · " + esc(fmtTokens(tok.cache_read_tokens)) + " r · " + esc(fmtTokens(tok.cache_creation_tokens)) + " w</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Main vs Subagents</span><div class="mono">Main: ' + esc(fmtTokens(mainTok.total_tokens)) + " (" + esc(fmtTokens(mainTok.output_tokens)) + " out) · Sub (" + (tr.subagent_count || 0) + "): " + esc(fmtTokens(subTok.total_tokens)) + " (" + esc(fmtTokens(subTok.output_tokens)) + " out)</div></div>" +
+            "</div>" +
+            (modelEntries.length > 0
+              ? '<div class="trace-model-table-wrap">' +
+                  '<table class="trace-model-table">' +
+                    "<thead><tr><th>Model" + (state.blindMode ? " (Masked)" : "") + "</th><th>Turns</th><th>Total</th><th>Output</th><th>Thinking</th><th>Input</th><th>Cache R/W</th></tr></thead>" +
+                    "<tbody>" +
+                      modelEntries.map(([modelName, stats], idx) => {
+                        const shownModel = state.blindMode ? "Model " + (idx + 1) : modelName;
+                        return (
+                          "<tr>" +
+                            '<td class="mono">' + esc(shownModel) + "</td>" +
+                            '<td class="mono">' + fmtNum(stats.turns) + "</td>" +
+                            '<td class="mono text-cyan">' + esc(fmtTokens(stats.total_tokens)) + "</td>" +
+                            '<td class="mono">' + esc(fmtTokens(stats.output_tokens)) + "</td>" +
+                            '<td class="mono text-gold">' + esc(fmtTokens(stats.thinking_tokens)) + "</td>" +
+                            '<td class="mono">' + esc(fmtTokens(stats.input_tokens)) + "</td>" +
+                            '<td class="mono text-muted">' + esc(fmtTokens(stats.cache_read_tokens)) + " / " + esc(fmtTokens(stats.cache_creation_tokens)) + "</td>" +
+                          "</tr>"
+                        );
+                      }).join("") +
+                    "</tbody>" +
+                  "</table>" +
+                "</div>"
+              : "") +
+          "</div>" +
+
+          // 2. Time & Activity
+          '<div class="trace-section-block">' +
+            '<div class="section-kicker" style="margin-bottom:8px;">TIME &amp; ACTIVITY</div>' +
+            '<div class="isolation-audit-grid" style="margin-top:0;padding-top:0;border-top:0;">' +
+              '<div class="isolation-audit-kv" title="Sum of consecutive event gaps <= 10 minutes"><span class="stat-tile-label">Active Time / Wall Clock</span><div class="mono text-gold">' + esc(fmtDuration(tr.active_duration_seconds)) + ' <span class="text-secondary">/ ' + esc(fmtDuration(tr.wall_clock_seconds)) + " wall</span></div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Turns &amp; Sessions</span><div class="mono">' + fmtNum(tr.assistant_turns) + " asst · " + fmtNum(tr.user_turns) + " user · " + (tr.session_count || 0) + " sess · " + (tr.subagent_count || 0) + " sub</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Tool Calls &amp; Agents</span><div class="mono">' + fmtNum(tr.tool_call_count) + " calls · " + esc(agentsDisplay) + "</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Trace Files' + (costStr ? " / Reported Cost" : "") + '</span><div class="mono">' + (tr.trace_files_count || 0) + " files (" + esc(fmtBytes(tr.trace_total_bytes || 0)) + ")" + (costStr ? ' · <span class="text-emerald">' + esc(costStr) + "</span>" : "") + "</div></div>" +
+            "</div>" +
+            (topTools.length > 0
+              ? '<div class="tag-row" style="margin-top:10px;">' +
+                  '<span class="mono text-muted" style="font-size:11px;align-self:center;">TOP TOOLS:</span>' +
+                  topTools.map(([name, count]) => '<span class="badge">' + esc(name) + " ×" + fmtNum(count) + "</span>").join("") +
+                "</div>"
+              : "") +
+          "</div>" +
+
+          // 3. Output Scale
+          '<div class="trace-section-block">' +
+            '<div class="section-kicker" style="margin-bottom:8px;">OUTPUT SCALE</div>' +
+            '<div class="isolation-audit-grid" style="margin-top:0;padding-top:0;border-top:0;">' +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Total / Book 1 Prose</span><div class="mono">' + fmtNum(prose.total_prose_words || 0) + ' w <span class="text-secondary">(Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + " w)</span></div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Code LOC</span><div class="mono text-cyan">' + fmtNum(codeTotals.loc || 0) + ' LOC' + (langs ? ' <span class="text-muted">[' + esc(langs) + "]</span>" : "") + "</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Visual Assets</span><div class="mono">' + fmtNum(codeTotals.visual_assets || 0) + " asset(s)</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Git Commits</span><div class="mono">' + (iso && iso.commit_count != null ? fmtNum(iso.commit_count) : "—") + "</div></div>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+      "</details>"
+    );
+  }
+
   /* ------------------------------------------------------------------------
      Data Bootstrap & Server Detection
      ------------------------------------------------------------------------ */
@@ -721,6 +867,12 @@
           return (prose.novel && prose.novel.words) || 0;
         case "book1":
           return (prose.book1 && prose.book1.words) || 0;
+        case "loc":
+          return (insp.code_and_systems && insp.code_and_systems.totals && insp.code_and_systems.totals.loc) || 0;
+        case "tokens":
+          return (insp.traces && insp.traces.tokens && insp.traces.tokens.total_tokens) || -1;
+        case "active_time":
+          return (insp.traces && insp.traces.active_duration_seconds != null) ? insp.traces.active_duration_seconds : -1;
         case "revision":
           return evo.revision_ratio == null ? -1 : evo.revision_ratio;
         case "books":
@@ -830,6 +982,9 @@
             '<th data-sort="webnovel" class="' + (state.sortKey === "webnovel" ? "sorted" : "") + '">Webnovel' + sortArrow("webnovel") + "</th>" +
             '<th data-sort="novel" class="' + (state.sortKey === "novel" ? "sorted" : "") + '">Novel' + sortArrow("novel") + "</th>" +
             '<th data-sort="book1" class="' + (state.sortKey === "book1" ? "sorted" : "") + '">Book 1' + sortArrow("book1") + "</th>" +
+            '<th data-sort="loc" class="' + (state.sortKey === "loc" ? "sorted" : "") + '">Code LOC' + sortArrow("loc") + "</th>" +
+            '<th data-sort="tokens" class="' + (state.sortKey === "tokens" ? "sorted" : "") + '">Tokens' + sortArrow("tokens") + "</th>" +
+            '<th data-sort="active_time" class="' + (state.sortKey === "active_time" ? "sorted" : "") + '">Active Time' + sortArrow("active_time") + "</th>" +
             '<th data-sort="revision" class="' + (state.sortKey === "revision" ? "sorted" : "") + '">WN→Nov Rev' + sortArrow("revision") + "</th>" +
             '<th data-sort="books" class="' + (state.sortKey === "books" ? "sorted" : "") + '">20-Book' + sortArrow("books") + "</th>" +
             '<th data-sort="slop" class="' + (state.sortKey === "slop" ? "sorted" : "") + '">Anti-Slop' + sortArrow("slop") + "</th>" +
@@ -957,7 +1112,10 @@
         "</div>" +
 
         '<div class="run-card-metrics">' +
-          '<div class="mini-metric"><span class="mini-metric-label">Book 1</span><span class="mini-metric-val">' + fmtNum(prose.book1 && prose.book1.words) + " w</span></div>" +
+          '<div class="mini-metric" title="Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + ' words"><span class="mini-metric-label">Words</span><span class="mini-metric-val">' + fmtNum(prose.total_prose_words || (prose.book1 && prose.book1.words)) + "</span></div>" +
+          '<div class="mini-metric"><span class="mini-metric-label">Code LOC</span><span class="mini-metric-val">' + fmtNum(insp.code_and_systems && insp.code_and_systems.totals && insp.code_and_systems.totals.loc) + "</span></div>" +
+          '<div class="mini-metric" title="' + (insp.traces && insp.traces.tokens ? "Output: " + fmtTokens(insp.traces.tokens.output_tokens) : "No session traces harvested") + '"><span class="mini-metric-label">Tokens</span><span class="mini-metric-val text-cyan">' + (insp.traces && insp.traces.tokens ? esc(fmtTokens(insp.traces.tokens.total_tokens)) : "—") + "</span></div>" +
+          '<div class="mini-metric"><span class="mini-metric-label">Active Time</span><span class="mini-metric-val text-gold">' + (insp.traces ? esc(fmtDuration(insp.traces.active_duration_seconds)) : "—") + "</span></div>" +
           '<div class="mini-metric"><span class="mini-metric-label">WN→Nov Rev</span><span class="mini-metric-val">' + fmtPct(evo.revision_ratio) + "</span></div>" +
           '<div class="mini-metric"><span class="mini-metric-label">20-Book</span><span class="mini-metric-val ' + (series.has_20_books ? "text-emerald" : "text-gold") + '">' + (series.detected_book_count || 0) + "/20</span></div>" +
         "</div>" +
@@ -1000,7 +1158,18 @@
         '<td style="min-width:120px;"><div class="mono" style="font-size:11px;margin-bottom:4px;">' + (cov.covered || 0) + "/" + (cov.total || 6) + "</div>" + renderPillarPips(run) + "</td>" +
         '<td class="mono">' + fmtNum(prose.webnovel && prose.webnovel.words) + "</td>" +
         '<td class="mono">' + fmtNum(prose.novel && prose.novel.words) + "</td>" +
-        '<td class="mono">' + fmtNum(prose.book1 && prose.book1.words) + "</td>" +
+        '<td class="mono">' + fmtNum(prose.book1 && prose.book1.words) + '<div class="text-muted" style="font-size:10.5px;">' + fmtNum(prose.total_prose_words) + " tot</div></td>" +
+        '<td class="mono">' + fmtNum(insp.code_and_systems && insp.code_and_systems.totals && insp.code_and_systems.totals.loc) + "</td>" +
+        '<td class="mono">' +
+          (insp.traces && insp.traces.tokens
+            ? '<span class="text-cyan">' + esc(fmtTokens(insp.traces.tokens.total_tokens)) + '</span><div class="text-muted" style="font-size:10.5px;">' + esc(fmtTokens(insp.traces.tokens.output_tokens)) + " out</div>"
+            : '<span class="text-muted">—</span>') +
+        "</td>" +
+        '<td class="mono">' +
+          (insp.traces && insp.traces.active_duration_seconds != null
+            ? '<span class="text-gold">' + esc(fmtDuration(insp.traces.active_duration_seconds)) + "</span>"
+            : '<span class="text-muted">—</span>') +
+        "</td>" +
         '<td class="mono">' + fmtPct(evo.revision_ratio) + '<div style="margin-top:2px;">' + verdictBadge(evo.verdict) + "</div></td>" +
         '<td class="mono ' + (series.has_20_books ? "text-emerald" : "text-gold") + '">' + (series.detected_book_count || 0) + "/20</td>" +
         '<td>' + (slop.total_hits > 0
@@ -1085,6 +1254,7 @@
         "</div>" +
 
         renderIsolationAuditDetails(insp.isolation) +
+        renderTraceMetricsPanel(run) +
 
         (warnings.length > 0
           ? '<div class="alert-box alert-warn" style="margin-top:14px;"><strong>Inspector Warnings (' + warnings.length + "):</strong> " + warnings.map(esc).join(" · ") + "</div>"

@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { RUN_ID_PATTERN, SCHEMA_VERSION, findRepoRoot, utcNowIso } from "./config.ts";
+import { matchesBlockedRepoSlug, normalizeRepoSlug } from "./egress-proxy.ts";
 import { manifestTemplate, renderBriefContent } from "./init-run.ts";
 import type {
   BlockedCommandEvent,
@@ -46,6 +47,48 @@ const WORKSPACE_GITIGNORE = [
   "*.log",
   "",
 ].join("\n");
+
+export function gitAllowProtocolForMode(researchMode: ResearchMode): string {
+  return researchMode === "web" ? "https" : "none";
+}
+
+/**
+ * Host-only helper: auto-detects our own benchmark repository's `owner/repo` slug(s)
+ * from `git remote` so the host egress gateway and post-run audit can block access to
+ * the benchmark repo without EVER leaking its name into the container env or prompts.
+ */
+export function detectOwnBenchmarkRepoSlugs(repoRoot?: string): string[] {
+  const root = repoRoot ?? findRepoRoot();
+  const slugs = new Set<string>();
+  try {
+    const out = execFileSync("git", ["remote", "-v"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    for (const line of out.split(/\r?\n/)) {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 2) continue;
+      const slug = normalizeRepoSlug(parts[1]);
+      if (slug) slugs.add(slug);
+    }
+  } catch {
+    // Non-git tarball checkout — gracefully returns []
+  }
+  return Array.from(slugs).sort();
+}
+
+export function mergeBlockedRepoSlugs(
+  customRepos: readonly string[] = [],
+  repoRoot?: string,
+): string[] {
+  const slugs = new Set<string>(detectOwnBenchmarkRepoSlugs(repoRoot));
+  for (const raw of customRepos) {
+    const slug = normalizeRepoSlug(raw);
+    if (slug) slugs.add(slug);
+  }
+  return Array.from(slugs).sort();
+}
 
 export function isolatedGitEnv(extra: Record<string, string> = {}): Record<string, string> {
   return {
@@ -330,6 +373,7 @@ export interface ScrubbedEnvOptions {
   homeDir: string;
   shimBinDir: string;
   model: string;
+  researchMode?: ResearchMode;
   proxyUrl?: string;
   noProxy?: string;
   blockedLogPath: string;
@@ -386,7 +430,7 @@ export function buildScrubbedEnv(
     FX_AUTO_UPGRADE: "0",
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_CONFIG_GLOBAL: "/dev/null",
-    GIT_ALLOW_PROTOCOL: "none",
+    GIT_ALLOW_PROTOCOL: gitAllowProtocolForMode(options.researchMode ?? "offline"),
     GIT_AUTHOR_NAME: "litrpg-bench-candidate",
     GIT_AUTHOR_EMAIL: "candidate@litrpg-bench.local",
     GIT_COMMITTER_NAME: "litrpg-bench-candidate",
@@ -513,6 +557,7 @@ export interface ContainerExecOptions {
   memory?: string;
   cpus?: string;
   pidsLimit?: number;
+  shmSize?: string;
   hostUid?: number;
   hostGid?: number;
 }
@@ -574,7 +619,8 @@ export function buildContainerExecArgs(options: ContainerExecOptions): string[] 
     "--network=none",
     "--cap-drop=ALL",
     "--security-opt=no-new-privileges",
-    `--pids-limit=${options.pidsLimit ?? 256}`,
+    `--pids-limit=${options.pidsLimit ?? 512}`,
+    `--shm-size=${options.shmSize ?? "256m"}`,
     `--memory=${options.memory ?? "4g"}`,
     `--cpus=${options.cpus ?? "2"}`,
   ];
@@ -684,6 +730,7 @@ export interface AuditSandboxOptions {
   blockedLogPath: string;
   fxDoctor: FxDoctorSummary | null;
   dryRun: boolean;
+  blockedRepoSlugs?: string[];
   warnings?: string[];
   harvestWorkspace?: boolean;
 }
@@ -762,13 +809,36 @@ export function auditAndHarvestSandbox(
   const blockedHosts = new Set<string>();
   let allowedCount = 0;
   let blockedCount = 0;
+  const hostBlockedRepos = options.blockedRepoSlugs ?? [];
   for (const ev of egressEvents) {
     if (ev.decision === "allow") {
       allowedCount += 1;
       allowedHosts.add(ev.host);
+      if (
+        ev.target &&
+        hostBlockedRepos.length > 0 &&
+        matchesBlockedRepoSlug(ev.target, hostBlockedRepos)
+      ) {
+        integrityIssues.push(
+          "Network audit detected an allowed request targeting a restricted benchmark repository.",
+        );
+      }
     } else {
       blockedCount += 1;
       blockedHosts.add(ev.host);
+    }
+  }
+
+  // Host-only check: verify workspace .gitmodules does not reference any blocked benchmark repo
+  if (hostBlockedRepos.length > 0) {
+    const gitmodulesPath = path.join(options.sandboxRepo, ".gitmodules");
+    if (fs.existsSync(gitmodulesPath) && fs.statSync(gitmodulesPath).isFile()) {
+      const gmContent = fs.readFileSync(gitmodulesPath, "utf8");
+      if (matchesBlockedRepoSlug(gmContent, hostBlockedRepos)) {
+        integrityIssues.push(
+          "Workspace .gitmodules references a restricted benchmark repository.",
+        );
+      }
     }
   }
 
@@ -827,7 +897,7 @@ export function auditAndHarvestSandbox(
     root_commit_intact: rootCommitIntact,
     remotes_found: remotesFound,
     zero_remotes: zeroRemotes,
-    git_allow_protocol: "none",
+    git_allow_protocol: gitAllowProtocolForMode(options.researchMode),
     shimmed_commands: [...options.shimmedCommands],
     egress_allowed_count: allowedCount,
     egress_blocked_count: blockedCount,

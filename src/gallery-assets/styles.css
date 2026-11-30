@@ -2062,6 +2062,78 @@ a:focus-visible {
   word-break: break-word;
 }
 
+/* Session Trace, Token & Output Scale Panel */
+.trace-metrics-panel {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(8, 13, 22, 0.76);
+}
+
+.trace-metrics-panel.muted {
+  border-style: dashed;
+  border-color: var(--border-subtle);
+}
+
+.trace-summary-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.trace-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.trace-section-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.trace-model-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 16, 24, 0.85);
+}
+
+.trace-model-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.trace-model-table th,
+.trace-model-table td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.trace-model-table th {
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.trace-model-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */

@@ -272,6 +272,7 @@ export interface CodeAndSystemsInventory {
   story_engine: CodeDirInventory;
   art_and_status: CodeDirInventory & { visual_assets: string[] };
   game_simulator: CodeDirInventory;
+  playable_game?: CodeDirInventory;
   totals: {
     file_count: number;
     code_files: number;
@@ -376,6 +377,57 @@ export interface IsolationReport {
   git_bundle_path: string | null;
 }
 
+export interface TraceTokenCounts {
+  input_tokens: number;
+  output_tokens: number;
+  thinking_tokens: number;
+  cache_read_tokens: number;
+  cache_creation_tokens: number;
+  total_tokens: number;
+}
+
+export interface TraceModelBreakdown extends TraceTokenCounts {
+  turns: number;
+}
+
+export interface TraceSummary {
+  schema_version: "1.0";
+  harvested_at: string;
+  trace_files_count: number;
+  trace_total_bytes: number;
+  agents_detected: string[];
+  session_count: number;
+  subagent_count: number;
+  first_event_at: string | null;
+  last_event_at: string | null;
+  wall_clock_seconds: number | null;
+  active_duration_seconds: number | null;
+  user_turns: number;
+  assistant_turns: number;
+  tool_call_count: number;
+  tool_calls_by_name: Record<string, number>;
+  tokens: TraceTokenCounts;
+  main_agent_tokens: TraceTokenCounts;
+  subagent_tokens: TraceTokenCounts;
+  by_model: Record<string, TraceModelBreakdown>;
+  reported_cost_usd: number | null;
+}
+
+export interface HarvestTracesOptions {
+  sandboxHome: string;
+  auditDir: string;
+  agentPreset?: string;
+  writeIfEmpty?: boolean;
+}
+
+export interface HarvestTracesResult {
+  traces_dir: string;
+  summary_path: string | null;
+  copied_files: string[];
+  skipped_secret_files: string[];
+  summary: TraceSummary;
+}
+
 export interface InspectionReport {
   schema_version: "1.0";
   inspected_at: string;
@@ -403,6 +455,7 @@ export interface InspectionReport {
   playable_game: PlayableGameInspection;
   anti_slop: AntiSlopReport;
   isolation?: IsolationReport | null;
+  traces?: TraceSummary | null;
 }
 
 export interface LiveTuiOptions {
@@ -454,6 +507,7 @@ export interface FxRunOptions {
   sandboxRoot?: string;
   runsDir?: string;
   blockDomains?: string[];
+  blockRepos?: string[];
   ui?: RunUiMode;
   interactive?: boolean;
   effort?: string;
@@ -538,6 +592,7 @@ export interface SandboxEnterOptions {
   isolation?: "container" | "local";
   sandboxImage?: string;
   blockDomains?: string[];
+  blockRepos?: string[];
   printPrompt?: boolean;
   memory?: string;
   cpus?: string;
