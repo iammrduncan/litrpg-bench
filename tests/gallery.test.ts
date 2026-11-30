@@ -492,6 +492,18 @@ test("JS assets pass node --check, markdown handles XSS/duplicate TOC/Constellat
     appSource.includes('const shownModel = state.blindMode ? "Model " + (idx + 1) : modelName;'),
     "Gallery must mask trace by_model keys during Blind Mode review",
   );
+
+  // 6. Verify Magnesium / Thermite deslopification invariants & Light/Dark theme support
+  const cssSource = fs.readFileSync(path.join(ASSETS_SOURCE_DIR, "styles.css"), "utf8");
+  const htmlSource = fs.readFileSync(path.join(ASSETS_SOURCE_DIR, "index.html"), "utf8");
+  assert.ok(cssSource.includes("oklch(0.145 0 0)"), "styles.css must define OKLCH dark surface token");
+  assert.ok(cssSource.includes("#c2410c"), "styles.css must define Thermite primary accent");
+  assert.ok(cssSource.includes("prefers-color-scheme: dark"), "styles.css must respect system color scheme");
+  assert.equal(/linear-gradient|radial-gradient|conic-gradient/i.test(cssSource), false, "styles.css must contain zero CSS gradients");
+  assert.equal(/999px|99px/.test(cssSource), false, "styles.css must contain zero capsule pill radii");
+  assert.equal(/text-transform:\s*uppercase/i.test(cssSource), false, "styles.css must contain zero uppercase heading transforms");
+  assert.ok(htmlSource.includes('data-theme-choice="system"'), "index.html must expose System/Light/Dark theme switcher");
+  assert.ok(appSource.includes("applyThemePreference"), "app.js must wire persistent theme switching");
 });
 
 test("buildGallery propagates sanitized isolation audit metadata (including execution_mode & agent_preset) into gallery-data.json", () => {

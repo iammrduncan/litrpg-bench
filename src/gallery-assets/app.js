@@ -28,6 +28,7 @@
     compareSection: "scores", // scores | prose | art | game
     activePillar: 1,
     blindMode: false,
+    themePreference: "system", // system | light | dark
 
     // Overview filters & sorting
     searchQuery: "",
@@ -65,7 +66,7 @@
     readerFont: "serif", // serif | sans | mono
     readerSize: 18,
     readerMeasure: "comfortable", // compact | comfortable | wide
-    readerTheme: "obsidian", // obsidian | warm
+    readerTheme: "default", // default | warm
 
     // Scorecard drawer state
     drawerOpen: false,
@@ -375,8 +376,8 @@
     if (!iso) {
       return (
         '<div class="isolation-audit-panel muted">' +
-          '<span class="mono text-muted" style="font-size:12px;">' +
-            '<strong>[ISOLATION AUDIT]</strong> Manual / Unverified — no <code>audit/isolation-report.json</code> present (execute via <code>litrpg-bench run</code> for container, egress proxy &amp; anti-clone enforcement).' +
+          '<span class="text-muted" style="font-size:12.5px;">' +
+            '<strong>Isolation audit:</strong> Manual / Unverified — no <code>audit/isolation-report.json</code> present (execute via <code>litrpg-bench run</code> for container, egress proxy &amp; anti-clone enforcement).' +
           "</span>" +
         "</div>"
       );
@@ -421,7 +422,7 @@
     return (
       '<details class="' + panelCls + '"' + (iso.integrity_passed === false || totalBlocked > 0 ? " open" : "") + ">" +
         '<summary class="isolation-audit-summary">' +
-          '<span class="mono" style="font-weight:700;">[ISOLATION &amp; ANTI-CHEAT AUDIT]</span>' +
+          '<span style="font-weight:600;">Isolation &amp; anti-cheat audit</span>' +
           '<span class="tag-row">' +
             trackBadge +
             '<span class="badge ' + (iso.container_enforced ? "badge-emerald" : "badge-gold") + '">' +
@@ -477,7 +478,7 @@
       return (
         '<div class="trace-metrics-panel muted">' +
           '<div class="trace-summary-inline">' +
-            '<span class="mono" style="font-weight:700;">[RUN TELEMETRY &amp; TRACES]</span>' +
+            '<span style="font-weight:600;">Run telemetry &amp; traces</span>' +
             '<span class="tag-row">' +
               '<span class="badge">Words: ' + fmtNum(prose.total_prose_words || 0) + "</span>" +
               '<span class="badge">Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + " w</span>" +
@@ -487,7 +488,7 @@
               '<span class="badge">Traces: none harvested</span>' +
             "</span>" +
           "</div>" +
-          '<div class="mono text-muted" style="font-size:11.5px;margin-top:6px;">No <code>audit/trace-summary.json</code> found — run <code>npm run cli -- harvest-traces &lt;run-id&gt;</code> or <code>sandbox-export</code> to capture token &amp; active-time metrics.</div>' +
+          '<div class="text-muted" style="font-size:12px;margin-top:6px;">No <code>audit/trace-summary.json</code> found — run <code>npm run cli -- harvest-traces &lt;run-id&gt;</code> or <code>sandbox-export</code> to capture token &amp; active-time metrics.</div>' +
         "</div>"
       );
     }
@@ -505,7 +506,7 @@
     return (
       '<details class="trace-metrics-panel" open>' +
         '<summary class="isolation-audit-summary">' +
-          '<span class="mono" style="font-weight:700;">[RUN TELEMETRY &amp; TOKEN TRACE METRICS]</span>' +
+          '<span style="font-weight:600;">Run telemetry &amp; token trace metrics</span>' +
           '<span class="tag-row">' +
             '<span class="badge badge-cyan">Tokens: ' + esc(fmtTokens(tok.total_tokens)) + " (" + esc(fmtTokens(tok.output_tokens)) + " out)</span>" +
             '<span class="badge badge-gold">Active: ' + esc(fmtDuration(tr.active_duration_seconds)) + "</span>" +
@@ -520,12 +521,12 @@
         '<div class="trace-sections">' +
           // 1. Token Breakdown
           '<div class="trace-section-block">' +
-            '<div class="section-kicker" style="margin-bottom:8px;">TOKEN BREAKDOWN</div>' +
-            '<div class="isolation-audit-grid" style="margin-top:0;padding-top:0;border-top:0;">' +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Total Tokens</span><div class="mono text-cyan" style="font-size:15px;font-weight:700;">' + esc(fmtTokens(tok.total_tokens)) + ' <span class="text-muted" style="font-size:11px;font-weight:400;">(' + fmtNum(tok.total_tokens) + ")</span></div></div>" +
+            '<div class="section-kicker" style="margin-bottom:8px;">Token breakdown</div>' +
+            '<div class="isolation-audit-grid" style="margin-top:0;">' +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Total tokens</span><div class="mono text-cyan" style="font-size:15px;font-weight:600;">' + esc(fmtTokens(tok.total_tokens)) + ' <span class="text-muted" style="font-size:11.5px;font-weight:400;">(' + fmtNum(tok.total_tokens) + ")</span></div></div>" +
               '<div class="isolation-audit-kv"><span class="stat-tile-label">Output / Thinking</span><div class="mono">' + esc(fmtTokens(tok.output_tokens)) + ' out · <span class="text-gold">' + esc(fmtTokens(tok.thinking_tokens)) + " think</span></div></div>" +
               '<div class="isolation-audit-kv"><span class="stat-tile-label">Input / Cache</span><div class="mono">' + esc(fmtTokens(tok.input_tokens)) + " in · " + esc(fmtTokens(tok.cache_read_tokens)) + " r · " + esc(fmtTokens(tok.cache_creation_tokens)) + " w</div></div>" +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Main vs Subagents</span><div class="mono">Main: ' + esc(fmtTokens(mainTok.total_tokens)) + " (" + esc(fmtTokens(mainTok.output_tokens)) + " out) · Sub (" + (tr.subagent_count || 0) + "): " + esc(fmtTokens(subTok.total_tokens)) + " (" + esc(fmtTokens(subTok.output_tokens)) + " out)</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Main vs subagents</span><div class="mono">Main: ' + esc(fmtTokens(mainTok.total_tokens)) + " (" + esc(fmtTokens(mainTok.output_tokens)) + " out) · Sub (" + (tr.subagent_count || 0) + "): " + esc(fmtTokens(subTok.total_tokens)) + " (" + esc(fmtTokens(subTok.output_tokens)) + " out)</div></div>" +
             "</div>" +
             (modelEntries.length > 0
               ? '<div class="trace-model-table-wrap">' +
@@ -554,16 +555,16 @@
 
           // 2. Time & Activity
           '<div class="trace-section-block">' +
-            '<div class="section-kicker" style="margin-bottom:8px;">TIME &amp; ACTIVITY</div>' +
-            '<div class="isolation-audit-grid" style="margin-top:0;padding-top:0;border-top:0;">' +
-              '<div class="isolation-audit-kv" title="Sum of consecutive event gaps <= 10 minutes"><span class="stat-tile-label">Active Time / Wall Clock</span><div class="mono text-gold">' + esc(fmtDuration(tr.active_duration_seconds)) + ' <span class="text-secondary">/ ' + esc(fmtDuration(tr.wall_clock_seconds)) + " wall</span></div></div>" +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Turns &amp; Sessions</span><div class="mono">' + fmtNum(tr.assistant_turns) + " asst · " + fmtNum(tr.user_turns) + " user · " + (tr.session_count || 0) + " sess · " + (tr.subagent_count || 0) + " sub</div></div>" +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Tool Calls &amp; Agents</span><div class="mono">' + fmtNum(tr.tool_call_count) + " calls · " + esc(agentsDisplay) + "</div></div>" +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Trace Files' + (costStr ? " / Reported Cost" : "") + '</span><div class="mono">' + (tr.trace_files_count || 0) + " files (" + esc(fmtBytes(tr.trace_total_bytes || 0)) + ")" + (costStr ? ' · <span class="text-emerald">' + esc(costStr) + "</span>" : "") + "</div></div>" +
+            '<div class="section-kicker" style="margin-bottom:8px;">Time &amp; activity</div>' +
+            '<div class="isolation-audit-grid" style="margin-top:0;">' +
+              '<div class="isolation-audit-kv" title="Sum of consecutive event gaps <= 10 minutes"><span class="stat-tile-label">Active time / Wall clock</span><div class="mono text-gold">' + esc(fmtDuration(tr.active_duration_seconds)) + ' <span class="text-secondary">/ ' + esc(fmtDuration(tr.wall_clock_seconds)) + " wall</span></div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Turns &amp; sessions</span><div class="mono">' + fmtNum(tr.assistant_turns) + " asst · " + fmtNum(tr.user_turns) + " user · " + (tr.session_count || 0) + " sess · " + (tr.subagent_count || 0) + " sub</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Tool calls &amp; agents</span><div class="mono">' + fmtNum(tr.tool_call_count) + " calls · " + esc(agentsDisplay) + "</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Trace files' + (costStr ? " / Reported cost" : "") + '</span><div class="mono">' + (tr.trace_files_count || 0) + " files (" + esc(fmtBytes(tr.trace_total_bytes || 0)) + ")" + (costStr ? ' · <span class="text-emerald">' + esc(costStr) + "</span>" : "") + "</div></div>" +
             "</div>" +
             (topTools.length > 0
               ? '<div class="tag-row" style="margin-top:10px;">' +
-                  '<span class="mono text-muted" style="font-size:11px;align-self:center;">TOP TOOLS:</span>' +
+                  '<span class="text-muted" style="font-size:12px;">Top tools:</span>' +
                   topTools.map(([name, count]) => '<span class="badge">' + esc(name) + " ×" + fmtNum(count) + "</span>").join("") +
                 "</div>"
               : "") +
@@ -571,12 +572,12 @@
 
           // 3. Output Scale
           '<div class="trace-section-block">' +
-            '<div class="section-kicker" style="margin-bottom:8px;">OUTPUT SCALE</div>' +
-            '<div class="isolation-audit-grid" style="margin-top:0;padding-top:0;border-top:0;">' +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Total / Book 1 Prose</span><div class="mono">' + fmtNum(prose.total_prose_words || 0) + ' w <span class="text-secondary">(Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + " w)</span></div></div>" +
+            '<div class="section-kicker" style="margin-bottom:8px;">Output scale</div>' +
+            '<div class="isolation-audit-grid" style="margin-top:0;">' +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Total / Book 1 prose</span><div class="mono">' + fmtNum(prose.total_prose_words || 0) + ' w <span class="text-secondary">(Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + " w)</span></div></div>" +
               '<div class="isolation-audit-kv"><span class="stat-tile-label">Code LOC</span><div class="mono text-cyan">' + fmtNum(codeTotals.loc || 0) + ' LOC' + (langs ? ' <span class="text-muted">[' + esc(langs) + "]</span>" : "") + "</div></div>" +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Visual Assets</span><div class="mono">' + fmtNum(codeTotals.visual_assets || 0) + " asset(s)</div></div>" +
-              '<div class="isolation-audit-kv"><span class="stat-tile-label">Git Commits</span><div class="mono">' + (iso && iso.commit_count != null ? fmtNum(iso.commit_count) : "—") + "</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Visual assets</span><div class="mono">' + fmtNum(codeTotals.visual_assets || 0) + " asset(s)</div></div>" +
+              '<div class="isolation-audit-kv"><span class="stat-tile-label">Git commits</span><div class="mono">' + (iso && iso.commit_count != null ? fmtNum(iso.commit_count) : "—") + "</div></div>" +
             "</div>" +
           "</div>" +
         "</div>" +
@@ -667,7 +668,41 @@
      Topbar & Global Event Wiring
      ------------------------------------------------------------------------ */
 
+  function loadSavedTheme() {
+    try {
+      const saved = localStorage.getItem("litrpg_bench_theme");
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        return saved;
+      }
+    } catch (_) {}
+    return "system";
+  }
+
+  function applyThemePreference(choice) {
+    const next = choice === "light" || choice === "dark" ? choice : "system";
+    state.themePreference = next;
+    if (next === "light" || next === "dark") {
+      document.documentElement.setAttribute("data-theme", next);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    try {
+      localStorage.setItem("litrpg_bench_theme", next);
+    } catch (_) {}
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.themeChoice === next);
+    });
+  }
+
   function bindGlobalChrome() {
+    applyThemePreference(loadSavedTheme());
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyThemePreference(btn.dataset.themeChoice);
+      });
+    });
+
     document.getElementById("brand-home").addEventListener("click", () => {
       state.view = "overview";
       updateHashRoute();
@@ -774,7 +809,11 @@
 
     const blindBtn = document.getElementById("blind-mode-btn");
     blindBtn.classList.toggle("active", state.blindMode);
-    blindBtn.innerHTML = state.blindMode ? "<span>Blind Mode: ON</span>" : "<span>Blind Mode</span>";
+    blindBtn.innerHTML = state.blindMode ? "<span>Blind mode: on</span>" : "<span>Blind mode</span>";
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.themeChoice === state.themePreference);
+    });
 
     const select = document.getElementById("quick-run-select");
     const runs = getRuns();
@@ -927,37 +966,36 @@
     root.innerHTML =
       '<div class="section-header">' +
         "<div>" +
-          '<div class="section-kicker">[SYSTEM // BENCHMARK OVERVIEW]</div>' +
-          '<h1 class="section-title">Candidate Runs &amp; Taste Matrix</h1>' +
-          '<p class="section-subtitle">Compare autonomous Japanese Light Novel, Korean Webnovel/Manhwa &amp; LitRPG studio runs across all 6 pillars. Click any candidate to read prose, inspect Webnovel→Novel diffs, audit lore code, browse status UI &amp; manhwa strips, play the 3D/web demo, and record personal taste scores.</p>' +
+          '<h1 class="section-title">Candidate runs &amp; taste matrix</h1>' +
+          '<p class="section-subtitle">Compare autonomous Japanese Light Novel, Korean Webnovel/Manhwa &amp; LitRPG studio runs across all 6 pillars. Select a candidate to read prose, inspect Webnovel-to-Novel diffs, audit lore code, review status UI &amp; manhwa strips, play the web demo, and record personal taste scores.</p>' +
         "</div>" +
         '<div style="display:flex;gap:8px;align-items:center;">' +
           '<span class="badge ' + (state.serverMode ? "badge-emerald" : "badge-gold") + '">' +
-            (state.serverMode ? "LIVE SERVER SAVE READY" : "STATIC EXPORT MODE") +
+            (state.serverMode ? "Live server save" : "Static export mode") +
           "</span>" +
         "</div>" +
       "</div>" +
 
       '<div class="stats-strip">' +
-        '<div class="stat-tile"><div class="stat-tile-label">Discovered Runs</div><div class="stat-tile-value">' + allRuns.length + '</div><div class="stat-tile-sub">' + reviewedCount + " reviewed</div></div>" +
-        '<div class="stat-tile"><div class="stat-tile-label">Avg Holistic Taste</div><div class="stat-tile-value text-gold">' + avgHolistic + '</div><div class="stat-tile-sub">out of 10.0 gut rating</div></div>' +
-        '<div class="stat-tile"><div class="stat-tile-label">Playable Demos</div><div class="stat-tile-value text-cyan">' + readyGames + "/" + allRuns.length + '</div><div class="stat-tile-sub">static pre-flight ready</div></div>' +
-        '<div class="stat-tile"><div class="stat-tile-label">Total Prose Indexed</div><div class="stat-tile-value">' + fmtNum(totalWords) + '</div><div class="stat-tile-sub">unique words across runs</div></div>' +
+        '<div class="stat-tile"><div class="stat-tile-label">Discovered runs</div><div class="stat-tile-value">' + allRuns.length + '</div><div class="stat-tile-sub">' + reviewedCount + " reviewed</div></div>" +
+        '<div class="stat-tile"><div class="stat-tile-label">Avg holistic taste</div><div class="stat-tile-value text-accent">' + avgHolistic + '</div><div class="stat-tile-sub">out of 10.0 gut rating</div></div>' +
+        '<div class="stat-tile"><div class="stat-tile-label">Playable demos</div><div class="stat-tile-value">' + readyGames + "/" + allRuns.length + '</div><div class="stat-tile-sub">static pre-flight ready</div></div>' +
+        '<div class="stat-tile"><div class="stat-tile-label">Total prose indexed</div><div class="stat-tile-value">' + fmtNum(totalWords) + '</div><div class="stat-tile-sub">unique words across runs</div></div>' +
       "</div>" +
 
       '<div class="filter-bar">' +
         '<div class="filter-group">' +
           '<input id="overview-search" type="search" class="text-input" placeholder="Search title, model, tags…" value="' + esc(state.searchQuery) + '" style="min-width:230px;">' +
           '<select id="overview-tier" class="select-input">' +
-            '<option value="all"' + (state.tierFilter === "all" ? " selected" : "") + ">All Tiers</option>" +
-            '<option value="quick"' + (state.tierFilter === "quick" ? " selected" : "") + ">Quick Tier</option>" +
-            '<option value="standard"' + (state.tierFilter === "standard" ? " selected" : "") + ">Standard Tier</option>" +
-            '<option value="marathon"' + (state.tierFilter === "marathon" ? " selected" : "") + ">Marathon Tier</option>" +
+            '<option value="all"' + (state.tierFilter === "all" ? " selected" : "") + ">All tiers</option>" +
+            '<option value="quick"' + (state.tierFilter === "quick" ? " selected" : "") + ">Quick tier</option>" +
+            '<option value="standard"' + (state.tierFilter === "standard" ? " selected" : "") + ">Standard tier</option>" +
+            '<option value="marathon"' + (state.tierFilter === "marathon" ? " selected" : "") + ">Marathon tier</option>" +
           "</select>" +
           '<select id="overview-status" class="select-input">' +
-            '<option value="all"' + (state.statusFilter === "all" ? " selected" : "") + ">All Review Statuses</option>" +
+            '<option value="all"' + (state.statusFilter === "all" ? " selected" : "") + ">All review statuses</option>" +
             '<option value="reviewed"' + (state.statusFilter === "reviewed" ? " selected" : "") + ">Reviewed</option>" +
-            '<option value="in_progress"' + (state.statusFilter === "in_progress" ? " selected" : "") + ">In Progress</option>" +
+            '<option value="in_progress"' + (state.statusFilter === "in_progress" ? " selected" : "") + ">In progress</option>" +
             '<option value="unreviewed"' + (state.statusFilter === "unreviewed" ? " selected" : "") + ">Unreviewed</option>" +
           "</select>" +
         "</div>" +
@@ -969,7 +1007,7 @@
       "</div>" +
 
       '<div class="section-header" style="margin-top:8px;margin-bottom:12px;">' +
-        '<div><div class="section-kicker">[COMPARISON MATRIX]</div><h2 style="margin:0;font-size:18px;">Sortable Telemetry &amp; Taste Table</h2></div>' +
+        '<div><h2 class="section-heading">Sortable telemetry &amp; taste table</h2></div>' +
       "</div>" +
 
       '<div class="matrix-wrap">' +
@@ -1078,10 +1116,10 @@
           "</div>" +
           '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
             '<div style="text-align:right;">' +
-              '<div class="mono text-muted" style="font-size:10px;">TASTE</div>' +
-              '<div class="mono" style="font-size:15px;font-weight:700;">' + fmtScore(score) + "</div>" +
+              '<div class="text-muted" style="font-size:11px;">Taste</div>' +
+              '<div class="mono" style="font-size:15px;font-weight:600;">' + fmtScore(score) + "</div>" +
             "</div>" +
-            '<div class="rank-badge rank-' + rank + '" title="Taste Band">' + (rank === "U" ? "—" : rank) + "</div>" +
+            '<div class="rank-badge rank-' + rank + '" title="Taste band">' + (rank === "U" ? "—" : rank) + "</div>" +
           "</div>" +
         "</div>" +
 
@@ -1103,8 +1141,8 @@
           : "") +
 
         '<div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;" class="mono text-muted">' +
-            "<span>PILLAR COVERAGE</span><span>" +
+          '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;" class="text-muted">' +
+            '<span>Pillar coverage</span><span class="mono">' +
             ((insp.pillar_coverage && insp.pillar_coverage.covered) || 0) + "/" + ((insp.pillar_coverage && insp.pillar_coverage.total) || 6) +
             "</span>" +
           "</div>" +
@@ -1115,20 +1153,22 @@
           '<div class="mini-metric" title="Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + ' words"><span class="mini-metric-label">Words</span><span class="mini-metric-val">' + fmtNum(prose.total_prose_words || (prose.book1 && prose.book1.words)) + "</span></div>" +
           '<div class="mini-metric"><span class="mini-metric-label">Code LOC</span><span class="mini-metric-val">' + fmtNum(insp.code_and_systems && insp.code_and_systems.totals && insp.code_and_systems.totals.loc) + "</span></div>" +
           '<div class="mini-metric" title="' + (insp.traces && insp.traces.tokens ? "Output: " + fmtTokens(insp.traces.tokens.output_tokens) : "No session traces harvested") + '"><span class="mini-metric-label">Tokens</span><span class="mini-metric-val text-cyan">' + (insp.traces && insp.traces.tokens ? esc(fmtTokens(insp.traces.tokens.total_tokens)) : "—") + "</span></div>" +
-          '<div class="mini-metric"><span class="mini-metric-label">Active Time</span><span class="mini-metric-val text-gold">' + (insp.traces ? esc(fmtDuration(insp.traces.active_duration_seconds)) : "—") + "</span></div>" +
-          '<div class="mini-metric"><span class="mini-metric-label">WN→Nov Rev</span><span class="mini-metric-val">' + fmtPct(evo.revision_ratio) + "</span></div>" +
+          '<div class="mini-metric"><span class="mini-metric-label">Active time</span><span class="mini-metric-val text-gold">' + (insp.traces ? esc(fmtDuration(insp.traces.active_duration_seconds)) : "—") + "</span></div>" +
+          '<div class="mini-metric"><span class="mini-metric-label">Revision</span><span class="mini-metric-val">' + fmtPct(evo.revision_ratio) + "</span></div>" +
           '<div class="mini-metric"><span class="mini-metric-label">20-Book</span><span class="mini-metric-val ' + (series.has_20_books ? "text-emerald" : "text-gold") + '">' + (series.detected_book_count || 0) + "/20</span></div>" +
         "</div>" +
 
         '<div class="run-card-footer">' +
           '<span class="mono" style="font-size:11.5px;">' +
-            (game.ready ? '<span class="text-emerald">● Game Ready</span>' : '<span class="text-rose">● Game Incomplete</span>') +
-            (sum.would_read_book_2 === true ? ' · <span class="text-gold">Book 2: Yes</span>' : "") +
+            (game.ready
+              ? '<span class="text-emerald"><span class="status-dot-inline good"></span>Game ready</span>'
+              : '<span class="text-rose"><span class="status-dot-inline wrong"></span>Game incomplete</span>') +
+            (sum.would_read_book_2 === true ? ' · <span class="text-accent">Book 2: Yes</span>' : "") +
           "</span>" +
           '<div style="display:flex;gap:6px;">' +
             '<button type="button" class="btn btn-sm" data-action="play" data-run-id="' + esc(run.run_id) + '">Play</button>' +
-            '<button type="button" class="btn btn-sm btn-gold" data-action="score" data-run-id="' + esc(run.run_id) + '">Score</button>' +
-            '<button type="button" class="btn btn-sm btn-primary" data-action="inspect" data-run-id="' + esc(run.run_id) + '">Inspect</button>' +
+            '<button type="button" class="btn btn-sm" data-action="score" data-run-id="' + esc(run.run_id) + '">Score</button>' +
+            '<button type="button" class="btn btn-sm" data-action="inspect" data-run-id="' + esc(run.run_id) + '">Inspect</button>' +
           "</div>" +
         "</div>" +
       "</article>"
@@ -1174,12 +1214,12 @@
         '<td class="mono ' + (series.has_20_books ? "text-emerald" : "text-gold") + '">' + (series.detected_book_count || 0) + "/20</td>" +
         '<td>' + (slop.total_hits > 0
           ? '<span class="badge badge-rose">' + slop.total_hits + " flag(s)</span>"
-          : '<span class="badge badge-emerald">CLEAN</span>') + "</td>" +
+          : '<span class="badge badge-emerald">Clean</span>') + "</td>" +
         "<td>" + isolationBadge(run) + "</td>" +
         '<td class="mono">' + fmtScore(sum.axis_mean) + "</td>" +
-        '<td class="mono text-gold" style="font-weight:700;">' + fmtScore(sum.holistic_taste_score) +
-          (sum.would_read_book_2 === true ? ' <span class="badge badge-emerald" style="margin-left:4px;">B2✓</span>' : "") +
-          (sum.would_read_book_2 === false ? ' <span class="badge badge-rose" style="margin-left:4px;">B2✕</span>' : "") +
+        '<td class="mono text-accent" style="font-weight:600;">' + fmtScore(sum.holistic_taste_score) +
+          (sum.would_read_book_2 === true ? ' <span class="badge badge-emerald" style="margin-left:4px;">B2 yes</span>' : "") +
+          (sum.would_read_book_2 === false ? ' <span class="badge badge-rose" style="margin-left:4px;">B2 no</span>' : "") +
         "</td>" +
       "</tr>"
     );
@@ -1220,7 +1260,7 @@
             "</div>" +
             '<h1 class="run-hero-title">' + esc(displayTitle(run)) + "</h1>" +
             (manifest.series_title
-              ? '<div class="mono text-muted" style="font-size:12px;margin-bottom:6px;">SERIES: ' + esc(manifest.series_title) + "</div>"
+              ? '<div class="mono text-muted" style="font-size:12px;margin-bottom:6px;">Series: ' + esc(manifest.series_title) + "</div>"
               : "") +
             '<p class="run-hero-logline">' + esc(manifest.logline || "No logline recorded in manifest.json.") + "</p>" +
             '<div class="tag-row">' +
@@ -1230,15 +1270,15 @@
 
           '<div class="run-hero-scores">' +
             '<div class="score-pill-box">' +
-              '<span class="score-pill-label">Composite Mean</span>' +
+              '<span class="score-pill-label">Composite mean</span>' +
               '<span class="score-pill-val text-cyan">' + fmtScore(sum.axis_mean) + "</span>" +
             "</div>" +
             '<div class="score-pill-box">' +
-              '<span class="score-pill-label">Holistic Taste</span>' +
-              '<span class="score-pill-val text-gold">' + fmtScore(sum.holistic_taste_score) + "</span>" +
+              '<span class="score-pill-label">Holistic taste</span>' +
+              '<span class="score-pill-val text-accent">' + fmtScore(sum.holistic_taste_score) + "</span>" +
             "</div>" +
             '<div class="rank-badge rank-' + rank + '" style="width:46px;height:46px;font-size:20px;">' + (rank === "U" ? "—" : rank) + "</div>" +
-            '<button type="button" id="hero-score-btn" class="btn btn-gold">Score Run</button>' +
+            '<button type="button" id="hero-score-btn" class="btn btn-primary">Score run</button>' +
           "</div>" +
         "</div>" +
 
@@ -1246,8 +1286,8 @@
           '<span class="badge">Prose: ' + fmtNum(prose.total_prose_words) + " words</span>" +
           '<span class="badge">WN→Novel: ' + fmtPct(evo.revision_ratio) + "</span>" +
           '<span class="badge ' + (series.has_20_books ? "badge-emerald" : "badge-gold") + '">20-Book: ' + (series.detected_book_count || 0) + "/20</span>" +
-          '<span class="badge ' + (game.ready ? "badge-emerald" : "badge-rose") + '">Game: ' + (game.ready ? "READY" : "NOT READY") + "</span>" +
-          '<span class="badge ' + (slop.total_hits > 0 ? "badge-rose" : "badge-emerald") + '">Anti-Slop: ' + (slop.total_hits > 0 ? slop.total_hits + " HIT(S)" : "CLEAN") + "</span>" +
+          '<span class="badge ' + (game.ready ? "badge-emerald" : "badge-rose") + '">Game: ' + (game.ready ? "Ready" : "Not ready") + "</span>" +
+          '<span class="badge ' + (slop.total_hits > 0 ? "badge-rose" : "badge-emerald") + '">Anti-slop: ' + (slop.total_hits > 0 ? slop.total_hits + " flag(s)" : "Clean") + "</span>" +
           (sum.would_read_book_2 != null
             ? '<span class="badge ' + (sum.would_read_book_2 ? "badge-emerald" : "badge-rose") + '">Book 2?: ' + (sum.would_read_book_2 ? "Yes" : "No") + "</span>"
             : "") +
@@ -1337,8 +1377,8 @@
             "</ul>" +
           "</div>" +
           (cmds.length > 0
-            ? '<div class="sidebar-card"><div class="sidebar-card-head"><span>Self-Test Commands</span></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;">' +
-                cmds.map((c) => '<code class="mono" style="font-size:11.5px;padding:6px 8px;background:var(--bg-code);border-radius:5px;border:1px solid var(--border-subtle);word-break:break-all;">' + esc(c) + "</code>").join("") +
+            ? '<div class="sidebar-card"><div class="sidebar-card-head"><span>Self-test commands</span></div><div style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;">' +
+                cmds.map((c) => '<code class="mono" style="font-size:11.5px;padding:6px 8px;background:var(--background);border-radius:4px;border:1px solid var(--border);word-break:break-all;">' + esc(c) + "</code>").join("") +
               "</div></div>"
             : "") +
         "</div>" +
@@ -1408,13 +1448,13 @@
 
       '<div class="diff-controls">' +
         '<div class="filter-group">' +
-          '<label class="mono text-muted" style="font-size:11px;">WEBNOVEL</label>' +
+          '<label class="topbar-label">Webnovel</label>' +
           '<select id="p2-wn-select" class="select-input">' +
             (wnFiles.length > 0
               ? wnFiles.map((f, idx) => '<option value="' + esc(f.rel_path) + '"' + (wnFile && f.rel_path === wnFile.rel_path ? " selected" : "") + ">Ch " + (idx + 1) + ": " + esc(f.name) + "</option>").join("")
               : '<option value="">None</option>') +
           "</select>" +
-          '<label class="mono text-muted" style="font-size:11px;">NOVEL</label>' +
+          '<label class="topbar-label">Novel</label>' +
           '<select id="p2-nov-select" class="select-input">' +
             (novFiles.length > 0
               ? novFiles.map((f, idx) => '<option value="' + esc(f.rel_path) + '"' + (novFile && f.rel_path === novFile.rel_path ? " selected" : "") + ">Ch " + (idx + 1) + ": " + esc(f.name) + "</option>").join("")
@@ -1424,15 +1464,15 @@
 
         '<div class="filter-group">' +
           '<div class="segmented">' +
-            '<button type="button" data-p2-mode="side-by-side" class="' + (state.p2ViewMode === "side-by-side" ? "active" : "") + '">Side-by-Side Diff</button>' +
-            '<button type="button" data-p2-mode="unified" class="' + (state.p2ViewMode === "unified" ? "active" : "") + '">Unified Diff</button>' +
-            '<button type="button" data-p2-mode="rendered" class="' + (state.p2ViewMode === "rendered" ? "active" : "") + '">Rendered Split</button>' +
+            '<button type="button" data-p2-mode="side-by-side" class="' + (state.p2ViewMode === "side-by-side" ? "active" : "") + '">Side-by-side diff</button>' +
+            '<button type="button" data-p2-mode="unified" class="' + (state.p2ViewMode === "unified" ? "active" : "") + '">Unified diff</button>' +
+            '<button type="button" data-p2-mode="rendered" class="' + (state.p2ViewMode === "rendered" ? "active" : "") + '">Rendered split</button>' +
           "</div>" +
-          '<label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);cursor:pointer;">' +
-            '<input id="p2-hl-words" type="checkbox"' + (state.p2HighlightWords ? " checked" : "") + "> Word Edits" +
+          '<label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--soft);cursor:pointer;">' +
+            '<input id="p2-hl-words" type="checkbox"' + (state.p2HighlightWords ? " checked" : "") + "> Word edits" +
           "</label>" +
-          '<label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);cursor:pointer;">' +
-            '<input id="p2-only-changes" type="checkbox"' + (state.p2OnlyChanges ? " checked" : "") + "> Changes Only" +
+          '<label style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--soft);cursor:pointer;">' +
+            '<input id="p2-only-changes" type="checkbox"' + (state.p2OnlyChanges ? " checked" : "") + "> Changes only" +
           "</label>" +
         "</div>" +
       "</div>" +
@@ -1512,9 +1552,9 @@
     } else {
       outEl.innerHTML =
         pairSummary +
-        '<div class="diff-pair-row" style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-bottom:0;border-radius:10px 10px 0 0;">' +
-          '<div style="padding:10px 16px;font-family:var(--font-mono);font-size:12px;border-right:1px solid var(--border-subtle);">WEBNOVEL DRAFT — ' + esc(wnFile ? wnFile.rel_path : "—") + "</div>" +
-          '<div style="padding:10px 16px;font-family:var(--font-mono);font-size:12px;color:var(--accent-cyan-bright);">REVISED NOVEL — ' + esc(novFile ? novFile.rel_path : "—") + "</div>" +
+        '<div class="diff-pair-header">' +
+          "<div>Webnovel draft — " + esc(wnFile ? wnFile.rel_path : "—") + "</div>" +
+          "<div>Revised novel — " + esc(novFile ? novFile.rel_path : "—") + "</div>" +
         "</div>" +
         DIFF.renderSideBySideDiff(cmp, {
           highlightWords: state.p2HighlightWords,
@@ -1561,8 +1601,8 @@
           '<div class="viewer-toolbar">' +
             '<span class="viewer-path">' + esc(activeFile.rel_path) + ' <span class="text-muted">(' + fmtBytes(activeFile.size_bytes) + ")</span></span>" +
             '<div style="display:flex;gap:8px;">' +
-              '<button type="button" id="p3-copy-btn" class="btn btn-sm">Copy Source</button>' +
-              '<a class="btn btn-sm" href="' + esc(activeFile.url) + '" target="_blank" rel="noopener noreferrer">Open Raw</a>' +
+              '<button type="button" id="p3-copy-btn" class="btn btn-sm">Copy source</button>' +
+              '<a class="btn btn-sm" href="' + esc(activeFile.url) + '" target="_blank" rel="noopener noreferrer">Open raw ↗</a>' +
             "</div>" +
           "</div>" +
           '<div id="p3-code-body"><pre class="code-viewer">Loading…</pre></div>' +
@@ -1610,11 +1650,11 @@
 
     stage.innerHTML =
       '<div class="section-header" style="margin-bottom:12px;">' +
-        '<div><div class="section-kicker">[VISUAL ARTIFACTS, MANHWA PANELS &amp; DIEGETIC STATUS UI]</div><h2 style="margin:0;font-size:18px;">Generated Art, Status Windows &amp; Manhwa Strips (' + visuals.length + ")</h2></div>" +
+        '<div><h2 class="section-heading">Generated art, status windows &amp; manhwa strips (' + visuals.length + ")</h2></div>" +
         (visuals.length > 0
           ? '<div class="segmented" role="group" aria-label="Visual layout mode">' +
-              '<button type="button" data-p4-gmode="grid" class="' + (state.p4GalleryMode === "grid" ? "active" : "") + '">Card Grid</button>' +
-              '<button type="button" data-p4-gmode="webtoon" class="' + (state.p4GalleryMode === "webtoon" ? "active" : "") + '">Webtoon / Manhwa Scroll</button>' +
+              '<button type="button" data-p4-gmode="grid" class="' + (state.p4GalleryMode === "grid" ? "active" : "") + '">Card grid</button>' +
+              '<button type="button" data-p4-gmode="webtoon" class="' + (state.p4GalleryMode === "webtoon" ? "active" : "") + '">Webtoon / Manhwa scroll</button>' +
             "</div>"
           : "") +
       "</div>" +
@@ -1635,7 +1675,7 @@
                           (!isHtml
                             ? '<button type="button" class="btn btn-sm" data-lightbox-url="' + esc(v.url) + '" data-lightbox-title="' + esc(v.rel_path) + '" data-lightbox-scroll="true">Lightbox</button>'
                             : "") +
-                          '<a class="btn btn-sm" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Raw</a>' +
+                          '<a class="btn btn-sm" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Raw ↗</a>' +
                         "</div>" +
                       "</div>" +
                       '<div class="webtoon-panel-media">' + media + "</div>" +
@@ -1657,25 +1697,25 @@
                         '<span class="art-card-name" title="' + esc(v.rel_path) + '">' + esc(v.name) + "</span>" +
                         '<div style="display:flex;gap:6px;flex-shrink:0;">' +
                           (!isHtml
-                            ? '<button type="button" class="btn btn-sm" data-lightbox-url="' + esc(v.url) + '" data-lightbox-title="' + esc(v.rel_path) + '" data-lightbox-scroll="' + (isStripHint ? "true" : "false") + '">' + (isStripHint ? "Scroll Strip" : "Expand") + "</button>"
+                            ? '<button type="button" class="btn btn-sm" data-lightbox-url="' + esc(v.url) + '" data-lightbox-title="' + esc(v.rel_path) + '" data-lightbox-scroll="' + (isStripHint ? "true" : "false") + '">' + (isStripHint ? "Scroll strip" : "Expand") + "</button>"
                             : "") +
-                          '<a class="btn btn-sm" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Raw</a>' +
+                          '<a class="btn btn-sm" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Raw ↗</a>' +
                         "</div>" +
                       "</div>" +
                     "</div>"
                   );
                 }).join("") +
               "</div>")
-        : '<div class="empty-state" style="margin-bottom:20px;"><h3>No Visual Assets Detected</h3><p>Place generated <code>.svg</code>, <code>.png</code>, <code>.jpg</code>, or <code>.html</code> status screens &amp; manhwa strips in <code>art_and_status_dir</code>.</p></div>') +
+        : '<div class="empty-state" style="margin-bottom:20px;"><h3>No visual assets detected</h3><p>Place generated <code>.svg</code>, <code>.png</code>, <code>.jpg</code>, or <code>.html</code> status screens &amp; manhwa strips in <code>art_and_status_dir</code>.</p></div>') +
 
-      '<div class="section-header" style="margin-top:16px;margin-bottom:12px;">' +
-        '<div><div class="section-kicker">[GENERATORS &amp; COMBAT SIMULATOR]</div><h2 style="margin:0;font-size:18px;">Source Code &amp; Simulation Reports (' + codeAndData.length + ")</h2></div>" +
+      '<div class="section-header" style="margin-top:20px;margin-bottom:12px;">' +
+        '<div><h2 class="section-heading">Source code &amp; simulation reports (' + codeAndData.length + ")</h2></div>" +
       "</div>" +
 
       (codeAndData.length > 0
         ? '<div class="split-layout">' +
             '<div class="sidebar-card">' +
-              '<div class="sidebar-card-head"><span>Art &amp; Sim Files</span><span>' + codeAndData.length + "</span></div>" +
+              '<div class="sidebar-card-head"><span>Art &amp; sim files</span><span>' + codeAndData.length + "</span></div>" +
               '<ul class="file-list">' +
                 codeAndData.map((f) =>
                   '<li><button type="button" class="file-item' + (activeFile && f.rel_path === activeFile.rel_path ? " active" : "") + '" data-p4-file="' + esc(f.rel_path) + '">' +
@@ -1688,7 +1728,7 @@
             '<div class="viewer-card">' +
               '<div class="viewer-toolbar">' +
                 '<span class="viewer-path">' + esc(activeFile ? activeFile.rel_path : "") + "</span>" +
-                (activeFile ? '<a class="btn btn-sm" href="' + esc(activeFile.url) + '" target="_blank" rel="noopener noreferrer">Open Raw</a>' : "") +
+                (activeFile ? '<a class="btn btn-sm" href="' + esc(activeFile.url) + '" target="_blank" rel="noopener noreferrer">Open raw ↗</a>' : "") +
               "</div>" +
               '<div id="p4-file-body"><pre class="code-viewer">Loading…</pre></div>' +
             "</div>" +
@@ -1753,20 +1793,20 @@
       '<div class="game-stage-wrap">' +
         '<div class="game-toolbar">' +
           '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
-            '<span class="badge ' + (game.ready ? "badge-emerald" : "badge-rose") + '">' + (game.ready ? "PLAYABLE READY" : "PRE-FLIGHT ISSUE") + "</span>" +
+            '<span class="badge ' + (game.ready ? "badge-emerald" : "badge-rose") + '">' + (game.ready ? "Playable ready" : "Pre-flight issue") + "</span>" +
             '<span class="viewer-path">' + esc(game.rel_path || gameUrl) + "</span>" +
             '<span class="badge badge-cyan">' + esc(hints) + "</span>" +
           "</div>" +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
             '<button type="button" id="game-reload-btn" class="btn btn-sm">Reload</button>' +
-            '<button type="button" id="game-tall-btn" class="btn btn-sm' + (state.p5TallMode ? " btn-active" : "") + '">' + (state.p5TallMode ? "Standard Height" : "Expand Stage") + "</button>" +
-            '<button type="button" id="game-fullscreen-btn" class="btn btn-sm btn-primary">Fullscreen</button>' +
-            '<a class="btn btn-sm" href="' + esc(gameUrl) + '" target="_blank" rel="noopener noreferrer">Open New Tab ↗</a>' +
+            '<button type="button" id="game-tall-btn" class="btn btn-sm' + (state.p5TallMode ? " btn-active" : "") + '">' + (state.p5TallMode ? "Standard height" : "Expand stage") + "</button>" +
+            '<button type="button" id="game-fullscreen-btn" class="btn btn-sm">Fullscreen</button>' +
+            '<a class="btn btn-sm" href="' + esc(gameUrl) + '" target="_blank" rel="noopener noreferrer">Open new tab ↗</a>' +
           "</div>" +
         "</div>" +
 
         (notes
-          ? '<div style="padding:10px 16px;background:rgba(56,189,248,0.06);border-bottom:1px solid var(--border-subtle);font-size:13px;color:var(--text-secondary);"><strong class="text-cyan">Controls &amp; Notes:</strong> ' + esc(notes) + "</div>"
+          ? '<div class="game-notes-bar"><strong>Controls &amp; notes:</strong> ' + esc(notes) + "</div>"
           : "") +
 
         '<div id="game-frame-shell" class="game-frame-shell' + (state.p5TallMode ? " tall" : "") + '">' +
@@ -1775,10 +1815,10 @@
       "</div>" +
 
       '<div class="telemetry-grid">' +
-        '<div class="telemetry-card"><div class="stat-tile-label">Canvas Element</div><div class="mono" style="margin-top:4px;font-weight:700;">' + (game.has_canvas ? '<span class="text-emerald">Detected</span>' : '<span class="text-gold">None</span>') + "</div></div>" +
-        '<div class="telemetry-card"><div class="stat-tile-label">Script Block</div><div class="mono" style="margin-top:4px;font-weight:700;">' + (game.has_script ? '<span class="text-emerald">Detected</span>' : '<span class="text-rose">Missing</span>') + "</div></div>" +
-        '<div class="telemetry-card"><div class="stat-tile-label">Offline Hygiene</div><div class="mono" style="margin-top:4px;font-weight:700;">' + (game.uses_external_cdn ? '<span class="text-gold">Uses CDN (' + extUrls.length + ")</span>" : '<span class="text-emerald">100% Offline Self-Contained</span>') + "</div></div>" +
-        '<div class="telemetry-card"><div class="stat-tile-label">Local Asset Links</div><div class="mono" style="margin-top:4px;font-weight:700;">' + (brokenLinks.length === 0 ? '<span class="text-emerald">0 Broken Links</span>' : '<span class="text-rose">' + brokenLinks.length + " Broken Link(s)</span>") + "</div></div>" +
+        '<div class="telemetry-card"><div class="stat-tile-label">Canvas element</div><div class="mono" style="margin-top:4px;font-weight:600;">' + (game.has_canvas ? '<span class="text-emerald">Detected</span>' : '<span class="text-gold">None</span>') + "</div></div>" +
+        '<div class="telemetry-card"><div class="stat-tile-label">Script block</div><div class="mono" style="margin-top:4px;font-weight:600;">' + (game.has_script ? '<span class="text-emerald">Detected</span>' : '<span class="text-rose">Missing</span>') + "</div></div>" +
+        '<div class="telemetry-card"><div class="stat-tile-label">Offline hygiene</div><div class="mono" style="margin-top:4px;font-weight:600;">' + (game.uses_external_cdn ? '<span class="text-gold">Uses CDN (' + extUrls.length + ")</span>" : '<span class="text-emerald">100% offline self-contained</span>') + "</div></div>" +
+        '<div class="telemetry-card"><div class="stat-tile-label">Local asset links</div><div class="mono" style="margin-top:4px;font-weight:600;">' + (brokenLinks.length === 0 ? '<span class="text-emerald">0 broken links</span>' : '<span class="text-rose">' + brokenLinks.length + " broken link(s)</span>") + "</div></div>" +
       "</div>" +
 
       (brokenLinks.length > 0
@@ -1855,7 +1895,7 @@
             '<button type="button" data-rmeasure="comfortable" class="' + (state.readerMeasure === "comfortable" ? "active" : "") + '">Book</button>' +
             '<button type="button" data-rmeasure="wide" class="' + (state.readerMeasure === "wide" ? "active" : "") + '">Wide</button>' +
           "</div>" +
-          '<button type="button" id="reader-theme-btn" class="btn btn-sm' + (state.readerTheme === "warm" ? " btn-gold" : "") + '">' + (state.readerTheme === "warm" ? "Warm Ink" : "Obsidian") + "</button>" +
+          '<button type="button" id="reader-theme-btn" class="btn btn-sm' + (state.readerTheme === "warm" ? " btn-active" : "") + '">' + (state.readerTheme === "warm" ? "Warm paper" : "Default paper") + "</button>" +
         "</div>" +
       "</div>" +
 
@@ -1888,7 +1928,7 @@
                 '<span class="viewer-path">' + esc(activeFile.rel_path) + "</span>" +
                 '<div style="display:flex;gap:8px;align-items:center;">' +
                   '<select id="p6-toc-select" class="select-input" style="max-width:260px;display:none;" aria-label="Jump to heading"></select>' +
-                  '<a class="btn btn-sm" href="' + esc(activeFile.url) + '" target="_blank" rel="noopener noreferrer">Open Raw</a>' +
+                  '<a class="btn btn-sm" href="' + esc(activeFile.url) + '" target="_blank" rel="noopener noreferrer">Open raw ↗</a>' +
                 "</div>" +
               "</div>" +
               '<div id="p6-prose-shell" class="prose-shell' + (state.readerTheme === "warm" ? " theme-warm" : "") + '">' +
@@ -1929,7 +1969,7 @@
       renderPillar6SeriesAndBook1(stage, run);
     });
     document.getElementById("reader-theme-btn").addEventListener("click", () => {
-      state.readerTheme = state.readerTheme === "warm" ? "obsidian" : "warm";
+      state.readerTheme = state.readerTheme === "warm" ? "default" : "warm";
       renderPillar6SeriesAndBook1(stage, run);
     });
 
@@ -1968,9 +2008,9 @@
     const next = idx >= 0 && idx < list.length - 1 ? list[idx + 1] : null;
     return (
       '<div class="reader-nav-footer">' +
-        (prev ? '<button type="button" class="btn btn-sm" data-p6-file="' + esc(prev.rel_path) + '">← ' + esc(prev.name) + "</button>" : "<span></span>") +
+        (prev ? '<button type="button" class="btn btn-sm" data-p6-file="' + esc(prev.rel_path) + '">Previous: ' + esc(prev.name) + "</button>" : "<span></span>") +
         '<span class="mono text-muted" style="font-size:12px;">' + (idx + 1) + " / " + list.length + "</span>" +
-        (next ? '<button type="button" class="btn btn-sm btn-primary" data-p6-file="' + esc(next.rel_path) + '">' + esc(next.name) + " →</button>" : "<span></span>") +
+        (next ? '<button type="button" class="btn btn-sm" data-p6-file="' + esc(next.rel_path) + '">Next: ' + esc(next.name) + "</button>" : "<span></span>") +
       "</div>"
     );
   }
@@ -1989,23 +2029,22 @@
     root.innerHTML =
       '<div class="section-header">' +
         "<div>" +
-          '<div class="section-kicker">[DUEL ARENA // SIDE-BY-SIDE]</div>' +
-          '<h1 class="section-title">Head-to-Head Taste Comparison</h1>' +
+          '<h1 class="section-title">Side-by-side comparison</h1>' +
           '<p class="section-subtitle">Inspect two candidate runs side by side across rubric scores, Book 1 opening prose, visual art/status UI, and playable web games.</p>' +
         "</div>" +
       "</div>" +
 
       (runs.length < 2
-        ? '<div class="alert-box alert-warn" style="margin-bottom:16px;">Only 1 run is currently loaded. Add another candidate via <code>litrpg-bench init-run &lt;run-id&gt; --model ...</code> to duel two different models side-by-side.</div>'
+        ? '<div class="alert-box alert-warn" style="margin-bottom:16px;">Only 1 run is currently loaded. Add another candidate via <code>litrpg-bench init-run &lt;run-id&gt; --model ...</code> to compare two different models side by side.</div>'
         : "") +
 
       '<div class="diff-controls">' +
         '<div class="filter-group">' +
-          '<label class="mono text-muted" style="font-size:11px;">RUN A</label>' +
+          '<label class="topbar-label">Run A</label>' +
           '<select id="cmp-left" class="select-input">' +
             runs.map((r, i) => '<option value="' + esc(r.run_id) + '"' + (r.run_id === leftRun.run_id ? " selected" : "") + ">" + esc(displayModelLabel(r, i) + " — " + displayTitle(r)) + "</option>").join("") +
           "</select>" +
-          '<label class="mono text-muted" style="font-size:11px;">RUN B</label>' +
+          '<label class="topbar-label">Run B</label>' +
           '<select id="cmp-right" class="select-input">' +
             runs.map((r, i) => '<option value="' + esc(r.run_id) + '"' + (r.run_id === rightRun.run_id ? " selected" : "") + ">" + esc(displayModelLabel(r, i) + " — " + displayTitle(r)) + "</option>").join("") +
           "</select>" +
@@ -2060,18 +2099,18 @@
                     const pct = val != null ? Math.min(100, Math.max(0, val * 10)) : 0;
                     return (
                       '<div>' +
-                        '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;"><span>' + esc(axis.label) + '</span><span class="mono text-cyan">' + fmtScore(val) + "</span></div>" +
-                        '<div style="height:6px;background:rgba(148,180,226,0.12);border-radius:99px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-gold));"></div></div>' +
+                        '<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;"><span>' + esc(axis.label) + '</span><span class="mono">' + fmtScore(val) + "</span></div>" +
+                        '<div class="compare-meter-track"><div class="compare-meter-fill" style="width:' + pct + '%;"></div></div>' +
                       "</div>"
                     );
                   }).join("") +
                 "</div>" +
-                '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);font-size:12.5px;color:var(--text-secondary);">' +
+                '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--soft);">' +
                   "<strong>Verdict:</strong> " + esc(sc.overall_verdict || "No verdict recorded yet.") +
                 "</div>" +
                 '<div class="mono text-muted" style="margin-top:10px;font-size:11.5px;">' +
                   "Words: " + fmtNum(insp.prose_metrics && insp.prose_metrics.total_prose_words) +
-                  " · WN→Nov Rev: " + fmtPct(insp.editorial_evolution && insp.editorial_evolution.revision_ratio) +
+                  " · Revision: " + fmtPct(insp.editorial_evolution && insp.editorial_evolution.revision_ratio) +
                   " · Composite: " + fmtScore(sum.axis_mean) +
                 "</div>" +
               "</div>"
@@ -2103,16 +2142,16 @@
             return (
               '<div class="viewer-card">' +
                 '<div class="viewer-toolbar"><span class="viewer-path">' + esc(displayModelLabel(r)) + " (" + visuals.length + " visual(s))</span></div>" +
-                '<div style="padding:14px;display:flex;flex-direction:column;gap:12px;">' +
+                '<div class="compare-art-list">' +
                   (visuals.length > 0
                     ? visuals.map((v) =>
-                        '<div class="art-card"><div class="art-preview">' +
+                        '<div class="compare-art-item"><div class="art-preview">' +
                           (v.kind === "html"
                             ? '<iframe src="' + esc(v.url) + '" sandbox="allow-scripts"></iframe>'
                             : '<img src="' + esc(v.url) + '" alt="' + esc(v.name) + '">') +
                         '</div><div class="art-card-meta"><span class="art-card-name">' + esc(v.name) + "</span></div></div>"
                       ).join("")
-                    : '<div class="empty-state">No visual assets found.</div>') +
+                    : '<div class="empty-state" style="border:0;border-radius:0;">No visual assets found.</div>') +
                 "</div>" +
               "</div>"
             );
@@ -2124,7 +2163,7 @@
           pair.map((r) =>
             '<div class="game-stage-wrap">' +
               '<div class="game-toolbar"><span class="viewer-path">' + esc(displayModelLabel(r)) + "</span>" +
-                (r.playable_game_url ? '<a class="btn btn-sm" href="' + esc(r.playable_game_url) + '" target="_blank" rel="noopener noreferrer">New Tab ↗</a>' : "") +
+                (r.playable_game_url ? '<a class="btn btn-sm" href="' + esc(r.playable_game_url) + '" target="_blank" rel="noopener noreferrer">New tab ↗</a>' : "") +
               "</div>" +
               (r.playable_game_url
                 ? '<div class="game-frame-shell" style="height:520px;"><iframe class="game-iframe" src="' + esc(r.playable_game_url) + '" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe></div>'
@@ -2214,7 +2253,7 @@
 
     const saveBtn = document.getElementById("save-scorecard-btn");
     saveBtn.disabled = state.saving;
-    saveBtn.textContent = state.serverMode ? (state.saving ? "Saving…" : "Save to Run") : "Save (Server Only)";
+    saveBtn.textContent = state.serverMode ? (state.saving ? "Saving…" : "Save to run") : "Save (server only)";
     if (!state.serverMode) {
       saveBtn.title = "Start gallery with `litrpg-bench serve` to save directly back to scorecard.json, or click Export JSON.";
     }
@@ -2222,13 +2261,13 @@
     const body = document.getElementById("scorecard-drawer-body");
     body.innerHTML =
       '<div class="score-summary-banner">' +
-        '<div><div class="stat-tile-label">Axis Mean</div><div id="sc-live-mean" class="mono text-cyan" style="font-size:18px;font-weight:700;margin-top:3px;">' + fmtScore(sum.axis_mean) + " (" + sum.scored_axes_count + "/" + sum.total_axes_count + ")</div></div>" +
-        '<div><div class="stat-tile-label">Holistic Taste (Gut)</div><div id="sc-live-holistic" class="mono text-gold" style="font-size:18px;font-weight:700;margin-top:3px;">' + fmtScore(sum.holistic_taste_score) + "</div></div>" +
+        '<div><div class="stat-tile-label">Axis mean</div><div id="sc-live-mean" class="mono" style="font-size:17px;font-weight:600;margin-top:3px;">' + fmtScore(sum.axis_mean) + " (" + sum.scored_axes_count + "/" + sum.total_axes_count + ")</div></div>" +
+        '<div><div class="stat-tile-label">Holistic taste (gut)</div><div id="sc-live-holistic" class="mono text-accent" style="font-size:17px;font-weight:600;margin-top:3px;">' + fmtScore(sum.holistic_taste_score) + "</div></div>" +
       "</div>" +
 
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
         '<div class="form-field">' +
-          '<label class="form-label" for="sc-status">Review Status</label>' +
+          '<label class="form-label" for="sc-status">Review status</label>' +
           '<select id="sc-status" class="select-input">' +
             '<option value="unreviewed"' + (sc.status === "unreviewed" ? " selected" : "") + ">unreviewed</option>" +
             '<option value="in_progress"' + (sc.status === "in_progress" ? " selected" : "") + ">in_progress</option>" +
@@ -2242,10 +2281,10 @@
       "</div>" +
 
       // Independent Holistic Taste Score
-      '<div class="axis-card" style="border-color:var(--border-gold);">' +
+      '<div class="axis-card holistic-card">' +
         '<div class="axis-head">' +
-          '<div><span class="badge badge-gold" style="margin-right:6px;">GUT</span><span class="axis-label">Holistic Taste Score</span></div>' +
-          '<span id="sc-holistic-readout" class="axis-score-readout text-gold">' + fmtScore(sc.holistic_taste_score) + "</span>" +
+          '<div><span class="badge badge-accent" style="margin-right:6px;">Gut</span><span class="axis-label">Holistic taste score</span></div>' +
+          '<span id="sc-holistic-readout" class="axis-score-readout text-accent">' + fmtScore(sc.holistic_taste_score) + "</span>" +
         "</div>" +
         '<div class="axis-desc">Independent personal gut impression (0–10), never overwritten by axis mean.</div>' +
         '<div class="slider-row">' +
@@ -2258,7 +2297,7 @@
       // Binary commitment toggles
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
         '<div class="form-field">' +
-          '<label class="form-label">Would Read Book 2?</label>' +
+          '<label class="form-label">Would read Book 2?</label>' +
           '<div class="segmented" style="justify-content:space-between;">' +
             '<button type="button" data-bool-field="would_read_book_2" data-bool-val="true" class="' + (sc.would_read_book_2 === true ? "active" : "") + '">Yes</button>' +
             '<button type="button" data-bool-field="would_read_book_2" data-bool-val="false" class="' + (sc.would_read_book_2 === false ? "active" : "") + '">No</button>' +
@@ -2266,7 +2305,7 @@
           "</div>" +
         "</div>" +
         '<div class="form-field">' +
-          '<label class="form-label">Would Play Full Game?</label>' +
+          '<label class="form-label">Would play full game?</label>' +
           '<div class="segmented" style="justify-content:space-between;">' +
             '<button type="button" data-bool-field="would_play_full_game" data-bool-val="true" class="' + (sc.would_play_full_game === true ? "active" : "") + '">Yes</button>' +
             '<button type="button" data-bool-field="would_play_full_game" data-bool-val="false" class="' + (sc.would_play_full_game === false ? "active" : "") + '">No</button>' +
@@ -2276,7 +2315,7 @@
       "</div>" +
 
       // 8 Anchored Rubric Axes
-      '<div class="section-kicker" style="margin-top:4px;margin-bottom:-8px;">[8 RUBRIC AXES]</div>' +
+      '<div class="section-kicker" style="margin-top:4px;margin-bottom:-10px;">Rubric axes (8)</div>' +
       axesDef.map((axis) => {
         const entry = sc.axes[axis.key] || { score: null, notes: "" };
         return (
@@ -2298,21 +2337,21 @@
 
       // Standout moments
       '<div class="form-field">' +
-        '<label class="form-label">Standout Moments (' + sc.standout_moments.length + ")</label>" +
+        '<label class="form-label">Standout moments (' + sc.standout_moments.length + ")</label>" +
         '<div class="list-editor">' +
           sc.standout_moments.map((m, idx) =>
-            '<div class="list-chip positive"><span>' + esc(m) + '</span><button type="button" class="btn btn-ghost btn-sm" data-remove-standout="' + idx + '">✕</button></div>'
+            '<div class="list-chip positive"><span>' + esc(m) + '</span><button type="button" class="btn btn-ghost btn-sm" data-remove-standout="' + idx + '" aria-label="Remove standout moment">Remove</button></div>'
           ).join("") +
           '<div class="list-add-row">' +
             '<input id="sc-add-standout-input" type="text" class="text-input" placeholder="Add a memorable scene, mechanic, or visual…">' +
-            '<button type="button" id="sc-add-standout-btn" class="btn btn-sm">+ Add</button>' +
+            '<button type="button" id="sc-add-standout-btn" class="btn btn-sm">Add</button>' +
           "</div>" +
         "</div>" +
       "</div>" +
 
       // Slop penalties
       '<div class="form-field">' +
-        '<label class="form-label">Slop Penalties (' + sc.slop_penalties.length + ")</label>" +
+        '<label class="form-label">Slop penalties (' + sc.slop_penalties.length + ")</label>" +
         (slopTags.length > 0
           ? '<div class="tag-row" style="margin-bottom:4px;">' +
               slopTags.map((t) => '<button type="button" class="badge" data-quick-slop="' + esc(t.tag) + '" title="' + esc(t.desc) + '" style="cursor:pointer;">+ ' + esc(t.tag) + "</button>").join("") +
@@ -2320,18 +2359,18 @@
           : "") +
         '<div class="list-editor">' +
           sc.slop_penalties.map((p, idx) =>
-            '<div class="list-chip negative"><span>' + esc(p) + '</span><button type="button" class="btn btn-ghost btn-sm" data-remove-slop="' + idx + '">✕</button></div>'
+            '<div class="list-chip negative"><span>' + esc(p) + '</span><button type="button" class="btn btn-ghost btn-sm" data-remove-slop="' + idx + '" aria-label="Remove slop penalty">Remove</button></div>'
           ).join("") +
           '<div class="list-add-row">' +
             '<input id="sc-add-slop-input" type="text" class="text-input" placeholder="Add a cliché, continuity break, or defect…">' +
-            '<button type="button" id="sc-add-slop-btn" class="btn btn-sm">+ Add</button>' +
+            '<button type="button" id="sc-add-slop-btn" class="btn btn-sm">Add</button>' +
           "</div>" +
         "</div>" +
       "</div>" +
 
       // Overall Verdict
       '<div class="form-field">' +
-        '<label class="form-label" for="sc-verdict">Overall Verdict</label>' +
+        '<label class="form-label" for="sc-verdict">Overall verdict</label>' +
         '<textarea id="sc-verdict" rows="4" class="textarea-input" placeholder="Summarize overall taste impression and comparative strengths…">' + esc(sc.overall_verdict) + "</textarea>" +
       "</div>";
 

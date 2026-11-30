@@ -4,33 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>litrpg-bench — Taste Review Gallery</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("litrpg_bench_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand" id="brand-home" role="button" tabindex="0" title="Return to Overview">
-      <div class="brand-mark">LR</div>
-      <div class="brand-title">
-        <span class="brand-name">litrpg-bench</span>
-        <span class="brand-sub">Taste Review Gallery</span>
-      </div>
+      <span class="brand-name">litrpg-bench</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-sub">Taste Review</span>
     </div>
 
     <nav class="nav-tabs" aria-label="Gallery views">
-      <button type="button" class="nav-tab active" data-view="overview">Overview Matrix</button>
-      <button type="button" class="nav-tab" data-view="inspector">Run Inspector</button>
-      <button type="button" class="nav-tab" data-view="compare">Side-by-Side</button>
+      <button type="button" class="nav-tab active" data-view="overview">Overview</button>
+      <button type="button" class="nav-tab" data-view="inspector">Inspector</button>
+      <button type="button" class="nav-tab" data-view="compare">Compare</button>
     </nav>
 
     <div class="topbar-actions">
       <div class="run-select-wrap">
-        <label for="quick-run-select" class="text-muted mono" style="font-size:11px;">RUN</label>
+        <label for="quick-run-select" class="topbar-label">Run</label>
         <select id="quick-run-select" class="select-input" aria-label="Select benchmark run"></select>
       </div>
-      <button type="button" id="blind-mode-btn" class="toggle-chip" title="Hide model and provider names for blind taste review">
-        <span>Blind Mode</span>
+      <div class="segmented theme-switcher" role="group" aria-label="Color theme">
+        <button type="button" data-theme-choice="system" title="Match system appearance">System</button>
+        <button type="button" data-theme-choice="light" title="Light theme">Light</button>
+        <button type="button" data-theme-choice="dark" title="Dark theme">Dark</button>
+      </div>
+      <button type="button" id="blind-mode-btn" class="toggle-chip" title="Hide model, provider, and agent identities for blind taste review">
+        <span>Blind mode</span>
       </button>
-      <button type="button" id="open-scorecard-btn" class="btn btn-gold" title="Open Personal Taste Scorecard (Shortcut: S)">
+      <button type="button" id="open-scorecard-btn" class="btn" title="Open Personal Taste Scorecard (Shortcut: S)">
         <span>Scorecard</span>
       </button>
     </div>
@@ -47,18 +60,18 @@
   <div id="scorecard-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
   <aside id="scorecard-drawer" class="scorecard-drawer" aria-label="Personal Taste Scorecard" aria-hidden="true">
     <div class="drawer-header">
-      <div>
-        <div class="section-kicker" style="margin-bottom:2px;">[TASTE SCORECARD]</div>
-        <div id="drawer-run-title" style="font-weight:700;font-size:15px;">Select a run</div>
+      <div class="drawer-title-group">
+        <div class="drawer-eyebrow">Taste scorecard</div>
+        <div id="drawer-run-title" class="drawer-title">Select a run</div>
       </div>
-      <button type="button" id="close-scorecard-btn" class="btn btn-ghost btn-sm" aria-label="Close scorecard">Close ✕</button>
+      <button type="button" id="close-scorecard-btn" class="btn btn-ghost btn-sm" aria-label="Close scorecard">Close</button>
     </div>
     <div id="scorecard-drawer-body" class="drawer-body"></div>
     <div class="drawer-footer">
-      <div id="scorecard-save-state" class="mono text-muted" style="font-size:11.5px;"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div id="scorecard-save-state" class="mono text-muted" style="font-size:12px;"></div>
+      <div class="drawer-footer-actions">
         <button type="button" id="export-scorecard-btn" class="btn btn-sm">Export JSON</button>
-        <button type="button" id="save-scorecard-btn" class="btn btn-primary btn-sm">Save to Run</button>
+        <button type="button" id="save-scorecard-btn" class="btn btn-primary btn-sm">Save to run</button>
       </div>
     </div>
   </aside>
@@ -68,10 +81,10 @@
     <div class="lightbox-inner">
       <div class="viewer-toolbar">
         <span id="lightbox-title" class="viewer-path"></span>
-        <div style="display:flex;gap:8px;">
-          <button type="button" id="lightbox-scroll-btn" class="btn btn-sm" title="Toggle vertical-scroll webtoon/manhwa width">Webtoon Scroll</button>
-          <a id="lightbox-open-tab" class="btn btn-sm" target="_blank" rel="noopener noreferrer">Open Raw</a>
-          <button type="button" id="lightbox-close-btn" class="btn btn-ghost btn-sm">Close ✕</button>
+        <div class="toolbar-actions">
+          <button type="button" id="lightbox-scroll-btn" class="btn btn-sm" title="Toggle vertical-scroll webtoon/manhwa width">Webtoon scroll</button>
+          <a id="lightbox-open-tab" class="btn btn-sm" target="_blank" rel="noopener noreferrer">Open raw ↗</a>
+          <button type="button" id="lightbox-close-btn" class="btn btn-ghost btn-sm">Close</button>
         </div>
       </div>
       <div id="lightbox-content" class="lightbox-content"></div>
