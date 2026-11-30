@@ -410,8 +410,12 @@ function sanitizeRunConfigForPublic(
   cfg: RunConfig | null | undefined,
 ): RunConfig | null {
   if (!cfg || !isPlainObject(cfg)) return null;
+  const trimmedEffort =
+    typeof cfg.reasoning_effort === "string" ? cfg.reasoning_effort.trim() : undefined;
+  const base: RunConfig =
+    trimmedEffort !== undefined ? { ...cfg, reasoning_effort: trimmedEffort } : { ...cfg };
   if (!isPlainObject(cfg.extra)) {
-    return { ...cfg };
+    return base;
   }
   const cleanExtra: Record<string, unknown> = { ...cfg.extra };
   for (const key of HOST_PATH_EXTRA_KEYS) {
@@ -421,9 +425,23 @@ function sanitizeRunConfigForPublic(
     }
   }
   return {
-    ...cfg,
+    ...base,
     extra: cleanExtra,
   };
+}
+
+function loadLiveRunConfig(runDir: string): RunConfig | null {
+  const cfgPath = path.join(runDir, "run-config.json");
+  if (!isFile(cfgPath)) return null;
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+    if (isPlainObject(parsed) && typeof parsed.model === "string") {
+      return parsed as unknown as RunConfig;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 function sanitizeValidationForPublic(
@@ -558,6 +576,10 @@ function loadOrComputeInspection(runDir: string): InspectionReport {
         isPlainObject(parsed.editorial_evolution)
       ) {
         const report = parsed as unknown as InspectionReport;
+        const liveRunConfig = loadLiveRunConfig(runDir);
+        if (liveRunConfig) {
+          report.run_config = liveRunConfig;
+        }
         if (report.isolation === undefined) {
           report.isolation = loadIsolationFallback(runDir);
         }

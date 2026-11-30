@@ -437,6 +437,7 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
     schema_version: SCHEMA_VERSION,
     run_id: runId,
     model: options.model.trim(),
+    reasoning_effort: (options.effort ?? "").trim(),
     provider: (options.provider ?? "").trim(),
     agent_harness: "fx.sh",
     tier,

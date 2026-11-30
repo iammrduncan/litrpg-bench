@@ -102,6 +102,7 @@ export function renderBriefContent(
 export interface InitRunOptions {
   runId: string;
   model: string;
+  reasoningEffort?: string;
   provider?: string;
   agentHarness?: string;
   tier?: Tier;
@@ -120,6 +121,7 @@ export function initRun(options: InitRunOptions): string {
   const {
     runId,
     model,
+    reasoningEffort = "",
     provider = "",
     agentHarness = "",
     tier = "standard",
@@ -174,6 +176,7 @@ export function initRun(options: InitRunOptions): string {
     schema_version: SCHEMA_VERSION,
     run_id: runId,
     model: model.trim(),
+    reasoning_effort: reasoningEffort.trim(),
     provider: provider.trim(),
     agent_harness: agentHarness.trim(),
     tier,

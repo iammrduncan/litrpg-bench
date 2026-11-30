@@ -504,6 +504,15 @@ test("JS assets pass node --check, markdown handles XSS/duplicate TOC/Constellat
   assert.equal(/text-transform:\s*uppercase/i.test(cssSource), false, "styles.css must contain zero uppercase heading transforms");
   assert.ok(htmlSource.includes('data-theme-choice="system"'), "index.html must expose System/Light/Dark theme switcher");
   assert.ok(appSource.includes("applyThemePreference"), "app.js must wire persistent theme switching");
+  assert.ok(
+    appSource.includes("function displayReasoningEffort(run)") &&
+      appSource.includes('if (state.blindMode) return "";'),
+    "app.js must mask reasoning_effort during Blind Mode review",
+  );
+  assert.ok(
+    appSource.includes('reasoningEffortBadge(run, "Reasoning Effort: ")'),
+    "Run inspector header and telemetry panel must surface Reasoning Effort badge",
+  );
 });
 
 test("buildGallery propagates sanitized isolation audit metadata (including execution_mode & agent_preset) into gallery-data.json", () => {
@@ -516,6 +525,7 @@ test("buildGallery propagates sanitized isolation audit metadata (including exec
     // Inject host-specific sandbox paths into run-config.json extra (as sandbox-start does)
     const cfgPath = path.join(runCopy, "run-config.json");
     const cfgObj = JSON.parse(fs.readFileSync(cfgPath, "utf8")) as Record<string, unknown>;
+    cfgObj.reasoning_effort = "  max  ";
     cfgObj.extra = {
       ...(typeof cfgObj.extra === "object" && cfgObj.extra !== null ? cfgObj.extra : {}),
       sandbox_root: "/tmp/secret-host-path/sandboxes/sample-run",
@@ -586,7 +596,9 @@ test("buildGallery propagates sanitized isolation audit metadata (including exec
     const summary = buildGallery({ runsDir, includeExamples: false, outDir });
     const data = JSON.parse(fs.readFileSync(summary.data_json, "utf8")) as {
       runs: Array<{
+        run_config: { reasoning_effort?: string };
         inspection: {
+          run_config: { reasoning_effort?: string } | null;
           isolation: {
             execution_mode?: string;
             agent_preset?: string;
@@ -604,6 +616,9 @@ test("buildGallery propagates sanitized isolation audit metadata (including exec
         };
       }>;
     };
+
+    assert.equal(data.runs[0].run_config.reasoning_effort, "max");
+    assert.equal(data.runs[0].inspection.run_config?.reasoning_effort, "max");
 
     const iso = data.runs[0].inspection.isolation;
     assert.ok(iso, "expected inspection.isolation to propagate into gallery-data.json");

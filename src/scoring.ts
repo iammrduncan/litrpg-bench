@@ -176,11 +176,15 @@ export function renderReviewMarkdown(
   const researchMode = runConfig?.research_mode ?? "unknown";
   const title = inspection?.manifest?.title || runId;
 
+  const effortSuffix = runConfig?.reasoning_effort?.trim()
+    ? ` | **Reasoning Effort**: \`${runConfig.reasoning_effort.trim()}\``
+    : "";
+
   const lines: string[] = [
     `# Taste Review: ${title}`,
     "",
     `- **Run ID**: \`${runId}\``,
-    `- **Model**: \`${model}\``,
+    `- **Model**: \`${model}\`${effortSuffix}`,
     `- **Tier**: \`${tier}\` | **Research Mode**: \`${researchMode}\``,
     `- **Review Status**: \`${summary.status}\``,
   ];

@@ -100,7 +100,7 @@ Host Machine (litrpg-bench repo + runs/ + host API keys — NEVER mounted into c
      - Automatically scans the ephemeral sandbox `$HOME` before cleanup across `claude`, `codex`, `opencode`, `omp`, `gemini`, and `fx`, copying matched session logs into `audit/agent-traces/<agent>/...` while **strictly excluding all credential, auth, token, OAuth, `.env`, key, PEM, and `settings.json` files** (credentials never leave the ephemeral sandbox!).
      - Computes `audit/trace-summary.json` with deduplicated token counts (`total`, `output`, `thinking`, `input`, `cache_read`, `cache_creation`, main vs. subagent split, per-model breakdown), **active working time vs. wall-clock time** (capping idle pauses >10 min), turns, subagent count, and tool-call counts.
      - Backfill or re-harvest any kept sandbox (`--keep-sandbox`) anytime with `npm run cli -- harvest-traces <run-id> [--sandbox-home <dir>] [--runs-dir runs]`.
-   - `npm run cli -- inspect <run-dir>` automatically attaches both `audit/isolation-report.json` and `audit/trace-summary.json` to `inspection.json`, and the Taste Review Gallery displays **Isolation & Anti-Cheat Audit Badges** alongside **Tokens, Active Time, Words, and Code LOC** on Overview cards, the Comparison Matrix, and inside the Run Inspector (masking model names in Blind Mode and sanitizing host paths).
+   - `npm run cli -- inspect <run-dir>` automatically attaches both `audit/isolation-report.json` and `audit/trace-summary.json` to `inspection.json` (and prints `reasoning_effort` on the `Model:` line when set via `--effort` / `--reasoning-effort` on `init-run`, `sandbox-start`, or `run`), and the Taste Review Gallery displays **Isolation & Anti-Cheat Audit Badges**, **Reasoning Effort**, **Tokens, Active Time, Words, and Code LOC** on Overview cards, the Comparison Matrix, and inside the Run Inspector (masking model names and reasoning effort in Blind Mode, and sanitizing host paths).
 
 ---
 
@@ -246,10 +246,12 @@ node src/cli.ts sandbox-export agy-gemini-std
 #### 2. Claude Code (`claude` + `/goal`) — Pre-Installed Inside Container!
 ```bash
 # ON THE HOST: start container sandbox & drop straight into /workspace (--enter)
+# Record thinking/reasoning level via --effort / --reasoning-effort (e.g. low, medium, high, xhigh, max)
 node src/cli.ts sandbox-start claude-opus-std \
   --agent claude-code \
   --model claude-opus-4 \
   --provider anthropic \
+  --effort max \
   --tier standard \
   --research-mode web \
   --isolation container \

@@ -84,6 +84,7 @@ export interface RunConfig {
   schema_version: "1.0";
   run_id: string;
   model: string;
+  reasoning_effort?: string;
   tier: Tier;
   research_mode: ResearchMode;
   created_at: string;
@@ -541,6 +542,7 @@ export interface SandboxSessionState {
   run_id: string;
   agent_preset: AgentPreset;
   model: string;
+  reasoning_effort?: string;
   provider: string;
   tier: Tier;
   research_mode: ResearchMode;
@@ -563,6 +565,7 @@ export interface SandboxStartOptions {
   runId: string;
   agent: AgentPreset;
   model: string;
+  reasoningEffort?: string;
   provider?: string;
   tier?: Tier;
   researchMode?: ResearchMode;

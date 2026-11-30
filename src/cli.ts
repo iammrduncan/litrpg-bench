@@ -109,6 +109,8 @@ function cmdHelp(cmd: string): string {
         "",
         "Options:",
         "  --model <name>             Evaluated model identifier (required)",
+        "  --effort <level>           Optional reasoning/thinking effort (e.g., low, medium, high, xhigh, max, auto)",
+        "  --reasoning-effort <level> Alias for --effort",
         "  --provider <name>          Model provider (default: \"\")",
         "  --agent <harness>          Agent harness name (default: \"\")",
         `  --tier <tier>              Benchmark tier: ${TIERS.join(" | ")} (default: standard)`,
@@ -144,7 +146,8 @@ function cmdHelp(cmd: string): string {
         "  --block-repo <owner/repo>  Extra repo slug blocked strictly at the host gateway (repeatable)",
         "  --ui <mode>                tui | fx | plain (default: tui)",
         "  --interactive              Launch interactive fx session instead of streaming `fx ask`",
-        "  --effort <level>           Reasoning effort passed to fx (--effort)",
+        "  --effort <level>           Reasoning/thinking effort passed to fx (--effort) & recorded in run-config.json",
+        "  --reasoning-effort <level> Alias for --effort",
         "  --max-steps <n>            Max agent steps (FX_MAX_AGENT_STEPS)",
         "  --command-timeout <secs>   Per-shell-command timeout passed to fx ask (--timeout)",
         "  --permission-mode <mode>   auto | full-access (default: auto; full-access requires container)",
@@ -175,6 +178,8 @@ function cmdHelp(cmd: string): string {
         "Options:",
         `  --agent <preset>           First-party agent preset: ${AGENT_PRESETS.join(" | ")} (required)`,
         "  --model <model>            Evaluated model identifier (required)",
+        "  --effort <level>           Optional reasoning/thinking effort (e.g., low, medium, high, xhigh, max, auto)",
+        "  --reasoning-effort <level> Alias for --effort",
         "  --provider <name>          Optional provider label for run-config.json",
         `  --tier <tier>              Benchmark tier: ${TIERS.join(" | ")} (default: standard)`,
         `  --research-mode <mode>     Research mode: ${RESEARCH_MODES.join(" | ")} (default: web)`,
@@ -332,8 +337,11 @@ function formatInspectionSummary(report: InspectionReport): string {
     lines.push(`Title:   ${manifest.title}`);
   }
   if (cfg?.model) {
+    const effortPart = cfg.reasoning_effort?.trim()
+      ? ` | Effort: ${cfg.reasoning_effort.trim()}`
+      : "";
     lines.push(
-      `Model:   ${cfg.model} | Tier: ${cfg.tier ?? "?"} | Research: ${cfg.research_mode ?? "?"}`,
+      `Model:   ${cfg.model}${effortPart} | Tier: ${cfg.tier ?? "?"} | Research: ${cfg.research_mode ?? "?"}`,
     );
   }
 
@@ -488,6 +496,8 @@ function handleInitRun(args: string[], io: CliIO): number {
     allowPositionals: true,
     options: {
       model: { type: "string" },
+      effort: { type: "string" },
+      "reasoning-effort": { type: "string" },
       provider: { type: "string", default: "" },
       agent: { type: "string", default: "" },
       tier: { type: "string", default: "standard" },
@@ -532,9 +542,15 @@ function handleInitRun(args: string[], io: CliIO): number {
   }
 
   try {
+    const reasoningEffort = (
+      parsed.values["reasoning-effort"] ??
+      parsed.values.effort ??
+      ""
+    ).trim();
     const runDir = initRun({
       runId,
       model,
+      reasoningEffort,
       provider: parsed.values.provider,
       agentHarness: parsed.values.agent,
       tier,
@@ -587,6 +603,7 @@ async function handleRun(args: string[], io: CliIO): Promise<number> {
       ui: { type: "string", default: "tui" },
       interactive: { type: "boolean", default: false },
       effort: { type: "string" },
+      "reasoning-effort": { type: "string" },
       "max-steps": { type: "string" },
       "command-timeout": { type: "string" },
       "permission-mode": { type: "string", default: "auto" },
@@ -722,7 +739,9 @@ async function handleRun(args: string[], io: CliIO): Promise<number> {
       blockRepos: parsed.values["block-repo"] ?? [],
       ui,
       interactive: parsed.values.interactive,
-      effort: parsed.values.effort,
+      effort:
+        (parsed.values["reasoning-effort"] ?? parsed.values.effort ?? "").trim() ||
+        undefined,
       maxSteps,
       commandTimeoutSeconds,
       permissionMode,
@@ -834,6 +853,8 @@ async function handleSandboxStart(args: string[], io: CliIO): Promise<number> {
     options: {
       agent: { type: "string" },
       model: { type: "string" },
+      effort: { type: "string" },
+      "reasoning-effort": { type: "string" },
       provider: { type: "string", default: "" },
       tier: { type: "string", default: "standard" },
       "research-mode": { type: "string", default: "web" },
@@ -891,10 +912,16 @@ async function handleSandboxStart(args: string[], io: CliIO): Promise<number> {
   }
 
   try {
+    const reasoningEffort = (
+      parsed.values["reasoning-effort"] ??
+      parsed.values.effort ??
+      ""
+    ).trim();
     const res = await startInteractiveSandbox({
       runId,
       agent,
       model,
+      reasoningEffort,
       provider: parsed.values.provider,
       tier,
       researchMode,

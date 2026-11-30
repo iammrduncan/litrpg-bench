@@ -173,6 +173,23 @@
     return (run.manifest && run.manifest.title) || displayRunId(run);
   }
 
+  function rawReasoningEffort(run) {
+    const raw = run && run.run_config && run.run_config.reasoning_effort;
+    return typeof raw === "string" ? raw.trim() : "";
+  }
+
+  function displayReasoningEffort(run) {
+    if (state.blindMode) return "";
+    return rawReasoningEffort(run);
+  }
+
+  function reasoningEffortBadge(run, prefix) {
+    const effort = displayReasoningEffort(run);
+    if (!effort) return "";
+    const label = prefix ? prefix + effort : "effort: " + effort;
+    return '<span class="badge badge-accent" title="Configured reasoning effort">' + esc(label) + "</span>";
+  }
+
   function getRuns() {
     return (state.data && Array.isArray(state.data.runs)) ? state.data.runs : [];
   }
@@ -470,6 +487,7 @@
     const prose = insp.prose_metrics || {};
     const codeTotals = (insp.code_and_systems && insp.code_and_systems.totals) || {};
     const iso = insp.isolation || null;
+    const rawEffort = rawReasoningEffort(run);
     const langs = Object.entries(codeTotals.languages || {})
       .map(([k, v]) => k + "(" + v + ")")
       .join(", ");
@@ -480,6 +498,7 @@
           '<div class="trace-summary-inline">' +
             '<span style="font-weight:600;">Run telemetry &amp; traces</span>' +
             '<span class="tag-row">' +
+              reasoningEffortBadge(run, "Reasoning Effort: ") +
               '<span class="badge">Words: ' + fmtNum(prose.total_prose_words || 0) + "</span>" +
               '<span class="badge">Book 1: ' + fmtNum(prose.book1 && prose.book1.words) + " w</span>" +
               '<span class="badge">Code LOC: ' + fmtNum(codeTotals.loc || 0) + "</span>" +
@@ -508,6 +527,7 @@
         '<summary class="isolation-audit-summary">' +
           '<span style="font-weight:600;">Run telemetry &amp; token trace metrics</span>' +
           '<span class="tag-row">' +
+            reasoningEffortBadge(run, "Reasoning Effort: ") +
             '<span class="badge badge-cyan">Tokens: ' + esc(fmtTokens(tok.total_tokens)) + " (" + esc(fmtTokens(tok.output_tokens)) + " out)</span>" +
             '<span class="badge badge-gold">Active: ' + esc(fmtDuration(tr.active_duration_seconds)) + "</span>" +
             '<span class="badge">Words: ' + fmtNum(prose.total_prose_words || 0) + "</span>" +
@@ -561,6 +581,11 @@
               '<div class="isolation-audit-kv"><span class="stat-tile-label">Turns &amp; sessions</span><div class="mono">' + fmtNum(tr.assistant_turns) + " asst · " + fmtNum(tr.user_turns) + " user · " + (tr.session_count || 0) + " sess · " + (tr.subagent_count || 0) + " sub</div></div>" +
               '<div class="isolation-audit-kv"><span class="stat-tile-label">Tool calls &amp; agents</span><div class="mono">' + fmtNum(tr.tool_call_count) + " calls · " + esc(agentsDisplay) + "</div></div>" +
               '<div class="isolation-audit-kv"><span class="stat-tile-label">Trace files' + (costStr ? " / Reported cost" : "") + '</span><div class="mono">' + (tr.trace_files_count || 0) + " files (" + esc(fmtBytes(tr.trace_total_bytes || 0)) + ")" + (costStr ? ' · <span class="text-emerald">' + esc(costStr) + "</span>" : "") + "</div></div>" +
+              (rawEffort
+                ? '<div class="isolation-audit-kv"><span class="stat-tile-label">Reasoning Effort</span><div class="mono text-accent">' +
+                    esc(state.blindMode ? "(hidden in blind mode)" : rawEffort) +
+                  "</div></div>"
+                : "") +
             "</div>" +
             (topTools.length > 0
               ? '<div class="tag-row" style="margin-top:10px;">' +
@@ -873,6 +898,7 @@
           displayTitle(r),
           state.blindMode ? displayModelLabel(r) : cfg.model || "",
           state.blindMode ? "" : cfg.provider || "",
+          state.blindMode ? "" : rawReasoningEffort(r),
           (r.manifest && r.manifest.logline) || "",
           ...((r.manifest && r.manifest.subgenre_tags) || []),
         ]
@@ -1112,7 +1138,7 @@
         '<div class="run-card-head">' +
           '<div style="min-width:0;">' +
             '<h3 class="run-card-title">' + esc(displayTitle(run)) + "</h3>" +
-            '<div class="run-card-model">' + esc(displayModelLabel(run)) + "</div>" +
+            '<div class="run-card-model"><span>' + esc(displayModelLabel(run)) + "</span>" + reasoningEffortBadge(run) + "</div>" +
           "</div>" +
           '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
             '<div style="text-align:right;">' +
@@ -1189,7 +1215,7 @@
 
     return (
       '<tr data-open-run="' + esc(run.run_id) + '">' +
-        '<td><div style="font-weight:600;">' + esc(displayModelLabel(run)) + '</div><div class="mono text-muted" style="font-size:11px;">' + esc(displayRunId(run)) + "</div></td>" +
+        '<td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;"><span>' + esc(displayModelLabel(run)) + "</span>" + reasoningEffortBadge(run) + '</div><div class="mono text-muted" style="font-size:11px;">' + esc(displayRunId(run)) + "</div></td>" +
         '<td><span class="badge badge-cyan">' + esc(cfg.tier || "—") + '</span> <span class="text-muted mono" style="font-size:11px;">' + esc(cfg.research_mode || "") + "</span></td>" +
         '<td class="matrix-title-cell"><div style="font-weight:600;">' + esc(displayTitle(run)) + "</div>" +
           '<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;">' +
@@ -1252,6 +1278,7 @@
           '<div style="min-width:0;flex:1;">' +
             '<div class="tag-row" style="margin-bottom:6px;">' +
               '<span class="badge badge-cyan">' + esc(displayModelLabel(run)) + "</span>" +
+              reasoningEffortBadge(run, "Reasoning Effort: ") +
               '<span class="badge">' + esc(cfg.tier || "unknown") + " tier</span>" +
               '<span class="badge">' + esc(cfg.research_mode || "—") + " research</span>" +
               statusBadge((run.scorecard && run.scorecard.status) || "unreviewed") +
@@ -2088,7 +2115,7 @@
             return (
               '<div class="system-panel" style="padding:18px;">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
-                  '<div><div class="mono text-cyan" style="font-size:12px;">' + esc(displayModelLabel(r)) + '</div><h3 style="margin:2px 0 0;font-size:18px;">' + esc(displayTitle(r)) + "</h3></div>" +
+                  '<div><div class="mono text-cyan" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;"><span>' + esc(displayModelLabel(r)) + "</span>" + reasoningEffortBadge(r) + '</div><h3 style="margin:2px 0 0;font-size:18px;">' + esc(displayTitle(r)) + "</h3></div>" +
                   '<div class="rank-badge rank-' + rankFromScore(primaryScore(r)) + '">' + fmtScore(primaryScore(r)) + "</div>" +
                 "</div>" +
                 renderPillarPips(r) +

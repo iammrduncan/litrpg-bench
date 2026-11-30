@@ -46,6 +46,8 @@ describe("litrpg-bench CLI", () => {
         "model-alpha",
         "--model",
         "claude-test",
+        "--effort",
+        "max",
         "--provider",
         "anthropic",
         "--agent",
@@ -80,7 +82,16 @@ describe("litrpg-bench CLI", () => {
       );
       assert.equal(cfg.result.valid, true, cfg.result.errors.join("\n"));
       assert.equal(cfg.data?.tier, "standard");
+      assert.equal(cfg.data?.reasoning_effort, "max");
       assert.equal(cfg.data?.brief_file, "prompts/BRIEF.md");
+
+      // Inspect renders Effort: max on the Model line when reasoning_effort is set
+      const inspectAlpha = await captureCli(["inspect", runDir]);
+      assert.equal(inspectAlpha.code, 0, inspectAlpha.stderr);
+      assert.match(
+        inspectAlpha.stdout,
+        /Model:\s+claude-test \| Effort: max \| Tier: standard \| Research: web/,
+      );
 
       const sc = validateJsonFile<Scorecard>(
         path.join(runDir, "scorecard.json"),
@@ -106,6 +117,8 @@ describe("litrpg-bench CLI", () => {
         "model-quick",
         "--model",
         "fast-model",
+        "--reasoning-effort",
+        "high",
         "--tier",
         "quick",
         "--research-mode",
@@ -127,6 +140,7 @@ describe("litrpg-bench CLI", () => {
       ) as RunConfig;
       assert.equal(qCfg.brief_file, "prompts/BRIEF_QUICK.md");
       assert.equal(qCfg.research_mode, "offline");
+      assert.equal(qCfg.reasoning_effort, "high");
 
       // Run discovery includes examples when requested
       const found = discoverRuns({ runsDir, includeExamples: true });

@@ -258,10 +258,12 @@ export async function startInteractiveSandbox(
   fs.writeFileSync(kickoffPromptPath, `${kickoffPrompt}\n`, "utf8");
 
   // Write run-config.json & starter scorecard.json
+  const reasoningEffort = (options.reasoningEffort ?? "").trim();
   const runConfig: RunConfig = {
     schema_version: SCHEMA_VERSION,
     run_id: runId,
     model: options.model.trim(),
+    reasoning_effort: reasoningEffort,
     provider: (options.provider ?? "").trim(),
     agent_harness: options.agent,
     tier,
@@ -297,6 +299,7 @@ export async function startInteractiveSandbox(
     run_id: runId,
     agent_preset: options.agent,
     model: options.model.trim(),
+    reasoning_effort: reasoningEffort,
     provider: (options.provider ?? "").trim(),
     tier,
     research_mode: researchMode,
@@ -392,9 +395,12 @@ export function formatSandboxStartGuide(result: SandboxStartResult): string {
     s.isolation_mode === "container"
       ? `     Pre-installed inside container shell: ${CONTAINER_HARNESSES}`
       : `     (Tip: use \`--isolation container\` for a kernel-isolated shell with ${CONTAINER_HARNESSES} pre-installed.)`;
+  const effortPart = s.reasoning_effort?.trim()
+    ? ` | Effort: ${s.reasoning_effort.trim()}`
+    : "";
   const lines = [
     `=== litrpg-bench Interactive Sandbox Ready: ${s.run_id} ===`,
-    `Agent Preset:  ${s.agent_preset} | Model: ${s.model} | Tier: ${s.tier} | Research: ${s.research_mode}`,
+    `Agent Preset:  ${s.agent_preset} | Model: ${s.model}${effortPart} | Tier: ${s.tier} | Research: ${s.research_mode}`,
     `Isolation:     ${s.isolation_mode.toUpperCase()} (fresh standalone git repo outside litrpg-bench)`,
     `Baseline SHA:  ${s.initial_commit_sha.slice(0, 12)} (zero remotes, GIT_ALLOW_PROTOCOL=none)`,
     "",

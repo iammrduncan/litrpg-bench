@@ -29,6 +29,11 @@
       "minLength": 1,
       "description": "Evaluated model name or identifier."
     },
+    "reasoning_effort": {
+      "type": "string",
+      "default": "",
+      "description": "Optional model reasoning/thinking effort level (e.g., low, medium, high, xhigh, max, auto)."
+    },
     "tier": {
       "type": "string",
       "enum": ["quick", "standard", "marathon"],

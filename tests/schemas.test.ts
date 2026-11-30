@@ -117,6 +117,7 @@ describe("Contract validators", () => {
       schema_version: "1.0",
       run_id: "test-model-01",
       model: "frontier-x",
+      reasoning_effort: "max",
       tier: "standard",
       research_mode: "web",
       created_at: "2026-01-15T12:00:00Z",
@@ -126,6 +127,10 @@ describe("Contract validators", () => {
       extra: { cost_usd: 4.2 },
     };
     assert.equal(validateRunConfig(valid).valid, true);
+
+    const badEffort = validateRunConfig({ ...valid, reasoning_effort: 42 });
+    assert.equal(badEffort.valid, false);
+    assert.ok(badEffort.errors.some((e) => e.includes("reasoning_effort")));
 
     const bad = {
       ...valid,

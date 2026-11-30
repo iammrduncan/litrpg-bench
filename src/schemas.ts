@@ -165,6 +165,7 @@ export function validateRunConfig(data: unknown): ValidationResult {
     "schema_version",
     "run_id",
     "model",
+    "reasoning_effort",
     "tier",
     "research_mode",
     "created_at",
@@ -227,7 +228,14 @@ export function validateRunConfig(data: unknown): ValidationResult {
     errors.push("created_at: must be an ISO-8601 date-time string");
   }
 
-  for (const optStr of ["provider", "agent_harness", "brief_file", "endpoint", "notes"]) {
+  for (const optStr of [
+    "reasoning_effort",
+    "provider",
+    "agent_harness",
+    "brief_file",
+    "endpoint",
+    "notes",
+  ]) {
     if (optStr in data && typeof data[optStr] !== "string") {
       errors.push(`${optStr}: must be a string`);
     }

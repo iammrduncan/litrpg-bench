@@ -119,6 +119,8 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
         "agy",
         "--model",
         "gemini-3-pro",
+        "--effort",
+        "max",
         "--provider",
         "google",
         "--tier",
@@ -133,6 +135,7 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
         sandboxRoot,
       ]);
       assert.equal(startRes.code, 0, startRes.stderr);
+      assert.match(startRes.stdout, /Effort: max/);
       assert.match(startRes.stdout, /\/swarm \/goal/);
       const expectedRunDir = path.join(runsDir, "agy-test-run");
       assert.ok(
@@ -162,12 +165,14 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
       assert.equal(cfg.result.valid, true, cfg.result.errors.join("\n"));
       assert.equal(cfg.data?.agent_harness, "agy");
       assert.equal(cfg.data?.isolation_mode, "local");
+      assert.equal(cfg.data?.reasoning_effort, "max");
 
       // Validate sandbox-session.json
       const session = loadSandboxSession(runDir);
       assert.equal(session.status, "active");
       assert.equal(session.agent_preset, "agy");
       assert.equal(session.run_id, "agy-test-run");
+      assert.equal(session.reasoning_effort, "max");
       assert.equal(fs.existsSync(session.enter_script_path), true);
 
       // Sandbox repo must contain ONLY baseline files (never KICKOFF_PROMPT.txt or run-config.json!)
