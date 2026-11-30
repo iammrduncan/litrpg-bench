@@ -308,6 +308,24 @@ npm run cli -- watch runs/omp-std
 npm run cli -- sandbox-export omp-std
 ```
 
+### Managing Running Sandbox Containers (`sandbox-list` & `sandbox-stop`)
+
+Every benchmark container launched by Track A (`run`) or Track B (`sandbox-enter`) is tagged with `--label litrpg-bench=1` and `--label litrpg-bench.run_id=<run-id>` (and legacy `litrpg-bench-fx-sandbox` containers are discovered too). Inspect or stop running containers cleanly from any host terminal:
+
+```bash
+# List active benchmark containers + active sandbox-session.json runs
+npm run cli -- sandbox-list
+# Include stopped containers or output JSON:
+npm run cli -- sandbox-list --all --json --runs-dir runs --runtime auto
+
+# Stop all containers for a specific run ID (or pass a container ID / name):
+npm run cli -- sandbox-stop claude-opus-std
+
+# Stop (or force-kill) every running benchmark container:
+npm run cli -- sandbox-stop --all
+npm run cli -- sandbox-stop --all --force --runtime podman
+```
+
 > **Where to Run What (`Inside Container` vs. `Back on Host`):**
 > - **Inside the sandbox shell (`/workspace`):** Run your chosen pre-installed agent CLI (`claude`, `codex`, `opencode`, `omp`, `gemini`, or `fx`), log in interactively, and paste `KICKOFF_PROMPT.txt`. `npm run cli` / `node src/cli.ts` is **not** inside `/workspace` because the host `litrpg-bench` repo is intentionally unmounted!
 > - **Back on the host (after `exit`):** Run `npm run cli -- sandbox-export <run-id>` (and `watch` from a second host terminal) from your `litrpg-bench` checkout to audit commits/egress, harvest `workspace/`, and run `inspect`.

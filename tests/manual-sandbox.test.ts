@@ -14,8 +14,13 @@ import { runCli } from "../src/cli.ts";
 import { isolatedGitEnv } from "../src/isolation.ts";
 import {
   buildLocalInteractiveEnv,
+  discoverSandboxSessions,
   formatSandboxEnterBanner,
+  formatSandboxListTable,
+  formatSandboxStopSummary,
   loadSandboxSession,
+  matchSandboxContainers,
+  parseContainerPsOutput,
   renderKickoffPrompt,
 } from "../src/manual-sandbox.ts";
 import { validateJsonFile, validateRunConfig } from "../src/schemas.ts";
@@ -427,6 +432,274 @@ describe("Interactive sandbox lifecycle (sandbox-start -> candidate work -> sand
       } else {
         process.env.SHELL = prevShell;
       }
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Container listing & stopping helpers (sandbox-list / sandbox-stop)", () => {
+  it("parses Podman JSON array & Docker NDJSON, filters benchmark containers, and infers legacy run IDs", () => {
+    const podmanRaw = JSON.stringify([
+      {
+        Id: "a1b2c3d4e5f600112233445566778899aabbccddeeff00112233445566778899",
+        Names: ["litrpg-bench-claude-run-2-deadbe"],
+        Image: "localhost/litrpg-bench-fx-sandbox:latest",
+        State: "running",
+        Status: "Up 14 minutes",
+        CreatedAt: "2026-11-30T18:00:00Z",
+        Labels: {
+          "litrpg-bench": "1",
+          "litrpg-bench.run_id": "claude-run-2",
+          "litrpg-bench.mode": "interactive",
+        },
+        Mounts: ["/tmp/litrpg-bench-sandboxes/claude-run-2/repo"],
+      },
+      {
+        // Legacy pre-label container identified by sandbox image + mount path
+        Id: "11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff",
+        Names: ["focused_curie"],
+        Image: "localhost/litrpg-bench-fx-sandbox:latest",
+        State: "running",
+        Status: "Up 3 hours",
+        Created: 1764525600,
+        Labels: null,
+        Mounts: [
+          "/tmp/litrpg-bench-sandboxes/legacy-run-1/repo",
+          "/root/github/litrpg-bench/runs/legacy-run-1/audit",
+        ],
+      },
+      {
+        // Unrelated host container that MUST be excluded
+        Id: "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        Names: ["my-postgres"],
+        Image: "docker.io/library/postgres:16",
+        State: "running",
+        Status: "Up 4 days",
+        Labels: { app: "db" },
+        Mounts: ["/var/lib/postgresql/data"],
+      },
+    ]);
+
+    const podmanList = parseContainerPsOutput(podmanRaw, "podman");
+    assert.equal(podmanList.length, 2);
+    assert.equal(podmanList[0].short_id, "a1b2c3d4e5f6");
+    assert.equal(podmanList[0].run_id, "claude-run-2");
+    assert.equal(podmanList[0].mode, "interactive");
+    assert.equal(podmanList[0].runtime, "podman");
+
+    assert.equal(podmanList[1].short_id, "112233445566");
+    assert.equal(podmanList[1].run_id, "legacy-run-1");
+    assert.equal(podmanList[1].name, "focused_curie");
+
+    const dockerNdjson = [
+      JSON.stringify({
+        ID: "99887766554433221100ffeeddccbbaa",
+        Names: "litrpg-bench-codex-run-1-beef01",
+        Image: "litrpg-bench-fx-sandbox:latest",
+        State: "running",
+        Status: "Up 5 minutes",
+        CreatedAt: "2026-11-30 18:45:00 +0000 UTC",
+        Labels: "litrpg-bench=1,litrpg-bench.run_id=codex-run-1,litrpg-bench.mode=fx",
+        Mounts: "/tmp/litrpg-bench-sandboxes/codex-run-1/repo",
+      }),
+      JSON.stringify({
+        ID: "00000000000000000000000000000000",
+        Names: "nginx-proxy",
+        Image: "nginx:alpine",
+        State: "running",
+        Status: "Up 2 days",
+        Labels: "role=web",
+        Mounts: "",
+      }),
+    ].join("\n");
+
+    const dockerList = parseContainerPsOutput(dockerNdjson, "docker");
+    assert.equal(dockerList.length, 1);
+    assert.equal(dockerList[0].run_id, "codex-run-1");
+    assert.equal(dockerList[0].mode, "fx");
+    assert.equal(dockerList[0].runtime, "docker");
+
+    // Matching for sandbox-stop: run ID, short/prefix container ID, name, and --all
+    const combined = [...podmanList, ...dockerList];
+    assert.deepEqual(
+      matchSandboxContainers(combined, "claude-run-2", false).map((c) => c.short_id),
+      ["a1b2c3d4e5f6"],
+    );
+    assert.deepEqual(
+      matchSandboxContainers(combined, "legacy-run-1", false).map((c) => c.short_id),
+      ["112233445566"],
+    );
+    assert.deepEqual(
+      matchSandboxContainers(combined, "998877", false).map((c) => c.run_id),
+      ["codex-run-1"],
+    );
+    assert.deepEqual(
+      matchSandboxContainers(combined, "focused_curie", false).map((c) => c.short_id),
+      ["112233445566"],
+    );
+    assert.equal(matchSandboxContainers(combined, undefined, true).length, 3);
+    assert.equal(matchSandboxContainers(combined, "nonexistent", false).length, 0);
+
+    // Table and stop summary formatting
+    const table = formatSandboxListTable(
+      {
+        runtimes_checked: ["podman", "docker"],
+        containers: combined,
+        sessions: [],
+        warnings: [],
+      },
+      { all: false, runsDir: "runs" },
+    );
+    assert.match(table, /CONTAINER ID/);
+    assert.match(table, /claude-run-2/);
+    assert.match(table, /legacy-run-1/);
+    assert.match(table, /codex-run-1/);
+
+    const stopText = formatSandboxStopSummary({
+      runtimes_checked: ["podman"],
+      action: "stop",
+      target: "claude-run-2",
+      all: false,
+      matched: 1,
+      stopped: [
+        {
+          id: podmanList[0].id,
+          short_id: podmanList[0].short_id,
+          name: podmanList[0].name,
+          run_id: podmanList[0].run_id,
+          runtime: "podman",
+          action: "stop",
+        },
+      ],
+      errors: [],
+    });
+    assert.match(stopText, /Stopped a1b2c3d4e5f6 \(run=claude-run-2/);
+
+    const emptyStop = formatSandboxStopSummary({
+      runtimes_checked: ["podman"],
+      action: "kill",
+      target: "missing-run",
+      all: false,
+      matched: 0,
+      stopped: [],
+      errors: [],
+    });
+    assert.match(emptyStop, /No running litrpg-bench containers found matching "missing-run"/);
+  });
+
+  it("discovers active/all sandbox sessions and validates sandbox-list & sandbox-stop CLI flags", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litrpg-sblist-"));
+    try {
+      const runsDir = path.join(tmp, "runs");
+      const sandboxRoot = path.join(tmp, "sandboxes");
+
+      // Create one active session and one exported session
+      const s1 = await captureCli([
+        "sandbox-start",
+        "active-sess-1",
+        "--agent",
+        "claude-code",
+        "--model",
+        "claude-opus-4-6",
+        "--tier",
+        "quick",
+        "--runs-dir",
+        runsDir,
+        "--sandbox-root",
+        sandboxRoot,
+      ]);
+      assert.equal(s1.code, 0, s1.stderr);
+
+      const s2 = await captureCli([
+        "sandbox-start",
+        "exported-sess-2",
+        "--agent",
+        "codex",
+        "--model",
+        "gpt-5-codex",
+        "--tier",
+        "quick",
+        "--runs-dir",
+        runsDir,
+        "--sandbox-root",
+        sandboxRoot,
+      ]);
+      assert.equal(s2.code, 0, s2.stderr);
+
+      const exp2 = await captureCli([
+        "sandbox-export",
+        "exported-sess-2",
+        "--runs-dir",
+        runsDir,
+      ]);
+      assert.equal(exp2.code, 0, exp2.stderr);
+
+      const activeOnly = discoverSandboxSessions(runsDir, false);
+      assert.deepEqual(
+        activeOnly.map((s) => s.run_id),
+        ["active-sess-1"],
+      );
+      assert.equal(activeOnly[0].sandbox_exists, true);
+
+      const allSessions = discoverSandboxSessions(runsDir, true);
+      assert.equal(allSessions.length, 2);
+      assert.equal(allSessions[0].run_id, "active-sess-1");
+      assert.equal(allSessions[1].run_id, "exported-sess-2");
+      assert.equal(allSessions[1].sandbox_exists, false);
+
+      // CLI --help checks
+      const listHelp = await captureCli(["sandbox-list", "--help"]);
+      assert.equal(listHelp.code, 0);
+      assert.match(listHelp.stdout, /--all/);
+      assert.match(listHelp.stdout, /--json/);
+      assert.match(listHelp.stdout, /--runs-dir/);
+      assert.match(listHelp.stdout, /--runtime/);
+
+      const stopHelp = await captureCli(["sandbox-stop", "--help"]);
+      assert.equal(stopHelp.code, 0);
+      assert.match(stopHelp.stdout, /--all/);
+      assert.match(stopHelp.stdout, /--force/);
+      assert.match(stopHelp.stdout, /--runtime/);
+
+      // CLI sandbox-list --json returns valid JSON with discovered active session
+      const listJson = await captureCli([
+        "sandbox-list",
+        "--json",
+        "--runs-dir",
+        runsDir,
+      ]);
+      assert.equal(listJson.code, 0, listJson.stderr);
+      const parsed = JSON.parse(listJson.stdout) as {
+        sessions: Array<{ run_id: string }>;
+        containers: unknown[];
+      };
+      assert.deepEqual(
+        parsed.sessions.map((s) => s.run_id),
+        ["active-sess-1"],
+      );
+
+      // CLI argument validation for sandbox-stop and sandbox-list
+      const stopNoArgs = await captureCli(["sandbox-stop"]);
+      assert.equal(stopNoArgs.code, 2);
+      assert.match(stopNoArgs.stderr, /--all/);
+
+      const stopBoth = await captureCli(["sandbox-stop", "active-sess-1", "--all"]);
+      assert.equal(stopBoth.code, 2);
+      assert.match(stopBoth.stderr, /cannot combine/i);
+
+      const stopBadRuntime = await captureCli([
+        "sandbox-stop",
+        "--all",
+        "--runtime",
+        "lxc",
+      ]);
+      assert.equal(stopBadRuntime.code, 2);
+      assert.match(stopBadRuntime.stderr, /invalid --runtime/i);
+
+      const listBadRuntime = await captureCli(["sandbox-list", "--runtime", "lxc"]);
+      assert.equal(listBadRuntime.code, 2);
+      assert.match(listBadRuntime.stderr, /invalid --runtime/i);
+    } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });

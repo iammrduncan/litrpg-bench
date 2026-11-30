@@ -16,10 +16,14 @@ import { DEFAULT_SANDBOX_IMAGE } from "./isolation.ts";
 import {
   enterInteractiveSandbox,
   exportInteractiveSandbox,
+  formatSandboxListTable,
   formatSandboxStartGuide,
+  formatSandboxStopSummary,
+  listSandboxContainers,
   loadSandboxSession,
   resolveManualRunDir,
   startInteractiveSandbox,
+  stopSandboxContainers,
 } from "./manual-sandbox.ts";
 import { validateJsonFile, validateScorecard } from "./schemas.ts";
 import {
@@ -33,6 +37,7 @@ import type {
   AgentPreset,
   BuildGalleryOptions,
   BuildGalleryResult,
+  ContainerRuntimeSelection,
   FxAuthType,
   FxPermissionMode,
   FxProviderProtocol,
@@ -80,6 +85,8 @@ function rootHelp(): string {
     "  sandbox-start <run-id>    Track B: start a ToS-compliant interactive sandbox for agy/claude-code/codex/opencode",
     "  sandbox-enter <run>       Enter a guarded shell (container or local) for an active interactive sandbox",
     "  sandbox-export <run>      Audit & export an interactive sandbox back into runs/<run-id>/ + inspect",
+    "  sandbox-list              List running benchmark containers and active interactive sandbox sessions",
+    "  sandbox-stop [target]     Stop running benchmark containers by run ID, container ID, or --all",
     "  harvest-traces <run>      Harvest sanitized agent session traces & compute token/time telemetry",
     "  watch <run-dir>           Watch a running or completed run live via the ANSI split-pane TUI",
     "  sandbox-build             Build the reproducible podman/docker fx.sh isolation image",
@@ -144,7 +151,7 @@ function cmdHelp(cmd: string): string {
         "  --allow-host-full-access   Explicit override permitting full-access in local sandbox mode",
         "  --memory <limit>           Container memory limit (default: 4g)",
         "  --cpus <limit>             Container CPU limit (default: 2)",
-        "  --pids-limit <n>           Container PID limit (default: 256)",
+        "  --pids-limit <n>           Container PID limit (default: 512)",
         "  --notes <text>             Optional operator notes",
         "  --force                    Overwrite existing run & sandbox directory",
         "  --dry-run                  Provision sandbox, run fx doctor --json & verify isolation without calling LLM",
@@ -201,6 +208,27 @@ function cmdHelp(cmd: string): string {
         "Options:",
         "  --runs-dir <dir>           Parent runs directory when passing a run-id (default: runs)",
         "  --keep-sandbox             Preserve standalone sandbox directory after harvest",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "sandbox-list":
+      return [
+        "Usage: litrpg-bench sandbox-list [options]",
+        "",
+        "Options:",
+        "  --all                      Include stopped/exited containers and exported sandbox sessions",
+        "  --json                     Print raw machine-readable JSON to stdout",
+        "  --runs-dir <dir>           Parent runs directory to scan for sandbox sessions (default: runs)",
+        "  --runtime <rt>             Container runtime: auto | podman | docker (default: auto)",
+        "  -h, --help                 Show this help message",
+      ].join("\n");
+    case "sandbox-stop":
+      return [
+        "Usage: litrpg-bench sandbox-stop [<run-id-or-container-id>] [options]",
+        "",
+        "Options:",
+        "  --all                      Stop all running litrpg-bench containers",
+        "  --force                    Force kill containers immediately (`kill` instead of `stop`)",
+        "  --runtime <rt>             Container runtime: auto | podman | docker (default: auto)",
         "  -h, --help                 Show this help message",
       ].join("\n");
     case "harvest-traces":
@@ -565,7 +593,7 @@ async function handleRun(args: string[], io: CliIO): Promise<number> {
       "allow-host-full-access": { type: "boolean", default: false },
       memory: { type: "string", default: "4g" },
       cpus: { type: "string", default: "2" },
-      "pids-limit": { type: "string", default: "256" },
+      "pids-limit": { type: "string", default: "512" },
       notes: { type: "string", default: "" },
       force: { type: "boolean", default: false },
       "dry-run": { type: "boolean", default: false },
@@ -998,6 +1026,115 @@ function handleSandboxExport(args: string[], io: CliIO): number {
   }
 }
 
+function handleSandboxList(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: false,
+    options: {
+      all: { type: "boolean", default: false },
+      json: { type: "boolean", default: false },
+      "runs-dir": { type: "string", default: "runs" },
+      runtime: { type: "string", default: "auto" },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("sandbox-list"));
+    return 0;
+  }
+
+  const runtime = parsed.values.runtime as ContainerRuntimeSelection;
+  if (runtime !== "auto" && runtime !== "podman" && runtime !== "docker") {
+    io.stderr(
+      `Error: invalid --runtime ${JSON.stringify(runtime)} (expected auto | podman | docker)`,
+    );
+    return 2;
+  }
+
+  try {
+    const result = listSandboxContainers({
+      all: parsed.values.all,
+      runsDir: parsed.values["runs-dir"],
+      runtime,
+    });
+    if (parsed.values.json) {
+      io.stdout(JSON.stringify(result, null, 2));
+    } else {
+      io.stdout(
+        formatSandboxListTable(result, {
+          all: parsed.values.all,
+          runsDir: parsed.values["runs-dir"],
+        }),
+      );
+    }
+    return 0;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+function handleSandboxStop(args: string[], io: CliIO): number {
+  const parsed = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      all: { type: "boolean", default: false },
+      force: { type: "boolean", default: false },
+      runtime: { type: "string", default: "auto" },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+
+  if (parsed.values.help) {
+    io.stdout(cmdHelp("sandbox-stop"));
+    return 0;
+  }
+
+  const runtime = parsed.values.runtime as ContainerRuntimeSelection;
+  if (runtime !== "auto" && runtime !== "podman" && runtime !== "docker") {
+    io.stderr(
+      `Error: invalid --runtime ${JSON.stringify(runtime)} (expected auto | podman | docker)`,
+    );
+    return 2;
+  }
+
+  if (parsed.positionals.length > 1) {
+    io.stderr(
+      "Error: expected at most one <run-id-or-container-id> argument",
+    );
+    return 2;
+  }
+
+  const target = parsed.positionals[0];
+  const all = parsed.values.all;
+  if (!target && !all) {
+    io.stderr(
+      "Error: specify <run-id-or-container-id> or pass --all to stop all running benchmark containers",
+    );
+    return 2;
+  }
+  if (target && all) {
+    io.stderr("Error: cannot combine <run-id-or-container-id> with --all");
+    return 2;
+  }
+
+  try {
+    const result = stopSandboxContainers({
+      target,
+      all,
+      force: parsed.values.force,
+      runtime,
+    });
+    io.stdout(formatSandboxStopSummary(result));
+    return result.errors.length === 0 ? 0 : 1;
+  } catch (err) {
+    io.stderr(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
 function handleHarvestTraces(args: string[], io: CliIO): number {
   const parsed = parseArgs({
     args,
@@ -1391,6 +1528,10 @@ export async function runCli(
         return await handleSandboxEnter(rest, io);
       case "sandbox-export":
         return handleSandboxExport(rest, io);
+      case "sandbox-list":
+        return handleSandboxList(rest, io);
+      case "sandbox-stop":
+        return handleSandboxStop(rest, io);
       case "harvest-traces":
         return handleHarvestTraces(rest, io);
       case "watch":

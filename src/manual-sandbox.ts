@@ -9,7 +9,7 @@
  * deliverables into `runs/<run-id>/`.
  */
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -25,12 +25,17 @@ import { startEgressProxy, type EgressProxyHandle } from "./egress-proxy.ts";
 import { inspectRun } from "./inspector.ts";
 import {
   DEFAULT_SANDBOX_IMAGE,
+  SANDBOX_CONTAINER_LABEL_KEY,
+  SANDBOX_CONTAINER_LABEL_VALUE,
+  SANDBOX_MODE_LABEL_KEY,
+  SANDBOX_RUN_ID_LABEL_KEY,
   SHIMMED_COMMANDS,
   auditAndHarvestSandbox,
   buildContainerExecArgs,
   buildScrubbedEnv,
   chownRecursiveForContainer,
   containerImageExists,
+  detectAvailableContainerRuntimes,
   detectContainerRuntime,
   gitAllowProtocolForMode,
   mergeBlockedRepoSlugs,
@@ -41,14 +46,23 @@ import { defaultScorecard, saveScorecard } from "./scoring.ts";
 import { harvestAgentTraces } from "./trace-harvester.ts";
 import type {
   AgentPreset,
+  ContainerRuntimeSelection,
   ResearchMode,
   RunConfig,
+  SandboxContainerInfo,
   SandboxEnterOptions,
   SandboxExportOptions,
   SandboxExportResult,
+  SandboxListOptions,
+  SandboxListResult,
   SandboxSessionState,
+  SandboxSessionSummary,
   SandboxStartOptions,
   SandboxStartResult,
+  SandboxStopError,
+  SandboxStopOptions,
+  SandboxStopResult,
+  SandboxStoppedContainer,
   Tier,
 } from "./types.ts";
 
@@ -528,6 +542,8 @@ export async function enterInteractiveSandbox(
       proxySockDir,
       env: containerEnv,
       command: ["/bin/bash"],
+      runId: session.run_id,
+      mode: "interactive",
       interactive: true,
       memory: options.memory,
       cpus: options.cpus,
@@ -659,4 +675,552 @@ export function exportInteractiveSandbox(
     isolation_report: isolationReport,
     inspection_report: inspectionReport,
   };
+}
+
+export function parseContainerLabels(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!raw) return out;
+  if (typeof raw === "string") {
+    for (const part of raw.split(",")) {
+      const trimmed = part.trim();
+      if (!trimmed) continue;
+      const eq = trimmed.indexOf("=");
+      if (eq <= 0) {
+        out[trimmed] = "";
+      } else {
+        out[trimmed.slice(0, eq).trim()] = trimmed.slice(eq + 1).trim();
+      }
+    }
+    return out;
+  }
+  if (typeof raw === "object" && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof v === "string") {
+        out[k] = v;
+      } else if (v !== null && v !== undefined) {
+        out[k] = String(v);
+      }
+    }
+  }
+  return out;
+}
+
+export function parseContainerMounts(raw: unknown): string[] {
+  if (!raw) return [];
+  if (typeof raw === "string") {
+    return raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (Array.isArray(raw)) {
+    const mounts: string[] = [];
+    for (const item of raw) {
+      if (typeof item === "string" && item.trim()) {
+        mounts.push(item.trim());
+      } else if (item && typeof item === "object") {
+        const rec = item as Record<string, unknown>;
+        const src =
+          typeof rec.Source === "string"
+            ? rec.Source
+            : typeof rec.source === "string"
+              ? rec.source
+              : "";
+        const dst =
+          typeof rec.Destination === "string"
+            ? rec.Destination
+            : typeof rec.destination === "string"
+              ? rec.destination
+              : "";
+        if (src && dst) {
+          mounts.push(`${src}:${dst}`);
+        } else if (src) {
+          mounts.push(src);
+        }
+      }
+    }
+    return mounts;
+  }
+  return [];
+}
+
+export function isBenchmarkContainer(entry: {
+  labels: Record<string, string>;
+  image: string;
+  name: string;
+}): boolean {
+  if (entry.labels[SANDBOX_CONTAINER_LABEL_KEY] === SANDBOX_CONTAINER_LABEL_VALUE) {
+    return true;
+  }
+  if (Boolean(entry.labels[SANDBOX_RUN_ID_LABEL_KEY])) {
+    return true;
+  }
+  if (entry.image.toLowerCase().includes("litrpg-bench-fx-sandbox")) {
+    return true;
+  }
+  if (entry.name.toLowerCase().startsWith("litrpg-bench-")) {
+    return true;
+  }
+  return false;
+}
+
+export function inferContainerRunId(
+  labels: Record<string, string>,
+  name: string,
+  mounts: readonly string[],
+): string | null {
+  const labeled = labels[SANDBOX_RUN_ID_LABEL_KEY]?.trim();
+  if (labeled) return labeled;
+
+  if (name.toLowerCase().startsWith("litrpg-bench-")) {
+    const withSuffix = /^litrpg-bench-(.+)-[0-9a-f]{4,8}$/i.exec(name);
+    if (withSuffix && withSuffix[1]) {
+      return withSuffix[1];
+    }
+    const remainder = name.slice("litrpg-bench-".length).trim();
+    if (remainder) return remainder;
+  }
+
+  for (const mount of mounts) {
+    const sbMatch =
+      /litrpg-bench-sandboxes\/([^/,:\s]+)\/(?:repo|home|shim-bin|proxy-socks)(?:$|:|\/)/.exec(
+        mount,
+      );
+    if (sbMatch && sbMatch[1]) {
+      return sbMatch[1];
+    }
+    const auditMatch = /\/runs\/([^/,:\s]+)\/audit(?:$|:|\/)/.exec(mount);
+    if (auditMatch && auditMatch[1]) {
+      return auditMatch[1];
+    }
+  }
+
+  return null;
+}
+
+function normalizeContainerName(rawNames: unknown, rawName: unknown, fallbackId: string): string {
+  const clean = (s: string): string => s.trim().replace(/^\/+/, "");
+  if (Array.isArray(rawNames)) {
+    const first = rawNames.find((x): x is string => typeof x === "string" && x.trim().length > 0);
+    if (first) return clean(first);
+  }
+  if (typeof rawNames === "string" && rawNames.trim()) {
+    const first = rawNames.split(",")[0];
+    if (first && first.trim()) return clean(first);
+  }
+  if (typeof rawName === "string" && rawName.trim()) {
+    return clean(rawName);
+  }
+  return fallbackId.slice(0, 12);
+}
+
+/**
+ * Parse `podman ps --format json` (JSON array) or `docker ps --format '{{json .}}'` (NDJSON)
+ * and filter strictly to `litrpg-bench` benchmark containers (labeled OR legacy image/name).
+ */
+export function parseContainerPsOutput(
+  raw: string,
+  runtime: "podman" | "docker",
+): SandboxContainerInfo[] {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === "null") return [];
+
+  const records: Record<string, unknown>[] = [];
+  if (trimmed.startsWith("[")) {
+    const parsed = JSON.parse(trimmed) as unknown;
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+          records.push(item as Record<string, unknown>);
+        }
+      }
+    }
+  } else {
+    for (const line of trimmed.split(/\r?\n/)) {
+      const l = line.trim();
+      if (!l) continue;
+      const parsed = JSON.parse(l) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        records.push(parsed as Record<string, unknown>);
+      }
+    }
+  }
+
+  const results: SandboxContainerInfo[] = [];
+  for (const rec of records) {
+    const id =
+      typeof rec.Id === "string"
+        ? rec.Id
+        : typeof rec.ID === "string"
+          ? rec.ID
+          : "";
+    if (!id) continue;
+
+    const image = typeof rec.Image === "string" ? rec.Image : "";
+    const name = normalizeContainerName(rec.Names, rec.Name, id);
+    const labels = parseContainerLabels(rec.Labels);
+    const mounts = parseContainerMounts(rec.Mounts);
+
+    if (!isBenchmarkContainer({ labels, image, name })) {
+      continue;
+    }
+
+    const status =
+      typeof rec.Status === "string" && rec.Status.trim()
+        ? rec.Status.trim()
+        : typeof rec.RunningFor === "string" && rec.RunningFor.trim()
+          ? rec.RunningFor.trim()
+          : typeof rec.State === "string"
+            ? rec.State.trim()
+            : "unknown";
+    const state =
+      typeof rec.State === "string" && rec.State.trim()
+        ? rec.State.trim().toLowerCase()
+        : status.toLowerCase().startsWith("up")
+          ? "running"
+          : "unknown";
+
+    let createdAt: string | null = null;
+    if (typeof rec.CreatedAt === "string" && rec.CreatedAt.trim()) {
+      createdAt = rec.CreatedAt.trim();
+    } else if (typeof rec.Created === "number" && Number.isFinite(rec.Created)) {
+      createdAt = new Date(rec.Created * 1000).toISOString();
+    } else if (typeof rec.Created === "string" && rec.Created.trim()) {
+      createdAt = rec.Created.trim();
+    }
+
+    results.push({
+      id,
+      short_id: id.slice(0, 12),
+      name,
+      run_id: inferContainerRunId(labels, name, mounts),
+      mode: labels[SANDBOX_MODE_LABEL_KEY]?.trim() || null,
+      image,
+      state,
+      status,
+      created_at: createdAt,
+      runtime,
+      labels,
+      mounts,
+    });
+  }
+
+  return results;
+}
+
+/**
+ * Filter parsed benchmark containers for `sandbox-stop` by `--all`, exact run ID,
+ * container name, or container ID (full, short, or >=4-char hex prefix).
+ */
+export function matchSandboxContainers(
+  containers: readonly SandboxContainerInfo[],
+  target: string | undefined,
+  all: boolean,
+): SandboxContainerInfo[] {
+  if (all) {
+    return [...containers];
+  }
+  const q = (target ?? "").trim();
+  if (!q) return [];
+  const qLower = q.toLowerCase();
+  const isHexPrefix = qLower.length >= 4 && /^[0-9a-f]+$/.test(qLower);
+
+  return containers.filter((c) => {
+    if (c.run_id && c.run_id === q) return true;
+    if (c.name === q) return true;
+    if (c.id === q || c.short_id === q) return true;
+    if (isHexPrefix && c.id.toLowerCase().startsWith(qLower)) return true;
+    return false;
+  });
+}
+
+export function discoverSandboxSessions(
+  runsDir = "runs",
+  includeAll = false,
+): SandboxSessionSummary[] {
+  const absRuns = path.resolve(runsDir);
+  if (!fs.existsSync(absRuns) || !fs.statSync(absRuns).isDirectory()) {
+    return [];
+  }
+
+  const sessions: SandboxSessionSummary[] = [];
+  for (const entry of fs.readdirSync(absRuns, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const runDir = path.join(absRuns, entry.name);
+    const sessionPath = path.join(runDir, "audit", "sandbox-session.json");
+    if (!fs.existsSync(sessionPath)) continue;
+    try {
+      const parsed = JSON.parse(
+        fs.readFileSync(sessionPath, "utf8"),
+      ) as Partial<SandboxSessionState>;
+      if (!parsed.run_id || !parsed.status) continue;
+      if (!includeAll && parsed.status !== "active") continue;
+      const sandboxRepo = typeof parsed.sandbox_repo === "string" ? parsed.sandbox_repo : "";
+      sessions.push({
+        run_id: parsed.run_id,
+        run_dir: runDir,
+        agent_preset: (parsed.agent_preset ?? "generic") as AgentPreset,
+        model: typeof parsed.model === "string" ? parsed.model : "",
+        isolation_mode: parsed.isolation_mode === "container" ? "container" : "local",
+        status: parsed.status,
+        sandbox_repo: sandboxRepo,
+        sandbox_exists: Boolean(sandboxRepo) && fs.existsSync(sandboxRepo),
+        created_at: typeof parsed.created_at === "string" ? parsed.created_at : "",
+        exported_at: typeof parsed.exported_at === "string" ? parsed.exported_at : null,
+      });
+    } catch {
+      // Skip malformed session files
+    }
+  }
+
+  sessions.sort((a, b) => {
+    if (a.status === "active" && b.status !== "active") return -1;
+    if (a.status !== "active" && b.status === "active") return 1;
+    return b.created_at.localeCompare(a.created_at);
+  });
+  return sessions;
+}
+
+function resolveTargetRuntimes(
+  requested: ContainerRuntimeSelection = "auto",
+): ("podman" | "docker")[] {
+  const available = detectAvailableContainerRuntimes();
+  if (requested === "auto") {
+    return available;
+  }
+  if (!available.includes(requested)) {
+    throw new Error(
+      `Container runtime '${requested}' was not found on PATH.`,
+    );
+  }
+  return [requested];
+}
+
+function queryRuntimeContainers(
+  runtime: "podman" | "docker",
+  all: boolean,
+): { containers: SandboxContainerInfo[]; error?: string } {
+  const psArgs =
+    runtime === "podman"
+      ? ["ps", ...(all ? ["--all"] : []), "--no-trunc", "--format", "json"]
+      : ["ps", ...(all ? ["--all"] : []), "--no-trunc", "--format", "{{json .}}"];
+  const res = spawnSync(runtime, psArgs, { encoding: "utf8" });
+  if (res.error) {
+    return { containers: [], error: res.error.message };
+  }
+  if (res.status !== 0) {
+    const errText = (res.stderr || res.stdout || `exit code ${res.status}`).trim();
+    return { containers: [], error: `${runtime} ps failed: ${errText}` };
+  }
+  try {
+    return { containers: parseContainerPsOutput(res.stdout ?? "", runtime) };
+  } catch (err) {
+    return {
+      containers: [],
+      error: `Failed to parse ${runtime} ps output: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+export function listSandboxContainers(
+  options: SandboxListOptions = {},
+): SandboxListResult {
+  const all = options.all ?? false;
+  const runsDir = options.runsDir ?? "runs";
+  const requestedRuntime = options.runtime ?? "auto";
+  const warnings: string[] = [];
+
+  const runtimes = resolveTargetRuntimes(requestedRuntime);
+  if (runtimes.length === 0) {
+    warnings.push(
+      "Neither `podman` nor `docker` was found on PATH; showing local sandbox sessions only.",
+    );
+  }
+
+  const containers: SandboxContainerInfo[] = [];
+  for (const rt of runtimes) {
+    const queried = queryRuntimeContainers(rt, all);
+    if (queried.error) {
+      warnings.push(queried.error);
+    } else {
+      containers.push(...queried.containers);
+    }
+  }
+
+  const sessions = discoverSandboxSessions(runsDir, all);
+
+  return {
+    runtimes_checked: runtimes,
+    containers,
+    sessions,
+    warnings,
+  };
+}
+
+export function stopSandboxContainers(
+  options: SandboxStopOptions,
+): SandboxStopResult {
+  const all = Boolean(options.all);
+  const target = options.target?.trim() || undefined;
+  if (!all && !target) {
+    throw new Error(
+      "Specify <run-id-or-container-id> or pass --all to stop all running benchmark containers.",
+    );
+  }
+  if (all && target) {
+    throw new Error(
+      "Cannot combine <run-id-or-container-id> with --all.",
+    );
+  }
+
+  const action: "stop" | "kill" = options.force ? "kill" : "stop";
+  const runtimes = resolveTargetRuntimes(options.runtime ?? "auto");
+  if (runtimes.length === 0) {
+    throw new Error(
+      "Neither `podman` nor `docker` was found on PATH.",
+    );
+  }
+
+  const running: SandboxContainerInfo[] = [];
+  const queryErrors: string[] = [];
+  for (const rt of runtimes) {
+    const queried = queryRuntimeContainers(rt, false);
+    if (queried.error) {
+      queryErrors.push(queried.error);
+    } else {
+      running.push(...queried.containers);
+    }
+  }
+
+  if (queryErrors.length > 0 && running.length === 0) {
+    throw new Error(queryErrors.join("; "));
+  }
+
+  const matched = matchSandboxContainers(running, target, all);
+  const stopped: SandboxStoppedContainer[] = [];
+  const errors: SandboxStopError[] = [];
+
+  for (const c of matched) {
+    const res = spawnSync(c.runtime, [action, c.id], { encoding: "utf8" });
+    if (res.error || res.status !== 0) {
+      const msg =
+        res.error?.message ||
+        (res.stderr || res.stdout || `exit code ${res.status}`).trim();
+      errors.push({
+        id: c.id,
+        short_id: c.short_id,
+        runtime: c.runtime,
+        message: msg,
+      });
+    } else {
+      stopped.push({
+        id: c.id,
+        short_id: c.short_id,
+        name: c.name,
+        run_id: c.run_id,
+        runtime: c.runtime,
+        action,
+      });
+    }
+  }
+
+  return {
+    runtimes_checked: runtimes,
+    action,
+    target: target ?? null,
+    all,
+    matched: matched.length,
+    stopped,
+    errors,
+  };
+}
+
+function formatTextTable(headers: readonly string[], rows: readonly string[][]): string[] {
+  const widths = headers.map((h, i) =>
+    Math.max(h.length, ...rows.map((r) => (r[i] ?? "").length)),
+  );
+  const formatRow = (cols: readonly string[]): string =>
+    cols.map((col, i) => col.padEnd(widths[i], " ")).join("  ").trimEnd();
+  return [formatRow(headers), ...rows.map((r) => formatRow(r))];
+}
+
+export function formatSandboxListTable(
+  result: SandboxListResult,
+  options: { all?: boolean; runsDir?: string } = {},
+): string {
+  const lines: string[] = [];
+  const scopeLabel = options.all ? "all" : "running";
+  lines.push(`=== litrpg-bench Containers (${scopeLabel}) ===`);
+  if (result.containers.length === 0) {
+    lines.push("  (none)");
+  } else {
+    const rows = result.containers.map((c) => [
+      c.short_id,
+      c.run_id ?? "—",
+      c.image || "—",
+      c.status || c.state,
+      c.runtime,
+    ]);
+    for (const row of formatTextTable(
+      ["CONTAINER ID", "RUN ID", "IMAGE", "STATUS", "RUNTIME"],
+      rows,
+    )) {
+      lines.push(`  ${row}`);
+    }
+  }
+
+  const runsDirLabel = options.runsDir ?? "runs";
+  const sessLabel = options.all ? "Sandbox Sessions" : "Active Sandbox Sessions";
+  lines.push("");
+  lines.push(`=== ${sessLabel} (${runsDirLabel}) ===`);
+  if (result.sessions.length === 0) {
+    lines.push("  (none)");
+  } else {
+    const rows = result.sessions.map((s) => [
+      s.run_id,
+      s.agent_preset,
+      s.isolation_mode,
+      s.status,
+      s.sandbox_exists ? s.sandbox_repo : `${s.sandbox_repo} (cleaned)`,
+    ]);
+    for (const row of formatTextTable(
+      ["RUN ID", "AGENT", "ISOLATION", "STATUS", "SANDBOX REPO"],
+      rows,
+    )) {
+      lines.push(`  ${row}`);
+    }
+  }
+
+  if (result.warnings.length > 0) {
+    lines.push("");
+    lines.push("Warnings:");
+    for (const w of result.warnings) {
+      lines.push(`  ! ${w}`);
+    }
+  }
+
+  return lines.join("\n");
+}
+
+export function formatSandboxStopSummary(result: SandboxStopResult): string {
+  const verbPast = result.action === "kill" ? "Killed" : "Stopped";
+  if (result.matched === 0) {
+    return result.all
+      ? "No running litrpg-bench containers found."
+      : `No running litrpg-bench containers found matching ${JSON.stringify(result.target)}.`;
+  }
+
+  const lines: string[] = [];
+  for (const s of result.stopped) {
+    const runPart = s.run_id ? `run=${s.run_id}, ` : "";
+    lines.push(
+      `${verbPast} ${s.short_id} (${runPart}name=${s.name}, runtime=${s.runtime})`,
+    );
+  }
+  for (const err of result.errors) {
+    lines.push(
+      `Failed to ${result.action} ${err.short_id} (${err.runtime}): ${err.message}`,
+    );
+  }
+  return lines.join("\n");
 }

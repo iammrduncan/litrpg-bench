@@ -530,6 +530,8 @@ export async function runWithFx(options: FxRunOptions): Promise<FxRunResult> {
           proxySockDir,
           env: mergedSandboxEnv,
           command: ["fx", ...fxArgs],
+          runId,
+          mode: "fx",
           interactive: isInteractiveCmd,
           memory: options.containerMemory,
           cpus: options.containerCpus,

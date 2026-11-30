@@ -19,6 +19,7 @@ import { findRepoRoot } from "../src/config.ts";
 import {
   auditAndHarvestSandbox,
   buildContainerExecArgs,
+  buildSandboxContainerName,
   buildScrubbedEnv,
   chownRecursiveForContainer,
   detectOwnBenchmarkRepoSlugs,
@@ -364,10 +365,19 @@ describe("Standalone sandbox & anti-cheat enforcement", () => {
       proxySockDir: "/tmp/sb/proxy-socks",
       env: containerEnv,
       command: ["fx", "doctor", "--json"],
+      runId: "claude-run-2",
+      mode: "interactive",
+      containerName: buildSandboxContainerName("claude-run-2", "abc123"),
       hostUid: 1000,
       hostGid: 1000,
     });
 
+    assert.ok(podmanArgs.includes("litrpg-bench=1"));
+    assert.ok(podmanArgs.includes("litrpg-bench.run_id=claude-run-2"));
+    assert.ok(podmanArgs.includes("litrpg-bench.mode=interactive"));
+    const nameIdx = podmanArgs.indexOf("--name");
+    assert.ok(nameIdx >= 0);
+    assert.equal(podmanArgs[nameIdx + 1], "litrpg-bench-claude-run-2-abc123");
     assert.ok(podmanArgs.includes("--network=none"));
     assert.ok(podmanArgs.includes("--cap-drop=ALL"));
     assert.ok(podmanArgs.includes("--security-opt=no-new-privileges"));

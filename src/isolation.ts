@@ -5,6 +5,7 @@
  */
 
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -29,6 +30,10 @@ import type {
 export const DEFAULT_SANDBOX_IMAGE = "litrpg-bench-fx-sandbox:latest";
 export const CONTAINER_BENCH_UID = 10001;
 export const CONTAINER_BENCH_GID = 10001;
+export const SANDBOX_CONTAINER_LABEL_KEY = "litrpg-bench";
+export const SANDBOX_CONTAINER_LABEL_VALUE = "1";
+export const SANDBOX_RUN_ID_LABEL_KEY = "litrpg-bench.run_id";
+export const SANDBOX_MODE_LABEL_KEY = "litrpg-bench.mode";
 export const SHIMMED_COMMANDS: readonly string[] = [
   "gh",
   "ssh",
@@ -129,16 +134,40 @@ export function initFreshWorkspaceGitRepo(repoDir: string): string {
   return runGit(["rev-parse", "HEAD"]).trim();
 }
 
-export function detectContainerRuntime(): "podman" | "docker" | null {
+export function detectAvailableContainerRuntimes(): ("podman" | "docker")[] {
+  const found: ("podman" | "docker")[] = [];
   for (const runtime of ["podman", "docker"] as const) {
     try {
       execFileSync(runtime, ["--version"], { stdio: "pipe" });
-      return runtime;
+      found.push(runtime);
     } catch {
       // Try next runtime
     }
   }
-  return null;
+  return found;
+}
+
+export function detectContainerRuntime(): "podman" | "docker" | null {
+  return detectAvailableContainerRuntimes()[0] ?? null;
+}
+
+export function buildSandboxContainerName(
+  runId: string,
+  suffix?: string,
+): string {
+  const sanitized =
+    runId
+      .toLowerCase()
+      .replace(/[^a-z0-9_.-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 44) || "run";
+  const shortSuffix = (
+    suffix ?? crypto.randomBytes(3).toString("hex")
+  )
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "")
+    .slice(0, 8) || "000000";
+  return `litrpg-bench-${sanitized}-${shortSuffix}`;
 }
 
 export function containerImageExists(
@@ -553,6 +582,9 @@ export interface ContainerExecOptions {
   proxySockDir: string;
   env: Record<string, string>;
   command: string[];
+  runId?: string;
+  mode?: "fx" | "interactive";
+  containerName?: string;
   interactive?: boolean;
   memory?: string;
   cpus?: string;
@@ -616,6 +648,25 @@ export function buildContainerExecArgs(options: ContainerExecOptions): string[] 
   const args: string[] = [
     "run",
     "--rm",
+    "--label",
+    `${SANDBOX_CONTAINER_LABEL_KEY}=${SANDBOX_CONTAINER_LABEL_VALUE}`,
+  ];
+
+  if (options.runId) {
+    args.push("--label", `${SANDBOX_RUN_ID_LABEL_KEY}=${options.runId}`);
+    args.push(
+      "--name",
+      options.containerName ?? buildSandboxContainerName(options.runId),
+    );
+  } else if (options.containerName) {
+    args.push("--name", options.containerName);
+  }
+
+  if (options.mode) {
+    args.push("--label", `${SANDBOX_MODE_LABEL_KEY}=${options.mode}`);
+  }
+
+  args.push(
     "--network=none",
     "--cap-drop=ALL",
     "--security-opt=no-new-privileges",
@@ -623,7 +674,7 @@ export function buildContainerExecArgs(options: ContainerExecOptions): string[] 
     `--shm-size=${options.shmSize ?? "256m"}`,
     `--memory=${options.memory ?? "4g"}`,
     `--cpus=${options.cpus ?? "2"}`,
-  ];
+  );
 
   if (typeof uid === "number" && typeof gid === "number" && uid > 0) {
     if (options.runtime === "podman") {

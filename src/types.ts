@@ -614,6 +614,82 @@ export interface SandboxExportResult {
   inspection_report: InspectionReport;
 }
 
+export type ContainerRuntimeSelection = "auto" | "podman" | "docker";
+
+export interface SandboxContainerInfo {
+  id: string;
+  short_id: string;
+  name: string;
+  run_id: string | null;
+  mode: string | null;
+  image: string;
+  state: string;
+  status: string;
+  created_at: string | null;
+  runtime: "podman" | "docker";
+  labels: Record<string, string>;
+  mounts: string[];
+}
+
+export interface SandboxSessionSummary {
+  run_id: string;
+  run_dir: string;
+  agent_preset: AgentPreset;
+  model: string;
+  isolation_mode: "container" | "local";
+  status: SandboxSessionStatus;
+  sandbox_repo: string;
+  sandbox_exists: boolean;
+  created_at: string;
+  exported_at: string | null;
+}
+
+export interface SandboxListOptions {
+  all?: boolean;
+  runsDir?: string;
+  runtime?: ContainerRuntimeSelection;
+}
+
+export interface SandboxListResult {
+  runtimes_checked: ("podman" | "docker")[];
+  containers: SandboxContainerInfo[];
+  sessions: SandboxSessionSummary[];
+  warnings: string[];
+}
+
+export interface SandboxStopOptions {
+  target?: string;
+  all?: boolean;
+  force?: boolean;
+  runtime?: ContainerRuntimeSelection;
+}
+
+export interface SandboxStoppedContainer {
+  id: string;
+  short_id: string;
+  name: string;
+  run_id: string | null;
+  runtime: "podman" | "docker";
+  action: "stop" | "kill";
+}
+
+export interface SandboxStopError {
+  id: string;
+  short_id: string;
+  runtime: "podman" | "docker";
+  message: string;
+}
+
+export interface SandboxStopResult {
+  runtimes_checked: ("podman" | "docker")[];
+  action: "stop" | "kill";
+  target: string | null;
+  all: boolean;
+  matched: number;
+  stopped: SandboxStoppedContainer[];
+  errors: SandboxStopError[];
+}
+
 export interface BuildGalleryOptions {
   runsDir?: string;
   includeExamples?: boolean;
