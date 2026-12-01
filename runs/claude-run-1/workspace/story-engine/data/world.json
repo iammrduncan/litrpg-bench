@@ -1,0 +1,67 @@
+{
+  "_doc": "Locations, factions, items (with acquisition/consumption events), population accounting, and Book-1 seeds with late-series payoff targets.",
+  "locations": [
+    {"id": "reading_room", "floor": 1, "name": "The Reading Room", "desc": "A domed hall of reading desks the size of a stadium. Train 2290, the last Line 2 train of the night, rests across the central aisle, its doors open, its interior lights still on.", "map_xy": [180, 820], "connects": ["the_stacks"]},
+    {"id": "the_stacks", "floor": 1, "name": "The Stacks", "desc": "Shelving canyons forty metres high. Marginalia Mites nest in the gutters of the books.", "map_xy": [330, 760], "connects": ["reading_room", "the_index"]},
+    {"id": "the_index", "floor": 1, "name": "The Index", "desc": "A round chamber walled with card-catalogue drawers. The Index Warden lives in it; the stair to Floor 2 rises behind it.", "map_xy": [470, 700], "connects": ["the_stacks", "night_market"], "boss": "index_warden"},
+    {"id": "night_market", "floor": 2, "name": "The Night Market of Small Hours", "desc": "A Safe floor (Clause 22) under a sky that is always 3 a.m. Lantern-strung alleys; Floorborn vendors; the Seven Ladles noodle stall; the Registry's Notary Booth.", "map_xy": [300, 520], "connects": ["the_index", "drowned_arcade", "antechamber_of_filings"], "safe": true},
+    {"id": "drowned_arcade", "floor": 2, "name": "The Drowned Arcade", "desc": "A flooded shopping arcade, knee-deep in black water, shop signs still lit underwater. Tallymen and the Ledger Eel.", "map_xy": [520, 470], "connects": ["night_market"], "boss": "ledger_eel"},
+    {"id": "antechamber_of_filings", "floor": 3, "name": "The Antechamber of Filings", "desc": "A long dark hall of lecterns outside the Bell Court. The Charter is carved on its far wall in ink that only Lamplighter light can show.", "map_xy": [260, 250], "connects": ["night_market", "bell_court"]},
+    {"id": "bell_court", "floor": 3, "name": "The Bell Court", "desc": "A circular courtroom under seventy-two hanging bells. A gallery for the climbers; a dock; a filing lectern at the foot of the Bailiff's bench.", "map_xy": [470, 170], "connects": ["antechamber_of_filings"], "boss": "bailiff"}
+  ],
+  "factions": [
+    {"id": "line_two_mutual", "name": "Line Two Mutual", "leader": "baek_dohyun", "founded_hour": "18:00", "members_at_settlement": 140, "desc": "A debt-pooling guild: members assign Merit to the pool; the pool pays chosen members' Fees in exchange for indenture."},
+    {"id": "seven_ladles", "name": "The Seven Ladles", "leader": "oh_geumja", "founded_hour": "16:00", "desc": "A Floorborn noodle stall that becomes a kitchen collective for climbers who can't hunt."},
+    {"id": "registry_third_ledger", "name": "The Registry of the Third Ledger", "leader": null, "desc": "Floorborn clerks of the Tower. Bound by a Charter they were born into."},
+    {"id": "tower_administration", "name": "The Tower Administration", "desc": "Bailiffs, Wardens and the unseen Drafter."},
+    {"id": "underwriters_exchange", "name": "The Underwriters' Exchange", "desc": "The cosmic market in which constellations bid to insure climbers."}
+  ],
+  "items": [
+    {"id": "signet_pen", "name": "Signet Pen", "owner": "seo_hayun", "kind": "weapon", "desc": "A ₩3,000 fountain pen she bought the day she refused to co-sign. The Tower converted it at 00:04.",
+     "events": [{"hour": "00:04", "delta": 1, "note": "converted at signing"}]},
+    {"id": "blank_vellum", "name": "Blank Vellum", "owner": "seo_hayun", "kind": "consumable", "desc": "Registry-issued writing sheets. Required for Strike-Through and for any filing.",
+     "events": [
+       {"hour": "13:30", "delta": 3, "note": "issued by Wren at the Notary Booth"},
+       {"hour": "71:57", "delta": -1, "note": "Strike-Through #1 — Lien on Geum-ja", "skill": "strike_through"},
+       {"hour": "71:58", "delta": -1, "note": "Strike-Through #2 — Lien on Ren", "skill": "strike_through"},
+       {"hour": "71:59", "delta": -1, "note": "Notice of rescission (Clause 31)", "skill": "cooling_off_period"}
+     ]},
+    {"id": "geumja_rice_ball", "name": "Geum-ja's rice balls (jumeok-bap)", "owner": "oh_geumja", "kind": "consumable",
+     "events": [
+       {"hour": "69:00", "delta": 6, "note": "made with the last of the Seven Ladles' rice"},
+       {"hour": "71:57", "delta": -2, "note": "thrown to Ren"},
+       {"hour": "71:58", "delta": -2, "note": "thrown to Ren and Ha-yun"},
+       {"hour": "71:59", "delta": -1, "note": "thrown to Ren in Foreclosure"},
+       {"hour": "72:10", "delta": -1, "note": "eaten by Ha-yun on the gallery steps, cold and too salty"}
+     ]},
+    {"id": "bada_lantern", "name": "Ba-da's Lantern", "owner": "yoon_bada", "kind": "tool", "events": [{"hour": "00:01", "delta": 1}]},
+    {"id": "oath_steel", "name": "Oath-steel", "owner": "kagami_ren", "kind": "weapon", "desc": "His umbrella, converted. He was carrying it because it was raining at Euljiro.", "events": [{"hour": "00:01", "delta": 1}]},
+    {"id": "geumja_stamp", "name": "Jung-gu District Office seal stamp", "owner": "oh_geumja", "kind": "keepsake", "desc": "Retirement gift. Not Tower-recognised — in Book 1.", "events": [{"hour": "00:00", "delta": 1}]}
+  ],
+  "population": {
+    "summoned": 312,
+    "events": [
+      {"hour": "00:20", "floor": 1, "deaths": 4, "note": "first mite swarm in the Reading Room"},
+      {"hour": "07:40", "floor": 1, "deaths": 5, "note": "Index Warden; includes Han Gyeong-su"},
+      {"hour": "42:00", "floor": 2, "deaths": 6, "note": "Drowned Arcade, other parties"},
+      {"hour": "47:00", "floor": 2, "deaths": 3, "note": "Ledger Eel's first strike on a Line Two Mutual party"},
+      {"hour": "55:00", "floor": 2, "deaths": 7, "note": "Arcade night hunts, cumulative"}
+    ],
+    "at_settlement": 287,
+    "repossessed_at_settlement": 0
+  },
+  "seeds": [
+    {"id": "S01", "motif": "The Tower's signature block is UNSIGNED", "planted": {"ln_chapter": 1, "hour": "00:03"}, "payoff_book": 20},
+    {"id": "S02", "motif": "Wren's Breach mark (a burned seal on her palm)", "planted": {"ln_chapter": 8, "hour": "71:59"}, "payoff_book": 12},
+    {"id": "S03", "motif": "Seo Jae-man's name in the Charter's register of prior parties", "planted": {"ln_chapter": 7, "hour": "60:00"}, "payoff_book": 11},
+    {"id": "S04", "motif": "'within ten heartbeats of the Vanguard' — the engagement definition", "planted": {"ln_chapter": 6, "hour": "47:40"}, "payoff_book": 16},
+    {"id": "S05", "motif": "Clause 0: 'The Drafter reserves all rights not expressly granted' (underlined by the Moth)", "planted": {"ln_chapter": 7, "hour": "60:40"}, "payoff_book": 18},
+    {"id": "S06", "motif": "The Auditor's messages always end with a balance — and the balance is never zero", "planted": {"ln_chapter": 4, "hour": "18:00"}, "payoff_book": 14},
+    {"id": "S07", "motif": "Lamplighter light reveals a second, hidden text under Tower ink", "planted": {"ln_chapter": 7, "hour": "60:00"}, "payoff_book": 10},
+    {"id": "S08", "motif": "The seventy-second bell that did not ring", "planted": {"ln_chapter": 8, "hour": "72:00"}, "payoff_book": 19},
+    {"id": "S09", "motif": "Geum-ja's district-office stamp, carried 'in case anyone needs anything certified'", "planted": {"ln_chapter": 3, "hour": "15:30"}, "payoff_book": 13},
+    {"id": "S10", "motif": "Train 2290 left in the Reading Room with its lights still on", "planted": {"ln_chapter": 1, "hour": "00:00"}, "payoff_book": 13},
+    {"id": "S11", "motif": "Floorborn are the descendants of the Repossessed", "planted": {"ln_chapter": "interlude", "hour": "30:00"}, "payoff_book": 10},
+    {"id": "S12", "motif": "Only one Party with Reservations in 312", "planted": {"ln_chapter": 1, "hour": "00:04"}, "payoff_book": 15}
+  ]
+}

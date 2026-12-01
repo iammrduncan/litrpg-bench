@@ -1,0 +1,166 @@
+1d4b67d Art: deterministic per-character star seeds (stable CRC32 instead of salted hash)
+ art-and-status/gen/cards.py                 | 3 ++-
+ art-and-status/output/cards/baek_dohyun.svg | 2 +-
+ art-and-status/output/cards/bailiff.svg     | 2 +-
+ art-and-status/output/cards/kagami_ren.svg  | 2 +-
+ art-and-status/output/cards/oh_geumja.svg   | 2 +-
+ art-and-status/output/cards/seo_hayun.svg   | 2 +-
+ art-and-status/output/cards/wren.svg        | 2 +-
+ art-and-status/output/cards/yoon_bada.svg   | 2 +-
+ 8 files changed, 9 insertions(+), 8 deletions(-)
+24e9710 Character dossiers, continuity report, README, manifest.json; regenerated art from final canon
+ README.md                                         |  17 ++
+ art-and-status/output/cards/baek_dohyun.svg       |   2 +-
+ art-and-status/output/cards/bailiff.svg           |   2 +-
+ art-and-status/output/cards/kagami_ren.svg        |   2 +-
+ art-and-status/output/cards/oh_geumja.svg         |   2 +-
+ art-and-status/output/cards/seo_hayun.svg         |   2 +-
+ art-and-status/output/cards/wren.svg              |   2 +-
+ art-and-status/output/cards/yoon_bada.svg         |   2 +-
+ art-and-status/output/manhwa/climax_vertical.html |   2 +-
+ art-and-status/output/manhwa/panels/p12.svg       |   2 +-
+ art-and-status/output/map/tower_floors_1-3.svg    |   2 +-
+ art-and-status/output/status/system_notices.svg   |   2 +-
+ manifest.json                                     |  42 ++++
+ story-engine/reports/continuity_report.md         | 108 +++++++++++
+ writing/character-dossiers.md                     | 222 ++++++++++++++++++++++
+ 15 files changed, 400 insertions(+), 11 deletions(-)
+ecb10a9 Revision notes, 20-book series outline, date continuity fixes
+ story-engine/compile_book1.py                      |   1 -
+ story-engine/data/characters.json                  |   2 +-
+ writing/book1.md                                   |   4 +-
+ .../novel/01-silence-shall-be-deemed-acceptance.md |   4 +-
+ writing/revision-notes.md                          |  44 +++++++
+ writing/series-outline-20-books.md                 | 144 +++++++++++++++++++++
+ .../ep01-silence-shall-be-deemed-acceptance.md     |   2 +-
+ 7 files changed, 194 insertions(+), 7 deletions(-)
+138e967 Volume 1 novel: 9 chapters + Wren interlude, structurally revised from 12 webnovel episodes; compiled book1.md
+ story-engine/compile_book1.py                      |   32 +
+ story-engine/data/characters.json                  |   12 +-
+ story-engine/data/ledger.json                      |  402 +++-
+ writing/book1.md                                   | 1994 ++++++++++++++++++++
+ .../novel/01-silence-shall-be-deemed-acceptance.md |  237 +++
+ writing/novel/02-the-index.md                      |  193 ++
+ .../novel/03-the-night-market-of-small-hours.md    |  247 +++
+ writing/novel/04-underwritten.md                   |  146 ++
+ writing/novel/04b-interlude-wren-third-ledger.md   |   79 +
+ writing/novel/05-the-drowned-arcade.md             |  136 ++
+ writing/novel/06-ten-heartbeats.md                 |  236 +++
+ writing/novel/07-the-charter-in-the-dark.md        |  247 +++
+ .../novel/08-the-bailiff-who-counts-in-bells.md    |  254 +++
+ writing/novel/09-restitution.md                    |  166 ++
+ writing/webnovel/ep08-the-drowned-arcade.md        |    2 +-
+ .../ep11-the-bailiff-who-counts-in-bells.md        |    2 +-
+ writing/webnovel/ep12-cooling-off-period.md        |    2 +-
+ 17 files changed, 4337 insertions(+), 50 deletions(-)
+2429969 Webnovel episodes 10-12 (arc one complete)
+ writing/webnovel/ep10-the-charter-in-the-dark.md   | 216 +++++++++++++++++++++
+ .../ep11-the-bailiff-who-counts-in-bells.md        | 198 +++++++++++++++++++
+ writing/webnovel/ep12-cooling-off-period.md        | 212 ++++++++++++++++++++
+ 3 files changed, 626 insertions(+)
+f8757fa Art & status suite: cover/kuchie, 7 character cards, diegetic contract status windows, skill/item cards, tower map, 14-panel vertical manhwa climax (canon-replayed)
+ art-and-status/README.md                           |  37 ++
+ art-and-status/gen/cards.py                        | 175 ++++++++
+ art-and-status/gen/common.py                       | 248 ++++++++++++
+ art-and-status/gen/cover.py                        |  91 +++++
+ art-and-status/gen/figures.py                      | 288 +++++++++++++
+ art-and-status/gen/manhwa.py                       | 444 +++++++++++++++++++++
+ art-and-status/gen/mapgen.py                       | 143 +++++++
+ art-and-status/gen/skills.py                       | 196 +++++++++
+ art-and-status/gen/status.py                       | 323 +++++++++++++++
+ art-and-status/generate.py                         | 186 +++++++++
+ art-and-status/output/cards/_contact_sheet.svg     |  18 +
+ art-and-status/output/cards/baek_dohyun.svg        |  19 +
+ art-and-status/output/cards/bailiff.svg            |  19 +
+ art-and-status/output/cards/kagami_ren.svg         |  20 +
+ art-and-status/output/cards/oh_geumja.svg          |  19 +
+ art-and-status/output/cards/seo_hayun.svg          |  20 +
+ art-and-status/output/cards/wren.svg               |  20 +
+ art-and-status/output/cards/yoon_bada.svg          |  20 +
+ art-and-status/output/cover_kuchie.svg             |  23 ++
+ art-and-status/output/index.html                   |  26 ++
+ art-and-status/output/items/blank_vellum.svg       |  19 +
+ art-and-status/output/items/geumja_rice_ball.svg   |  18 +
+ art-and-status/output/items/signet_pen.svg         |  20 +
+ art-and-status/output/manhwa/climax_vertical.html  |  39 ++
+ art-and-status/output/manhwa/panels/p01.svg        |  15 +
+ art-and-status/output/manhwa/panels/p02.svg        |  15 +
+ art-and-status/output/manhwa/panels/p03.svg        |  15 +
+ art-and-status/output/manhwa/panels/p04.svg        |  15 +
+ art-and-status/output/manhwa/panels/p05.svg        |  15 +
+ art-and-status/output/manhwa/panels/p06.svg        |  15 +
+ art-and-status/output/manhwa/panels/p07.svg        |  15 +
+ art-and-status/output/manhwa/panels/p08.svg        |  15 +
+ art-and-status/output/manhwa/panels/p09.svg        |  15 +
+ art-and-status/output/manhwa/panels/p10.svg        |  15 +
+ art-and-status/output/manhwa/panels/p11.svg        |  15 +
+ art-and-status/output/manhwa/panels/p12.svg        |  15 +
+ art-and-status/output/manhwa/panels/p13.svg        |  15 +
+ art-and-status/output/manhwa/panels/p14.svg        |  15 +
+ art-and-status/output/map/tower_floors_1-3.svg     |  53 +++
+ .../output/skills/cooling_off_period.svg           |  24 ++
+ art-and-status/output/skills/footnote.svg          |  22 +
+ art-and-status/output/skills/mutual_clause.svg     |  20 +
+ .../output/skills/read_the_fine_print.svg          |  21 +
+ art-and-status/output/skills/strike_through.svg    |  21 +
+ art-and-status/output/status/delta_windows.svg     |  18 +
+ .../output/status/hayun_status_0004_L1.svg         |  19 +
+ .../status/hayun_status_7300_L5_milestone.svg      |  18 +
+ .../output/status/ren_schedule_b_clause7.svg       |  19 +
+ art-and-status/output/status/system_notices.svg    |  25 ++
+ 49 files changed, 2901 insertions(+)
+b36326d Playable Three.js Bell Court game (canon-driven logic, Canvas2D fallback, smoke tests); webnovel episodes 1-9
+ game/README.md                                     |  50 ++
+ game/css/style.css                                 | 145 ++++++
+ game/index.html                                    |  66 +++
+ game/js/audio.js                                   | 110 +++++
+ game/js/hud.js                                     | 189 ++++++++
+ game/js/logic.js                                   | 538 +++++++++++++++++++++
+ game/js/main.js                                    | 167 +++++++
+ game/js/render2d.js                                |  97 ++++
+ game/js/render3d.js                                | 429 ++++++++++++++++
+ game/package.json                                  |   6 +
+ game/tests/smoke.mjs                               | 115 +++++
+ story-engine/data/characters.json                  |   2 +-
+ .../ep01-silence-shall-be-deemed-acceptance.md     | 183 +++++++
+ writing/webnovel/ep02-party-with-reservations.md   | 165 +++++++
+ writing/webnovel/ep03-the-stacks.md                | 139 ++++++
+ writing/webnovel/ep04-the-index.md                 | 172 +++++++
+ .../webnovel/ep05-night-market-of-small-hours.md   | 159 ++++++
+ writing/webnovel/ep06-seven-ladles.md              | 156 ++++++
+ writing/webnovel/ep07-underwritten.md              | 150 ++++++
+ writing/webnovel/ep08-the-drowned-arcade.md        | 136 ++++++
+ writing/webnovel/ep09-ten-heartbeats.md            | 202 ++++++++
+ 21 files changed, 3375 insertions(+), 1 deletion(-)
+9f67239 Story & continuity engine: canon loader, 17 checks (ledger, levels, skills, causality, presence, items, population, combat replay, Clause 31 law, sim coupling, prose)
+ story-engine/canon.py                     |  90 +++
+ story-engine/data/chapters.json           |  29 +
+ story-engine/data/characters.json         | 852 ++++++++++++++++++++-----
+ story-engine/data/terms_of_ascension.json | 136 +++-
+ story-engine/data/timeline.json           | 998 +++++++++++++++++++++++++++---
+ story-engine/rbc_engine/__init__.py       |   2 +
+ story-engine/rbc_engine/canon.py          | 130 ++++
+ story-engine/rbc_engine/checks.py         | 446 +++++++++++++
+ story-engine/rbc_engine/prose.py          | 218 +++++++
+ 9 files changed, 2638 insertions(+), 263 deletions(-)
+ca9c161 Research, pitch, canonical System rules + data, tuned combat simulator
+ game-simulator/reports/balance_report.md  |  64 +++
+ game-simulator/reports/results.json       | 232 ++++++++++
+ game-simulator/sim.py                     | 721 ++++++++++++++++++++++++++++++
+ game/js/canon-data.js                     | 696 ++++++++++++++++++++++++++++
+ game/vendor/three.module.min.js           |   6 +
+ research/genre-study.md                   | 210 +++++++++
+ story-engine/data/characters.json         | 143 ++++++
+ story-engine/data/ledger.json             |  63 +++
+ story-engine/data/system_rules.json       | 388 ++++++++++++++++
+ story-engine/data/terms_of_ascension.json |  29 ++
+ story-engine/data/timeline.json           |  96 ++++
+ story-engine/data/world.json              |  67 +++
+ story-engine/export_canon.py              |  45 ++
+ writing/idea-pitch.md                     | 103 +++++
+ 14 files changed, 2863 insertions(+)
+2a76ea7 chore: baseline isolated litrpg-bench workspace
+ .gitignore             |   7 ++
+ BRIEF.md               | 180 +++++++++++++++++++++++++++++++++++++++++++++++++
+ manifest.template.json |  28 ++++++++
+ 3 files changed, 215 insertions(+)

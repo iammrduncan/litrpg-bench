@@ -1,0 +1,6 @@
+{
+  "name": "bell-court",
+  "private": true,
+  "type": "module",
+  "description": "ES-module marker so `node --check` and tests parse game/js as modules. No dependencies, no build."
+}

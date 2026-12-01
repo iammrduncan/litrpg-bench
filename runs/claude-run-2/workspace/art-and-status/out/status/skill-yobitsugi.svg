@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="460" height="680" viewBox="0 0 460 680">
+<title>Skill card — Yobitsugi — Borrowed Shards</title>
+<desc></desc>
+<defs>
+  <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6dc8e"/><stop offset="0.45" stop-color="#d6a94a"/>
+    <stop offset="0.7" stop-color="#8f6420"/><stop offset="1" stop-color="#f6dc8e"/>
+  </linearGradient>
+  <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2c4"/><stop offset="0.5" stop-color="#d6a94a"/><stop offset="1" stop-color="#8f6420"/>
+  </linearGradient>
+  <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8f6420"/><stop offset="0.5" stop-color="#f6dc8e"/><stop offset="1" stop-color="#8f6420"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="glowSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/>
+  </filter>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.2  0 0 0 0.22 0"/>
+  </filter>
+  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#000"/></pattern>
+  <pattern id="dotsFine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.95" fill="#000"/></pattern>
+  <pattern id="dotsGold" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.2" fill="#d6a94a" opacity="0.5"/></pattern>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="1.4"/></pattern>
+  <pattern id="hatchLight" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#000" stroke-width="0.8"/></pattern>
+  <pattern id="crossHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V7M0 0H7" stroke="#000" stroke-width="1.1"/></pattern>
+  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#ffffff" opacity="0.035"/></pattern>
+  <pattern id="seigaiha" width="48" height="24" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d6a94a" stroke-width="1.6" opacity="0.5">
+      <circle cx="24" cy="24" r="22"/><circle cx="0" cy="12" r="22"/><circle cx="48" cy="12" r="22"/><circle cx="24" cy="24" r="16"/><circle cx="0" cy="12" r="16"/><circle cx="48" cy="12" r="16"/><circle cx="24" cy="24" r="10"/><circle cx="0" cy="12" r="10"/><circle cx="48" cy="12" r="10"/><circle cx="24" cy="24" r="4"/><circle cx="0" cy="12" r="4"/><circle cx="48" cy="12" r="4"/>
+    </g>
+  </pattern>
+  <pattern id="asanoha" width="40" height="69.28" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d6a94a" stroke-width="1" opacity="0.6">
+      <path d="M0 0 L20 34.64 L40 0 M0 69.28 L20 34.64 L40 69.28 M20 0 V69.28 M0 34.64 H40 M0 0 L40 69.28 M40 0 L0 69.28"/>
+    </g>
+  </pattern>
+  <linearGradient id="lacquerPanel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1c1512" stop-opacity="0.96"/><stop offset="0.55" stop-color="#110d0b" stop-opacity="0.95"/><stop offset="1" stop-color="#0b0807" stop-opacity="0.97"/>
+  </linearGradient>
+  <linearGradient id="copperBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b48a"/><stop offset="0.5" stop-color="#b8693a"/><stop offset="1" stop-color="#6e3416"/></linearGradient>
+  <linearGradient id="bronzeBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d39a"/><stop offset="0.5" stop-color="#a8773a"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
+  <linearGradient id="silverBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a8b3c2"/><stop offset="1" stop-color="#56606e"/></linearGradient>
+  <linearGradient id="unratedBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b847a"/><stop offset="1" stop-color="#3b3630"/></linearGradient>
+  <linearGradient id="barJade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6e5c"/><stop offset="1" stop-color="#8fe3c9"/></linearGradient>
+  <linearGradient id="barVerm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9e2a18"/><stop offset="1" stop-color="#ff7a55"/></linearGradient>
+  <linearGradient id="barGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6420"/><stop offset="1" stop-color="#f6dc8e"/></linearGradient>
+  <linearGradient id="barIndigo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3d6a"/><stop offset="1" stop-color="#5f78b8"/></linearGradient>
+  <radialGradient id="emblemBg" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#3a2a1a"/><stop offset="1" stop-color="#0d0a08"/></radialGradient><radialGradient id="bdGrad" cx="0.5" cy="0.35" r="0.85"><stop offset="0" stop-color="#26324f"/><stop offset="0.55" stop-color="#121524"/><stop offset="1" stop-color="#07070b"/></radialGradient></defs>
+
+<rect width="460" height="680" fill="url(#bdGrad)"/>
+    <g id="wf11">
+    <rect x="14" y="14" width="432" height="652" rx="24" fill="none" stroke="#4fb39a" stroke-width="10" opacity="0.275" filter="url(#glowSoft)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="url(#lacquerPanel)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="url(#scan)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="none" stroke="url(#goldEdge)" stroke-width="2"/>
+    <rect x="29" y="29" width="402" height="622" rx="12" fill="none" stroke="#d6a94a" stroke-width="0.8" opacity="0.45"/>
+    <path d="M68 34 L34 34 L34 68" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="40" cy="40" r="2.4" fill="#f6dc8e"/><path d="M392 34 L426 34 L426 68" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="420" cy="40" r="2.4" fill="#f6dc8e"/><path d="M68 646 L34 646 L34 612" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="40" cy="640" r="2.4" fill="#f6dc8e"/><path d="M392 646 L426 646 L426 612" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="420" cy="640" r="2.4" fill="#f6dc8e"/>
+    <g clip-path="url(#wf11c)" opacity="0.85"><path d="M322 21 L334.19 27.28 L345.77 34.34 L355.21 44.15 L367.21 50.66 L375.79 61.58 L383.78 73.26 L397.74 77.26 L406.13 88.42 L416.76 96.7 L430.15 101.43 L439 112" fill="none" stroke="#2a1410" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M345.77 34.34 L355.13 34.08 L364.09 37.2 L373.1 39.94 L382.95 35.71 L392.26 35.93" fill="none" stroke="#2a1410" stroke-width="3.49" stroke-linejoin="round" stroke-linecap="round"/><path d="M322 21 L334.19 27.28 L345.77 34.34 L355.21 44.15 L367.21 50.66 L375.79 61.58 L383.78 73.26 L397.74 77.26 L406.13 88.42 L416.76 96.7 L430.15 101.43 L439 112" fill="none" stroke="url(#goldGrad)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M345.77 34.34 L355.13 34.08 L364.09 37.2 L373.1 39.94 L382.95 35.71 L392.26 35.93" fill="none" stroke="url(#goldGrad)" stroke-width="0.99" stroke-linejoin="round" stroke-linecap="round"/><path d="M322 21 L334.19 27.28 L345.77 34.34 L355.21 44.15 L367.21 50.66 L375.79 61.58 L383.78 73.26 L397.74 77.26 L406.13 88.42 L416.76 96.7 L430.15 101.43 L439 112" fill="none" stroke="#f6dc8e" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/><path d="M345.77 34.34 L355.13 34.08 L364.09 37.2 L373.1 39.94 L382.95 35.71 L392.26 35.93" fill="none" stroke="#f6dc8e" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/></g>
+    <clipPath id="wf11c"><rect x="20" y="20" width="420" height="640" rx="18"/></clipPath>
+  </g><clipPath id="ew12"><rect x="44" y="50" width="372" height="250" rx="10"/></clipPath>
+    <g clip-path="url(#ew12)"><rect x="44" y="50" width="372" height="250" fill="url(#emblemBg)"/>
+    <rect x="44" y="50" width="372" height="250" fill="url(#seigaiha)" opacity="0.25"/>
+    <circle cx="230" cy="175" r="90" fill="#4fb39a" opacity="0.16" filter="url(#glowSoft)"/>
+    <g transform="translate(230 168) scale(3.4)">
+      <path d="M-26 -26 L-6 -30 L-2 -8 L-22 -4 Z" fill="#9aa7b4" stroke="#0e0b0a" stroke-width="1.6"/><path d="M-2 -30 L22 -24 L18 -6 L2 -8 Z" fill="#c9a27a" stroke="#0e0b0a" stroke-width="1.6"/><path d="M-22 0 L-2 -4 L0 16 L-18 22 Z" fill="#bfe4ee" stroke="#0e0b0a" stroke-width="1.6"/><path d="M4 -4 L20 -2 L24 18 L4 14 Z" fill="#d7d0c4" stroke="#0e0b0a" stroke-width="1.6"/><path d="M-14 24 L2 18 L20 22 L6 32 Z" fill="#6f7f76" stroke="#0e0b0a" stroke-width="1.6"/>
+      <path d="M-24 -4 L-4 -6 L-2 -30 M-4 -6 L2 -6 L20 -4 M0 16 L4 14 L22 20 M-2 -6 L0 16 L-16 23" fill="none" stroke="#f6dc8e" stroke-width="2.6" stroke-linejoin="round"/></g><circle cx="117.93" cy="262.8" r="0.77" fill="#f6dc8e" opacity="0.75"/><circle cx="300.26" cy="115.68" r="1.7" fill="#f6dc8e" opacity="0.7"/><circle cx="303.66" cy="196.82" r="0.94" fill="#f6dc8e" opacity="0.51"/><circle cx="315.66" cy="210.49" r="1.04" fill="#f6dc8e" opacity="0.84"/><circle cx="365.99" cy="163.83" r="1.65" fill="#f6dc8e" opacity="0.73"/><circle cx="168.08" cy="62.02" r="1.65" fill="#f6dc8e" opacity="0.64"/><circle cx="227.8" cy="68.68" r="1.6" fill="#f6dc8e" opacity="0.47"/><circle cx="69.42" cy="172.2" r="0.97" fill="#f6dc8e" opacity="0.52"/><circle cx="249.85" cy="289.27" r="1.28" fill="#f6dc8e" opacity="0.64"/><circle cx="165.02" cy="184.19" r="1.56" fill="#f6dc8e" opacity="0.69"/><circle cx="242.47" cy="214.15" r="1.2" fill="#f6dc8e" opacity="0.86"/><circle cx="266.05" cy="210.29" r="1.26" fill="#f6dc8e" opacity="0.89"/><path d="M379.39 55.36 L391.21 55.36 M385.3 49.45 L385.3 61.27" stroke="#f6dc8e" stroke-width="0.67" opacity="0.9"/><circle cx="385.3" cy="55.36" r="1.48" fill="#f6dc8e" opacity="0.72"/><circle cx="282.12" cy="293.71" r="1.48" fill="#f6dc8e" opacity="0.79"/><circle cx="130.4" cy="221.53" r="1.75" fill="#f6dc8e" opacity="0.87"/><circle cx="298.97" cy="248.29" r="1.02" fill="#f6dc8e" opacity="0.53"/><circle cx="309.99" cy="264.35" r="0.68" fill="#f6dc8e" opacity="0.66"/><circle cx="163.11" cy="183.61" r="0.94" fill="#f6dc8e" opacity="0.46"/><circle cx="348.82" cy="223.14" r="1.29" fill="#f6dc8e" opacity="0.81"/><circle cx="56.93" cy="103.76" r="1.31" fill="#f6dc8e" opacity="0.47"/><path d="M136.25 273.57 L147.21 273.57 M141.73 268.09 L141.73 279.05" stroke="#f6dc8e" stroke-width="0.62" opacity="0.9"/><circle cx="141.73" cy="273.57" r="1.37" fill="#f6dc8e" opacity="0.61"/><circle cx="77.84" cy="97.94" r="0.73" fill="#f6dc8e" opacity="0.46"/><circle cx="151.37" cy="256.55" r="0.78" fill="#f6dc8e" opacity="0.73"/><circle cx="353.69" cy="144.71" r="1.74" fill="#f6dc8e" opacity="0.87"/><circle cx="352.06" cy="170.63" r="0.9" fill="#f6dc8e" opacity="0.87"/><circle cx="74.86" cy="139.8" r="1.01" fill="#f6dc8e" opacity="0.6"/></g>
+    <rect x="44" y="50" width="372" height="250" rx="10" fill="none" stroke="#d6a94a" stroke-opacity="0.6"/><text x="44" y="327.12" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="3" fill="#4fb39a" data-fit="44 318 200 16">HIDDEN ART</text><text x="416" y="326.36" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11" letter-spacing="1" text-anchor="end" fill="#8c8170" data-fit="196 318 220 16">ISHIYAMA TSUGU · MENDER</text><text x="44" y="354.72" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="22" font-weight="bold" fill="url(#goldText)" data-fit="44 338 372 44">Yobitsugi — Borrowed Shards</text><rect x="44" y="392" width="81.2" height="26" rx="13" fill="none" fill-opacity="0" stroke="#de4a2c" stroke-width="1.5"/>
+    <rect x="44" y="392" width="81.2" height="26" rx="13" fill="#de4a2c" opacity="0.12"/>
+    <text x="84.6" y="407.73" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="10.5" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#de4a2c" data-fit="52 395 65.2 20">−10 GILT</text><rect x="133.2" y="392" width="96" height="26" rx="13" fill="none" fill-opacity="0" stroke="#de4a2c" stroke-width="1.5"/>
+    <rect x="133.2" y="392" width="96" height="26" rx="13" fill="#de4a2c" opacity="0.12"/>
+    <text x="181.2" y="407.6" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="10" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#de4a2c" data-fit="141.2 395 80 20">+40 STRAIN</text><rect x="44" y="431.4" width="372" height="1.2" fill="url(#goldEdge)" opacity="0.6"/><text x="44" y="457.4" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#efe3c8" data-fit="44 446 372 104">Join 5 broken vessels into one Patchwork Blade</text>
+<text x="44" y="478.1" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#efe3c8" data-fit="44 446 372 104">for 12s: 3× Power, 3× Fracture. 1 use per climb.</text><rect x="44" y="556" width="372" height="56" rx="8" fill="#000" opacity="0.35"/><text x="56" y="572" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="12.5" fill="#f3e3b0" data-fit="56 562 348 46">“When a vessel cannot be made whole from its own</text>
+<text x="56" y="588.25" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="12.5" fill="#f3e3b0" data-fit="56 562 348 46">pieces, borrow from another. The new thing is no</text>
+<text x="56" y="604.5" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="12.5" fill="#f3e3b0" data-fit="56 562 348 46">one's original and everyone's.”</text><text x="230" y="633.12" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="1" text-anchor="middle" fill="#8fe3c9" data-fit="44 624 372 18">Hidden condition · “Five Vessels, One Seam”</text>
+</svg>

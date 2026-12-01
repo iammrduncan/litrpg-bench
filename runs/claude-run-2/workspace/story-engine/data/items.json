@@ -1,0 +1,113 @@
+{
+  "_doc": "Item state machines. Legal transitions are enforced by the continuity engine. 'seamed' items shatter on any further break; only yobitsugi can join shattered fragments.",
+  "states": [
+    "intact",
+    "cracked",
+    "broken",
+    "seamed",
+    "shattered",
+    "joined",
+    "consumed",
+    "carried"
+  ],
+  "legal_transitions": {
+    "intact": [
+      "cracked",
+      "broken",
+      "consumed"
+    ],
+    "cracked": [
+      "seamed",
+      "broken"
+    ],
+    "broken": [
+      "seamed",
+      "joined"
+    ],
+    "seamed": [
+      "shattered",
+      "broken_seam"
+    ],
+    "broken_seam": [
+      "shattered",
+      "joined"
+    ],
+    "shattered": [
+      "joined"
+    ],
+    "carried": [
+      "joined"
+    ],
+    "joined": []
+  },
+  "items": [
+    {
+      "id": "bowl_shard",
+      "name": "Shard of Sōken's Last Bowl",
+      "owner": "tsugu",
+      "initial": null,
+      "desc": "a thumb-sized shard of grey Oribe-glazed stoneware with half a gold seam on one edge"
+    },
+    {
+      "id": "hearthward",
+      "name": "Hearthward",
+      "owner": "odran",
+      "initial": "broken",
+      "bonded_skill": "rampart_oath",
+      "mend_cost": 40,
+      "desc": "a bonded greatsword, snapped a hand-span above the guard"
+    },
+    {
+      "id": "pack_frame",
+      "name": "Pell's pack frame",
+      "owner": "pell",
+      "initial": "cracked",
+      "mend_cost": 2,
+      "desc": "an ash-wood carrying frame with a split left upright"
+    },
+    {
+      "id": "quill_cups",
+      "name": "Four cracked tavern cups",
+      "owner": "hesper",
+      "initial": "cracked",
+      "mend_cost": 4,
+      "desc": "celadon cups from the Lamp & Ladle"
+    },
+    {
+      "id": "counting_lantern",
+      "name": "The Counting Lantern",
+      "owner": "iseul",
+      "initial": "intact",
+      "bonded_skill": "counting_lantern",
+      "desc": "a brass hand-lantern with twelve glass panes; one is always dark"
+    },
+    {
+      "id": "assay_rapier",
+      "name": "Assay",
+      "owner": "cassian",
+      "initial": "intact",
+      "desc": "a slim rapier whose blade is etched with a scale of marks"
+    },
+    {
+      "id": "kanazuchi",
+      "name": "Tsugu's kanazuchi hammer",
+      "owner": "tsugu",
+      "initial": "intact",
+      "desc": "a small restorer's hammer with a boxwood handle"
+    },
+    {
+      "id": "yobitsugi_blade",
+      "name": "Hearthward-Yobitsugi",
+      "owner": "tsugu",
+      "initial": null,
+      "desc": "a patchwork blade of five vessels joined by gold"
+    },
+    {
+      "id": "pawn_ticket",
+      "name": "Pawn ticket No. 0",
+      "owner": "tsugu",
+      "initial": null,
+      "desc": "made out to Ishiyama Sōken; pledge: 'one hour'"
+    }
+  ]
+}

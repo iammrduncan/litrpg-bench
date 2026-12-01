@@ -1,0 +1,28 @@
+{
+  "characters": [
+    {"id": "tsugu", "name": "Ishiyama Tsugu", "age": 27, "origin": "Kanazawa, Japan", "class": "Mender", "role": "protagonist",
+     "start_tier": "unrated", "start_value": 0, "start_gilt": 0, "boon": "steady_hands",
+     "voice": "digressive, sensory, wry; talks to objects; restorer's vocabulary",
+     "aliases": ["Tsugu", "Ishiyama"]},
+    {"id": "pell", "name": "Pell Varga", "age": 16, "class": "Porter", "role": "ally", "tier": "unrated",
+     "voice": "fast slang, counts everything, charges interest", "aliases": ["Pell"]},
+    {"id": "odran", "name": "Odran Kesh", "age": 41, "class": "Bulwark Knight", "role": "ally", "tier": "copper",
+     "vigor": 160, "power": 14, "guard": 6, "voice": "fragments; long silences", "aliases": ["Odran"]},
+    {"id": "iseul", "name": "Baek Iseul", "age": 24, "origin": "Seoul, Korea (transported; regressor)", "class": "Lamplighter", "role": "co-lead/rival", "tier": "bronze",
+     "vigor": 110, "power": 12, "guard": 3, "regressions": 3,
+     "voice": "clipped, enumerative, cold precision", "aliases": ["Iseul", "Baek"]},
+    {"id": "hesper", "name": "Hesper Quill", "age": 63, "class": "Assay Clerk (retired climber)", "role": "mentor",
+     "voice": "run-on gossip, pipe smoke, sudden steel", "aliases": ["Hesper", "Auntie Quill"]},
+    {"id": "cassian", "name": "Cassian Reyl", "age": 26, "class": "Assayer Duelist", "role": "rival", "tier": "silver",
+     "vigor": 130, "power": 16, "guard": 4, "faction": "gilded_concord",
+     "voice": "elegant subordinate clauses, sarcasm, honest arithmetic", "aliases": ["Cassian", "Reyl"]},
+    {"id": "voss", "name": "Castellan Voss", "age": 55, "class": "Director", "role": "antagonist", "faction": "gilded_concord",
+     "voice": "soft, reasonable, contractual", "aliases": ["Voss", "Director Voss"]},
+    {"id": "pawnbroker", "name": "The Pawnbroker of Unredeemed Things", "class": "Assessor", "role": "antagonist (cosmic)",
+     "voice": "System-channel messages; polite usury", "aliases": ["the Pawnbroker", "Pawnbroker"]},
+    {"id": "nim", "name": "Nim Varga", "age": 9, "role": "supporting", "condition": "hairlining sickness", "aliases": ["Nim"]},
+    {"id": "soken", "name": "Ishiyama Sōken", "role": "memory / mystery", "status": "deceased (Japan)", "aliases": ["Grandfather", "Sōken", "Jii-chan"]},
+    {"id": "warden", "name": "The Cracked Warden", "role": "boss", "location": "f5_belfry", "aliases": ["the Warden", "Warden"]},
+    {"id": "never_paid", "name": "The Potter Who Was Never Paid", "class": "Assessor", "role": "silent patron (mystery)", "aliases": ["the Potter"]}
+  ]
+}

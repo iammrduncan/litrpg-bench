@@ -1,0 +1,111 @@
+{
+ "_doc": "The Terms of Ascension (v1, Floors 1-3) as they appear in Book 1. Clause numbers are canon; prose and climax beats must cite only clauses defined here. 'revealed_hour' = when Ha-yun first reads the clause in Book 1 (None = read at signing).",
+ "title": "TERMS OF ASCENSION — Floors One through Three",
+ "effective_date": "00:00",
+ "parties": "The Tower, of the one part, and the Climbers, jointly and severally, of the other part.",
+ "signature_block": {
+  "climbers": "312 signatures (311 by acceptance, 1 with reservations)",
+  "tower": "UNSIGNED"
+ },
+ "clauses": [
+  {
+   "n": 1,
+   "title": "Definitions",
+   "text": "'Climber' means any party summoned under this Agreement, and 'the Climbers' means all such parties, jointly and severally.",
+   "revealed_hour": "60:00",
+   "note": "Skipped by Ha-yun at signing for lack of time; the climax turns on it."
+  },
+  {
+   "n": 3,
+   "title": "Acceptance",
+   "text": "Silence for three hundred (300) seconds shall be deemed acceptance.",
+   "revealed_hour": "00:00"
+  },
+  {
+   "n": 4,
+   "title": "Reservations",
+   "text": "A party may, before acceptance, enter reservations in writing. A Party with Reservations shall not be Underwritten at signature.",
+   "revealed_hour": "00:03"
+  },
+  {
+   "n": 7,
+   "title": "Schedule B (Oathblade), Clause 7",
+   "schedule": "B",
+   "text": "The Vanguard may not retreat from an engaged foe. A foe is engaged if it has struck, or been struck by, the Vanguard within ten heartbeats of the Vanguard.",
+   "revealed_hour": "47:29"
+  },
+  {
+   "n": 12,
+   "title": "Consideration",
+   "text": "Merit is the sole consideration of the Tower and shall be accepted for all services, goods and advancement.",
+   "revealed_hour": "00:02"
+  },
+  {
+   "n": 15,
+   "title": "Advancement",
+   "text": "A Climber may advance from Level n to Level n+1 upon payment of forty times n Merit.",
+   "revealed_hour": "00:02"
+  },
+  {
+   "n": 19,
+   "title": "Vesting",
+   "text": "Attributes, once vested, are not consideration and shall survive termination or rescission.",
+   "revealed_hour": "00:04"
+  },
+  {
+   "n": 22,
+   "title": "Markets",
+   "text": "Floors designated Markets are Safe. Violence within a Market voids the aggressor's Merit.",
+   "revealed_hour": "12:00"
+  },
+  {
+   "n": 27,
+   "title": "Ascension Fee",
+   "text": "Upon Settlement of Floor Three, each Climber shall pay three hundred (300) Merit. A Climber unable to pay shall be Repossessed and enter the service of the Tower.",
+   "revealed_hour": "12:00"
+  },
+  {
+   "n": 28,
+   "title": "Settlement",
+   "text": "Settlement shall occur at the seventy-second hour from the Effective Date, in the Bell Court, and shall be executed by the Bailiff.",
+   "revealed_hour": "12:00"
+  },
+  {
+   "n": 29,
+   "title": "Default",
+   "text": "A Scrivener whose Liability meets its cap is in Default: every clause written by that Scrivener is void, and the Scrivener's Ink is garnished.",
+   "revealed_hour": "00:04",
+   "schedule": "S"
+  },
+  {
+   "n": 31,
+   "title": "Cooling-Off",
+   "text": "Any party may rescind this Agreement in whole or in part within seventy-two (72) hours of the Effective Date, by written notice filed in the Bell Court and witnessed by a Registrar, whereupon the parties shall be restored to their prior positions.",
+   "revealed_hour": "47:40"
+  },
+  {
+   "n": 33,
+   "title": "Assignment",
+   "text": "Merit and obligations may be assigned between Climbers by mutual consent.",
+   "revealed_hour": "18:00"
+  },
+  {
+   "n": 40,
+   "title": "Bounties",
+   "text": "Bounties for first clearance are ex gratia and are not consideration.",
+   "revealed_hour": "60:30"
+  },
+  {
+   "n": 0,
+   "title": "Reservation of Rights",
+   "text": "The Drafter reserves all rights not expressly granted.",
+   "revealed_hour": "60:40",
+   "note": "Underlined by the Moth. Series seed."
+  }
+ ],
+ "hayun_reservation": {
+  "entered_hour": "00:04",
+  "text": "The undersigned reserves the right to read, in full, any instrument on which the Tower relies against her.",
+  "consequence": "Classified 'Party with Reservations'; Class: Scrivener; not Underwritten at signature (Clause 4)."
+ }
+}

@@ -1,0 +1,259 @@
+{
+  "locations": [
+    {
+      "id": "kanazawa_workshop",
+      "name": "Ishiyama Workshop, Kanazawa",
+      "world": "earth"
+    },
+    {
+      "id": "assay_hall",
+      "name": "Assay Hall of Lanthorn",
+      "world": "lanthorn",
+      "floor": 0
+    },
+    {
+      "id": "quill_attic",
+      "name": "Hesper's attic over the Lamp & Ladle",
+      "world": "lanthorn",
+      "floor": 0
+    },
+    {
+      "id": "lamp_and_ladle",
+      "name": "The Lamp & Ladle tavern",
+      "world": "lanthorn",
+      "floor": 0
+    },
+    {
+      "id": "varga_room",
+      "name": "The Varga siblings' room, Saltstair",
+      "world": "lanthorn",
+      "floor": 0
+    },
+    {
+      "id": "concord_house",
+      "name": "Gilded Concord guildhouse",
+      "world": "lanthorn",
+      "floor": 0
+    },
+    {
+      "id": "f1_shard_market",
+      "name": "Floor 1 — The Shard Market",
+      "world": "spire",
+      "floor": 1,
+      "enemies": [
+        "sherd"
+      ]
+    },
+    {
+      "id": "f2_potters_field",
+      "name": "Floor 2 — The Potter's Field",
+      "world": "spire",
+      "floor": 2,
+      "enemies": [
+        "sherd",
+        "kiln_moth"
+      ]
+    },
+    {
+      "id": "f3_drowned_kiln",
+      "name": "Floor 3 — The Drowned Kiln",
+      "world": "spire",
+      "floor": 3,
+      "enemies": [
+        "clapper_hound"
+      ]
+    },
+    {
+      "id": "f4_scaffold",
+      "name": "Floor 4 — The Scaffold of Hours",
+      "world": "spire",
+      "floor": 4,
+      "enemies": [
+        "clapper_hound",
+        "toll_hound"
+      ]
+    },
+    {
+      "id": "f5_belfry",
+      "name": "Floor 5 — The Belfry",
+      "world": "spire",
+      "floor": 5,
+      "enemies": [
+        "cracked_warden"
+      ]
+    }
+  ],
+  "factions": [
+    {
+      "id": "assay_hall",
+      "name": "The Assay Hall",
+      "kind": "civic",
+      "stance": "neutral bureaucracy; licenses climbers by tier"
+    },
+    {
+      "id": "gilded_concord",
+      "name": "The Gilded Concord",
+      "kind": "guild",
+      "stance": "buys broken climbers' contracts; antagonistic"
+    },
+    {
+      "id": "saltstair_porters",
+      "name": "Saltstair Porters' Union",
+      "kind": "union",
+      "stance": "poor, loyal, practical"
+    },
+    {
+      "id": "assessors",
+      "name": "The Assessors",
+      "kind": "cosmic",
+      "stance": "watch, appraise, bid"
+    }
+  ],
+  "assessors": [
+    {
+      "id": "pawnbroker",
+      "name": "The Pawnbroker of Unredeemed Things",
+      "motive": "collects collateral; never returns pledges"
+    },
+    {
+      "id": "lantern",
+      "name": "The Lantern That Counts Hours",
+      "motive": "Iseul's patron; grants regression for memories"
+    },
+    {
+      "id": "never_paid",
+      "name": "The Potter Who Was Never Paid",
+      "motive": "silent; appraises only Tsugu's mends"
+    },
+    {
+      "id": "widow_kiln",
+      "name": "The Widow of the Ninth Kiln",
+      "motive": "appraises endurance and grief"
+    },
+    {
+      "id": "abacus",
+      "name": "The Abacus of Bright Interest",
+      "motive": "appraises clever arithmetic; favors Cassian"
+    }
+  ],
+  "enemies": [
+    {
+      "id": "sherd",
+      "name": "Sherd",
+      "hp": 60,
+      "armor": 2,
+      "fracture_cap": 40,
+      "attack": 8,
+      "attack_interval": 2.2,
+      "desc": "a pot-bellied clay golem whose limbs are sharp broken potsherds"
+    },
+    {
+      "id": "kiln_moth",
+      "name": "Kiln Moth",
+      "hp": 25,
+      "armor": 0,
+      "fracture_cap": 15,
+      "attack": 5,
+      "attack_interval": 1.6,
+      "desc": "ash-winged moth that sheds sparks"
+    },
+    {
+      "id": "clapper_hound",
+      "name": "Clapper Hound",
+      "hp": 45,
+      "armor": 1,
+      "fracture_cap": 30,
+      "attack": 6,
+      "attack_interval": 1.4,
+      "desc": "lean hound with a bell-clapper for a skull; its lunge rings"
+    },
+    {
+      "id": "toll_hound",
+      "name": "Toll Hound",
+      "hp": 140,
+      "armor": 3,
+      "fracture_cap": 70,
+      "attack": 12,
+      "attack_interval": 2.0,
+      "desc": "pack leader; howl applies Fracture to equipment"
+    },
+    {
+      "id": "cracked_warden",
+      "name": "The Cracked Warden",
+      "hp": 1400,
+      "armor": 6,
+      "fracture_cap": 220,
+      "phases": [
+        {
+          "id": "p1",
+          "name": "The Measured Toll",
+          "hp_above": 0.6,
+          "attacks": [
+            {
+              "id": "toll_slam",
+              "damage": 22,
+              "telegraph": 1.2,
+              "shape": "ring",
+              "interval": 4.0
+            },
+            {
+              "id": "tongue_sweep",
+              "damage": 16,
+              "telegraph": 0.9,
+              "shape": "arc",
+              "interval": 3.0
+            }
+          ]
+        },
+        {
+          "id": "p2",
+          "name": "Dissonant Toll",
+          "hp_above": 0.25,
+          "attacks": [
+            {
+              "id": "toll_slam",
+              "damage": 24,
+              "telegraph": 1.0,
+              "shape": "ring",
+              "interval": 3.5
+            },
+            {
+              "id": "tongue_sweep",
+              "damage": 18,
+              "telegraph": 0.8,
+              "shape": "arc",
+              "interval": 2.6
+            },
+            {
+              "id": "dissonant_toll",
+              "damage": 10,
+              "equipment_fracture": 35,
+              "telegraph": 1.6,
+              "shape": "shockwave",
+              "interval": 7.0
+            }
+          ]
+        },
+        {
+          "id": "p3",
+          "name": "The Unrung Hour",
+          "hp_above": 0.0,
+          "timer_seconds": 30,
+          "requires_seals": 3,
+          "rule": "Warden becomes immune to death; it begins ringing the Fifth Bell. Only three Gold Seams laid on its Broken bell-crack WITH Hairline Sight open (the seam must follow the crack) before the timer ends silence it. If the timer ends: floor collapse (party wipe).",
+          "attacks": [
+            {
+              "id": "toll_slam",
+              "damage": 26,
+              "telegraph": 1.0,
+              "shape": "ring",
+              "interval": 3.2
+            }
+          ],
+          "seal_requires": "hairline_sight"
+        }
+      ],
+      "desc": "a bronze bell three storeys tall walking on four buttress legs, its tongue a hammer, split mouth to crown by a single crack"
+    }
+  ]
+}

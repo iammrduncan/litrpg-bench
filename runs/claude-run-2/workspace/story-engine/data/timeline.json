@@ -1,0 +1,785 @@
+{
+  "_doc": "Canonical Book 1 timeline. Every gilt/value delta here must appear, in order, as a Delta-Window in BOTH manuscripts (webnovel + novel). 'wn' and 'novel' are chapter file stems.",
+  "events": [
+    {
+      "id": "E00",
+      "day": 0,
+      "wn": "01",
+      "novel": "00",
+      "location": "kanazawa_workshop",
+      "present": [
+        "tsugu"
+      ],
+      "type": "arrival",
+      "items": {
+        "bowl_shard": "carried"
+      },
+      "note": "Tsugu mends Sōken's last bowl; the crack takes light; she falls through holding one shard."
+    },
+    {
+      "id": "E01",
+      "day": 1,
+      "wn": "01",
+      "novel": "01",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "appraisal",
+      "note": "Appraised: [Mender], Value 0 Marks. Odran seen outside with broken Hearthward."
+    },
+    {
+      "id": "E02",
+      "day": 1,
+      "wn": "01",
+      "novel": "01",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "loan",
+      "gilt": 10,
+      "debt": {
+        "to": "hesper",
+        "amount": 10
+      },
+      "note": "Hesper's loan of ten grains and the attic."
+    },
+    {
+      "id": "E03",
+      "day": 2,
+      "wn": "02",
+      "novel": "02",
+      "location": "lamp_and_ladle",
+      "present": [
+        "tsugu",
+        "pell"
+      ],
+      "type": "mend",
+      "gilt": -2,
+      "items": {
+        "pack_frame": "seamed"
+      },
+      "note": "Gold Seam on Pell's pack frame."
+    },
+    {
+      "id": "E04",
+      "day": 2,
+      "wn": "02",
+      "novel": "02",
+      "location": "lamp_and_ladle",
+      "present": [
+        "tsugu",
+        "pell"
+      ],
+      "type": "income",
+      "gilt": 5,
+      "note": "Pell pays five grains."
+    },
+    {
+      "id": "E05",
+      "day": 2,
+      "wn": "02",
+      "novel": "02",
+      "location": "lamp_and_ladle",
+      "present": [
+        "tsugu",
+        "pell"
+      ],
+      "type": "appraisal",
+      "value": 12,
+      "assessor": "never_paid",
+      "deed": "First Seam"
+    },
+    {
+      "id": "E06",
+      "day": 2,
+      "wn": "02",
+      "novel": "02",
+      "location": "lamp_and_ladle",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "mend",
+      "gilt": -4,
+      "items": {
+        "quill_cups": "seamed"
+      },
+      "note": "Four cups, one grain each."
+    },
+    {
+      "id": "E07",
+      "day": 2,
+      "wn": "02",
+      "novel": "02",
+      "location": "lamp_and_ladle",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "income",
+      "gilt": 12,
+      "note": "Hesper pays three grains a cup."
+    },
+    {
+      "id": "E08",
+      "day": 4,
+      "wn": "03",
+      "novel": "03",
+      "location": "f1_shard_market",
+      "present": [
+        "tsugu",
+        "pell"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "tap_test",
+        "hairline_sight",
+        "gold_seam"
+      ],
+      "enemy": "sherd",
+      "note": "First Gold Seam on a Broken Sherd."
+    },
+    {
+      "id": "E09",
+      "day": 4,
+      "wn": "03",
+      "novel": "03",
+      "location": "f1_shard_market",
+      "present": [
+        "tsugu",
+        "pell"
+      ],
+      "type": "appraisal",
+      "value": 20,
+      "assessor": "widow_kiln",
+      "deed": "First Break"
+    },
+    {
+      "id": "E10",
+      "day": 4,
+      "wn": "03",
+      "novel": "03",
+      "location": "f1_shard_market",
+      "present": [
+        "tsugu",
+        "pell"
+      ],
+      "type": "appraisal",
+      "value": 15,
+      "deed": "Floor 1 cleared"
+    },
+    {
+      "id": "E11",
+      "day": 4,
+      "wn": "03",
+      "novel": "03",
+      "location": "f1_shard_market",
+      "present": [
+        "tsugu",
+        "pell",
+        "iseul"
+      ],
+      "type": "income",
+      "gilt": 18,
+      "note": "Salvage share. Iseul appears: 'You are not supposed to exist.'"
+    },
+    {
+      "id": "E12",
+      "day": 5,
+      "wn": "04",
+      "novel": "03",
+      "location": "concord_house",
+      "present": [
+        "tsugu",
+        "cassian",
+        "voss"
+      ],
+      "type": "scene",
+      "note": "Cassian's contract offer; refused; Concord blacklist."
+    },
+    {
+      "id": "E13",
+      "day": 6,
+      "wn": "05",
+      "novel": "04",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "pell",
+        "odran"
+      ],
+      "type": "loan",
+      "gilt": 5,
+      "debt": {
+        "to": "pell",
+        "amount": 5
+      },
+      "note": "Pell lends five grains at 'no interest, this once'."
+    },
+    {
+      "id": "E14",
+      "day": 6,
+      "wn": "05",
+      "novel": "04",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "pell",
+        "odran"
+      ],
+      "type": "mend",
+      "gilt": -40,
+      "items": {
+        "hearthward": "seamed"
+      },
+      "restores_skill": "rampart_oath",
+      "note": "Hearthward mended."
+    },
+    {
+      "id": "E15",
+      "day": 6,
+      "wn": "05",
+      "novel": "04",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "pell",
+        "odran"
+      ],
+      "type": "appraisal",
+      "value": 60,
+      "assessor": "never_paid",
+      "deed": "Restored a Bonded Arm",
+      "tier_up": "copper",
+      "unlocks": [
+        "urushi_bind"
+      ],
+      "boon": "steady_hands",
+      "full_status": true
+    },
+    {
+      "id": "E16",
+      "day": 7,
+      "wn": "06",
+      "novel": "05",
+      "location": "lamp_and_ladle",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "nim",
+        "hesper"
+      ],
+      "type": "income",
+      "gilt": 12,
+      "note": "Odran's down payment: everything he has."
+    },
+    {
+      "id": "E17",
+      "day": 8,
+      "wn": "06",
+      "novel": "05",
+      "location": "f2_potters_field",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell"
+      ],
+      "type": "combat",
+      "gilt": -8,
+      "skill_uses": [
+        "tap_test",
+        "gold_seam",
+        "urushi_bind",
+        "rampart_oath"
+      ],
+      "enemy": "sherd",
+      "note": "Two Gold Seams; first Urushi Bind."
+    },
+    {
+      "id": "E18",
+      "day": 8,
+      "wn": "06",
+      "novel": "05",
+      "location": "f2_potters_field",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell"
+      ],
+      "type": "appraisal",
+      "value": 25,
+      "deed": "Floor 2 cleared"
+    },
+    {
+      "id": "E19",
+      "day": 8,
+      "wn": "06",
+      "novel": "05",
+      "location": "f2_potters_field",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell"
+      ],
+      "type": "income",
+      "gilt": 40,
+      "note": "Salvage."
+    },
+    {
+      "id": "E20",
+      "day": 9,
+      "wn": "06",
+      "novel": "05",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "rent",
+      "gilt": -14,
+      "note": "Second week's rent (week 1 was free), one day late, paid at Hesper's desk in the Assay Hall."
+    },
+    {
+      "id": "E21",
+      "day": 9,
+      "wn": "06",
+      "novel": "05",
+      "location": "varga_room",
+      "present": [
+        "tsugu",
+        "pell",
+        "nim"
+      ],
+      "type": "repay",
+      "gilt": -5,
+      "debt": {
+        "to": "pell",
+        "amount": -5
+      }
+    },
+    {
+      "id": "E22",
+      "day": 10,
+      "wn": null,
+      "novel": "06",
+      "location": "quill_attic",
+      "present": [
+        "iseul"
+      ],
+      "type": "interlude",
+      "note": "Iseul's POV interlude (novel only). Location: watching the attic window from the street."
+    },
+    {
+      "id": "E23",
+      "day": 11,
+      "wn": "07",
+      "novel": "07",
+      "location": "f3_drowned_kiln",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "combat",
+      "gilt": -8,
+      "skill_uses": [
+        "gold_seam",
+        "urushi_bind",
+        "counting_lantern",
+        "rampart_oath"
+      ],
+      "enemy": "clapper_hound"
+    },
+    {
+      "id": "E24",
+      "day": 11,
+      "wn": "07",
+      "novel": "07",
+      "location": "f3_drowned_kiln",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "appraisal",
+      "value": 40,
+      "deed": "Floor 3 cleared"
+    },
+    {
+      "id": "E25",
+      "day": 11,
+      "wn": "07",
+      "novel": "07",
+      "location": "f3_drowned_kiln",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "income",
+      "gilt": 22
+    },
+    {
+      "id": "E26",
+      "day": 11,
+      "wn": "07",
+      "novel": "07",
+      "location": "f3_drowned_kiln",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "appraisal",
+      "value": 30,
+      "assessor": "widow_kiln",
+      "deed": "Survived a Collapse",
+      "note": "Concord sabotage of the kiln stair."
+    },
+    {
+      "id": "E27",
+      "day": 11,
+      "wn": "08",
+      "novel": "07",
+      "location": "quill_attic",
+      "present": [
+        "tsugu"
+      ],
+      "type": "bid",
+      "assessor": "pawnbroker",
+      "note": "Pawnbroker bids: limitless gilt for the collateral of Sōken's memory. Refused."
+    },
+    {
+      "id": "E28",
+      "day": 13,
+      "wn": "08",
+      "novel": "08",
+      "location": "f4_scaffold",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "break",
+      "items": {
+        "hearthward": "shattered"
+      },
+      "loses_skill": "rampart_oath",
+      "enemy": "toll_hound",
+      "note": "Seam fails shielding Pell."
+    },
+    {
+      "id": "E29",
+      "day": 13,
+      "wn": "08",
+      "novel": "08",
+      "location": "f4_scaffold",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "failed_mend",
+      "gilt": -9,
+      "note": "The Appraisal refuses the seam; gilt is spent anyway."
+    },
+    {
+      "id": "E30",
+      "day": 13,
+      "wn": "08",
+      "novel": "08",
+      "location": "f4_scaffold",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "appraisal",
+      "value": 48,
+      "deed": "Floor 4 cleared"
+    },
+    {
+      "id": "E31",
+      "day": 15,
+      "wn": "09",
+      "novel": "09",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "tap_test",
+        "hairline_sight",
+        "gold_seam"
+      ],
+      "enemy": "cracked_warden",
+      "phase": "p1"
+    },
+    {
+      "id": "E32",
+      "day": 15,
+      "wn": "09",
+      "novel": "09",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "gold_seam",
+        "urushi_bind"
+      ],
+      "enemy": "cracked_warden",
+      "phase": "p2",
+      "items": {
+        "pack_frame": "shattered"
+      }
+    },
+    {
+      "id": "E33",
+      "day": 15,
+      "wn": "09",
+      "novel": "09",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "gold_seam"
+      ],
+      "enemy": "cracked_warden",
+      "phase": "p2",
+      "items": {
+        "counting_lantern": "broken",
+        "assay_rapier": "broken"
+      }
+    },
+    {
+      "id": "E34",
+      "day": 15,
+      "wn": "10",
+      "novel": "10",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "gift",
+      "gilt": 15,
+      "note": "Cassian throws his purse: 'Consider it an investment.'"
+    },
+    {
+      "id": "E35",
+      "day": 15,
+      "wn": "10",
+      "novel": "10",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "skill_unlock",
+      "gilt": -10,
+      "unlocks": [
+        "yobitsugi"
+      ],
+      "condition": "five_vessels_one_seam",
+      "consumes_vessels": [
+        "hearthward",
+        "pack_frame",
+        "counting_lantern",
+        "assay_rapier",
+        "bowl_shard"
+      ],
+      "items": {
+        "hearthward": "joined",
+        "pack_frame": "joined",
+        "counting_lantern": "joined",
+        "assay_rapier": "joined",
+        "bowl_shard": "joined",
+        "yobitsugi_blade": "intact"
+      }
+    },
+    {
+      "id": "E36",
+      "day": 15,
+      "wn": "10",
+      "novel": "10",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "yobitsugi",
+        "gold_seam"
+      ],
+      "enemy": "cracked_warden",
+      "phase": "p3",
+      "seal": 1
+    },
+    {
+      "id": "E37",
+      "day": 15,
+      "wn": "10",
+      "novel": "10",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "gold_seam"
+      ],
+      "enemy": "cracked_warden",
+      "phase": "p3",
+      "seal": 2
+    },
+    {
+      "id": "E38",
+      "day": 15,
+      "wn": "10",
+      "novel": "10",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "combat",
+      "gilt": -4,
+      "skill_uses": [
+        "gold_seam"
+      ],
+      "enemy": "cracked_warden",
+      "phase": "p3",
+      "seal": 3
+    },
+    {
+      "id": "E39",
+      "day": 15,
+      "wn": "10",
+      "novel": "10",
+      "location": "f5_belfry",
+      "present": [
+        "tsugu",
+        "odran",
+        "pell",
+        "iseul",
+        "cassian"
+      ],
+      "type": "appraisal",
+      "value": 300,
+      "assessor": "never_paid",
+      "deed": "Mended a Warden",
+      "tier_up": "bronze",
+      "full_status": true
+    },
+    {
+      "id": "E40",
+      "day": 16,
+      "wn": "10",
+      "novel": "11",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "hesper",
+        "odran",
+        "pell",
+        "iseul"
+      ],
+      "type": "income",
+      "gilt": 200,
+      "note": "Warden bounty."
+    },
+    {
+      "id": "E41",
+      "day": 16,
+      "wn": "10",
+      "novel": "11",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "repay",
+      "gilt": -10,
+      "debt": {
+        "to": "hesper",
+        "amount": -10
+      },
+      "items": {
+        "pawn_ticket": "intact"
+      },
+      "note": "Hesper repaid. The pawn ticket."
+    },
+    {
+      "id": "E42",
+      "day": 16,
+      "wn": "10",
+      "novel": "11",
+      "location": "assay_hall",
+      "present": [
+        "tsugu",
+        "hesper"
+      ],
+      "type": "rent",
+      "gilt": -14,
+      "note": "Third week's rent (week 3 began Day 15), paid on the day of the bounty."
+    }
+  ],
+  "canon_final": {
+    "tsugu": {
+      "gilt": 187,
+      "value": 550,
+      "tier": "bronze",
+      "debts": {}
+    }
+  }
+}

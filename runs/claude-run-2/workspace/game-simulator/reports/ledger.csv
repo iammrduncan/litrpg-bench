@@ -1,0 +1,44 @@
+event,day,webnovel_ch,novel_ch,location,type,gilt_delta,gilt,value_delta,value,tier,note
+E00,0,01,00,kanazawa_workshop,arrival,0,0,0,0,unrated,Tsugu mends Sōken's last bowl; the crack takes light; she falls through holding one shard.
+E01,1,01,01,assay_hall,appraisal,0,0,0,0,unrated,"Appraised: [Mender], Value 0 Marks. Odran seen outside with broken Hearthward."
+E02,1,01,01,assay_hall,loan,10,10,0,0,unrated,Hesper's loan of ten grains and the attic.
+E03,2,02,02,lamp_and_ladle,mend,-2,8,0,0,unrated,Gold Seam on Pell's pack frame.
+E04,2,02,02,lamp_and_ladle,income,5,13,0,0,unrated,Pell pays five grains.
+E05,2,02,02,lamp_and_ladle,appraisal,0,13,12,12,unrated,First Seam
+E06,2,02,02,lamp_and_ladle,mend,-4,9,0,12,unrated,"Four cups, one grain each."
+E07,2,02,02,lamp_and_ladle,income,12,21,0,12,unrated,Hesper pays three grains a cup.
+E08,4,03,03,f1_shard_market,combat,-4,17,0,12,unrated,First Gold Seam on a Broken Sherd.
+E09,4,03,03,f1_shard_market,appraisal,0,17,20,32,unrated,First Break
+E10,4,03,03,f1_shard_market,appraisal,0,17,15,47,unrated,Floor 1 cleared
+E11,4,03,03,f1_shard_market,income,18,35,0,47,unrated,Salvage share. Iseul appears: 'You are not supposed to exist.'
+E12,5,04,03,concord_house,scene,0,35,0,47,unrated,Cassian's contract offer; refused; Concord blacklist.
+E13,6,05,04,assay_hall,loan,5,40,0,47,unrated,"Pell lends five grains at 'no interest, this once'."
+E14,6,05,04,assay_hall,mend,-40,0,0,47,unrated,Hearthward mended.
+E15,6,05,04,assay_hall,appraisal,0,0,60,107,copper,Restored a Bonded Arm
+E16,7,06,05,lamp_and_ladle,income,12,12,0,107,copper,Odran's down payment: everything he has.
+E17,8,06,05,f2_potters_field,combat,-8,4,0,107,copper,Two Gold Seams; first Urushi Bind.
+E18,8,06,05,f2_potters_field,appraisal,0,4,25,132,copper,Floor 2 cleared
+E19,8,06,05,f2_potters_field,income,40,44,0,132,copper,Salvage.
+E20,9,06,05,assay_hall,rent,-14,30,0,132,copper,"Second week's rent (week 1 was free), one day late, paid at Hesper's desk in the Assay Hall."
+E21,9,06,05,varga_room,repay,-5,25,0,132,copper,
+E22,10,,06,quill_attic,interlude,0,25,0,132,copper,Iseul's POV interlude (novel only). Location: watching the attic window from the street.
+E23,11,07,07,f3_drowned_kiln,combat,-8,17,0,132,copper,
+E24,11,07,07,f3_drowned_kiln,appraisal,0,17,40,172,copper,Floor 3 cleared
+E25,11,07,07,f3_drowned_kiln,income,22,39,0,172,copper,
+E26,11,07,07,f3_drowned_kiln,appraisal,0,39,30,202,copper,Survived a Collapse
+E27,11,08,07,quill_attic,bid,0,39,0,202,copper,Pawnbroker bids: limitless gilt for the collateral of Sōken's memory. Refused.
+E28,13,08,08,f4_scaffold,break,0,39,0,202,copper,Seam fails shielding Pell.
+E29,13,08,08,f4_scaffold,failed_mend,-9,30,0,202,copper,The Appraisal refuses the seam; gilt is spent anyway.
+E30,13,08,08,f4_scaffold,appraisal,0,30,48,250,copper,Floor 4 cleared
+E31,15,09,09,f5_belfry,combat,-4,26,0,250,copper,
+E32,15,09,09,f5_belfry,combat,-4,22,0,250,copper,
+E33,15,09,09,f5_belfry,combat,-4,18,0,250,copper,
+E34,15,10,10,f5_belfry,gift,15,33,0,250,copper,Cassian throws his purse: 'Consider it an investment.'
+E35,15,10,10,f5_belfry,skill_unlock,-10,23,0,250,copper,
+E36,15,10,10,f5_belfry,combat,-4,19,0,250,copper,
+E37,15,10,10,f5_belfry,combat,-4,15,0,250,copper,
+E38,15,10,10,f5_belfry,combat,-4,11,0,250,copper,
+E39,15,10,10,f5_belfry,appraisal,0,11,300,550,bronze,Mended a Warden
+E40,16,10,11,assay_hall,income,200,211,0,550,bronze,Warden bounty.
+E41,16,10,11,assay_hall,repay,-10,201,0,550,bronze,Hesper repaid. The pawn ticket.
+E42,16,10,11,assay_hall,rent,-14,187,0,550,bronze,"Third week's rent (week 3 began Day 15), paid on the day of the bounty."

@@ -1,0 +1,364 @@
+{
+  "stats": {
+    "runs": 500,
+    "wins": 500,
+    "on_script_wins": 462,
+    "trace_mismatches": 0,
+    "expected_trace": [
+      30,
+      26,
+      22,
+      18,
+      33,
+      23,
+      19,
+      15,
+      11
+    ]
+  },
+  "script": {
+    "entry_gilt": 30,
+    "seams_by_phase": {
+      "p1": 1,
+      "p2": 2,
+      "p3": 3
+    },
+    "pre_p3_seams": 3,
+    "gift": {
+      "event": "E34",
+      "phase": "p3",
+      "amount": 15
+    },
+    "yobi_phase": "p3",
+    "deltas": [
+      {
+        "event": "E31",
+        "phase": "p1",
+        "gilt": -4,
+        "type": "combat",
+        "items": {}
+      },
+      {
+        "event": "E32",
+        "phase": "p2",
+        "gilt": -4,
+        "type": "combat",
+        "items": {
+          "pack_frame": "shattered"
+        }
+      },
+      {
+        "event": "E33",
+        "phase": "p2",
+        "gilt": -4,
+        "type": "combat",
+        "items": {
+          "counting_lantern": "broken",
+          "assay_rapier": "broken"
+        }
+      },
+      {
+        "event": "E34",
+        "phase": "p3",
+        "gilt": 15,
+        "type": "gift",
+        "items": {}
+      },
+      {
+        "event": "E35",
+        "phase": "p3",
+        "gilt": -10,
+        "type": "skill_unlock",
+        "items": {
+          "hearthward": "joined",
+          "pack_frame": "joined",
+          "counting_lantern": "joined",
+          "assay_rapier": "joined",
+          "bowl_shard": "joined",
+          "yobitsugi_blade": "intact"
+        }
+      },
+      {
+        "event": "E36",
+        "phase": "p3",
+        "gilt": -4,
+        "type": "combat",
+        "items": {}
+      },
+      {
+        "event": "E37",
+        "phase": "p3",
+        "gilt": -4,
+        "type": "combat",
+        "items": {}
+      },
+      {
+        "event": "E38",
+        "phase": "p3",
+        "gilt": -4,
+        "type": "combat",
+        "items": {}
+      }
+    ],
+    "expected_trace": [
+      30,
+      26,
+      22,
+      18,
+      33,
+      23,
+      19,
+      15,
+      11
+    ]
+  },
+  "run": {
+    "won": true,
+    "reason": "silenced",
+    "time": 50.6,
+    "p3_time": 10.5,
+    "seals": 3,
+    "missed_seals": 0,
+    "gilt_start": 30,
+    "gilt_end": 11,
+    "gilt_spent": 34,
+    "gilt_trace": [
+      30,
+      26,
+      22,
+      18,
+      33,
+      23,
+      19,
+      15,
+      11
+    ],
+    "tremors": 0,
+    "tsugu_dmg": 19.5,
+    "tsugu_hp": 75.5,
+    "tsugu_max_hp": 95.0,
+    "party_dmg": 62.0,
+    "seams": 6,
+    "seams_by_phase": {
+      "p1": 1,
+      "p2": 2,
+      "p3": 3
+    },
+    "binds": 4,
+    "interrupts": 1,
+    "yobi_phase": "p3",
+    "breaks": 6,
+    "fragments": 6,
+    "hairline_time": 22.3,
+    "items_start": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact"
+    },
+    "items_end": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact"
+    },
+    "item_events": [
+      [
+        26.2,
+        "pack_frame",
+        "seamed",
+        "shattered",
+        "dissonant_toll"
+      ],
+      [
+        26.2,
+        "counting_lantern",
+        "intact",
+        "broken",
+        "dissonant_toll"
+      ],
+      [
+        37.9,
+        "assay_rapier",
+        "intact",
+        "broken",
+        "dissonant_toll"
+      ],
+      [
+        41.1,
+        "bowl_shard",
+        "carried",
+        "joined",
+        "yobitsugi"
+      ],
+      [
+        41.1,
+        "hearthward",
+        "shattered",
+        "joined",
+        "yobitsugi"
+      ],
+      [
+        41.1,
+        "pack_frame",
+        "shattered",
+        "joined",
+        "yobitsugi"
+      ],
+      [
+        41.1,
+        "counting_lantern",
+        "broken",
+        "joined",
+        "yobitsugi"
+      ],
+      [
+        41.1,
+        "assay_rapier",
+        "broken",
+        "joined",
+        "yobitsugi"
+      ]
+    ],
+    "allies_down": [],
+    "purse": true,
+    "oaths": 0,
+    "lantern_marks": 3,
+    "phase_times": {
+      "p1": 0.0,
+      "p2": 24.6,
+      "p3": 40.1
+    },
+    "strain_cap": 120.0,
+    "power": 9.0,
+    "seam_cost": 4,
+    "seed_index": 0
+  },
+  "log": [
+    [
+      0.0,
+      "Wave 1: The Cracked Warden"
+    ],
+    [
+      2.5,
+      "Urushi Bind glues The Cracked Warden's tongue_sweep mid-swing (strain 39)"
+    ],
+    [
+      4.1,
+      "BREAK #1 — The Cracked Warden staggers (cap was 220); Pell bags a shard (1)"
+    ],
+    [
+      4.2,
+      "Gold Seam on The Cracked Warden (Gilt −4 → 26; strain 70), seals tongue_sweep"
+    ],
+    [
+      11.5,
+      "Urushi Bind plants The Cracked Warden (strain 65)"
+    ],
+    [
+      14.3,
+      "BREAK #2 — The Cracked Warden staggers (cap was 260); Pell bags a shard (2)"
+    ],
+    [
+      23.5,
+      "Urushi Bind plants The Cracked Warden (strain 53)"
+    ],
+    [
+      24.6,
+      "The Cracked Warden enters p2 — Dissonant Toll (HP 840/1400)"
+    ],
+    [
+      26.0,
+      "BREAK #3 — The Cracked Warden staggers (cap was 300); Pell bags a shard (3)"
+    ],
+    [
+      26.2,
+      "Pell's pack frame — seamed → shattered (dissonant_toll)"
+    ],
+    [
+      26.2,
+      "The Counting Lantern — intact → broken (dissonant_toll)"
+    ],
+    [
+      26.7,
+      "Gold Seam on The Cracked Warden (Gilt −4 → 22; strain 46)"
+    ],
+    [
+      31.8,
+      "Urushi Bind plants The Cracked Warden (strain 45)"
+    ],
+    [
+      32.0,
+      "Cassian Reyl arrives on the Belfry stair"
+    ],
+    [
+      37.4,
+      "BREAK #4 — The Cracked Warden staggers (cap was 340); Pell bags a shard (4)"
+    ],
+    [
+      37.9,
+      "Assay — intact → broken (dissonant_toll)"
+    ],
+    [
+      38.4,
+      "Gold Seam on The Cracked Warden (Gilt −4 → 18; strain 25)"
+    ],
+    [
+      40.1,
+      "The Cracked Warden enters p3 — The Unrung Hour (HP 343/1400)"
+    ],
+    [
+      40.1,
+      "THE UNRUNG HOUR — 30s to land 3 seals on the crack"
+    ],
+    [
+      40.1,
+      "Cassian Reyl throws his purse: Gilt +15 → 33"
+    ],
+    [
+      41.1,
+      "YOBITSUGI — five vessels, one seam (bowl_shard, hearthward, pack_frame, counting_lantern, assay_rapier); Gilt −10 → 23"
+    ],
+    [
+      44.0,
+      "BREAK #5 — The Cracked Warden staggers (cap was 380); Pell bags a shard (5)"
+    ],
+    [
+      44.1,
+      "Gold Seam on The Cracked Warden (Gilt −4 → 19; strain 88)"
+    ],
+    [
+      44.1,
+      "SEAL 1/3 on the bell-crack"
+    ],
+    [
+      47.1,
+      "Gold Seam on The Cracked Warden (Gilt −4 → 15; strain 98)"
+    ],
+    [
+      47.1,
+      "SEAL 2/3 on the bell-crack"
+    ],
+    [
+      50.5,
+      "BREAK #6 — The Cracked Warden staggers (cap was 420); Pell bags a shard (6)"
+    ],
+    [
+      50.6,
+      "Gold Seam on The Cracked Warden (Gilt −4 → 11; strain 123)"
+    ],
+    [
+      50.6,
+      "SEAL 3/3 on the bell-crack"
+    ],
+    [
+      50.6,
+      "VICTORY — silenced"
+    ]
+  ]
+}

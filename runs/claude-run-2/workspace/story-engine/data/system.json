@@ -1,0 +1,106 @@
+{
+  "_doc": "Core System ('the Appraisal') rules for The Kintsugi Ledger, Book 1. Shared by the continuity engine, the combat simulator, the art generators and the playable game.",
+  "currency": {
+    "name": "gilt",
+    "unit": "grains",
+    "rent_per_week": 14
+  },
+  "tiers": [
+    {
+      "id": "unrated",
+      "name": "Unrated",
+      "min_value": 0,
+      "vigor": 80,
+      "strain_cap": 100,
+      "power": 8,
+      "guard": 2
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "min_value": 100,
+      "vigor": 95,
+      "strain_cap": 100,
+      "power": 9,
+      "guard": 3
+    },
+    {
+      "id": "bronze",
+      "name": "Bronze",
+      "min_value": 500,
+      "vigor": 115,
+      "strain_cap": 120,
+      "power": 11,
+      "guard": 4
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "min_value": 2000
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "min_value": 6000
+    },
+    {
+      "id": "heirloom",
+      "name": "Heirloom",
+      "min_value": null,
+      "note": "qualitative epoch; see series outline"
+    },
+    {
+      "id": "treasure",
+      "name": "Treasure",
+      "min_value": null
+    },
+    {
+      "id": "national_treasure",
+      "name": "National Treasure",
+      "min_value": null
+    },
+    {
+      "id": "unappraisable",
+      "name": "Unappraisable",
+      "min_value": null
+    }
+  ],
+  "combat": {
+    "strain_decay_per_sec": 10,
+    "tremor_seconds": 3,
+    "hairline_damage_mult": 1.5,
+    "hairline_fracture_mult": 2.0,
+    "broken_damage_mult": 1.5,
+    "broken_seconds": 4,
+    "damage_formula": "max(1, power*mult - armor) * (hairline ? 1.5 : 1) * (broken ? 1.5 : 1)",
+    "fracture_formula": "skill.fracture * (hairline ? 2 : 1)",
+    "fracture_cap_growth_per_break": 40,
+    "strain_decay_while_hairline_open": false,
+    "_strain_note": "Strain bleeds off at strain_decay_per_sec only while Hairline Sight is closed; holding the Sight open (+6/sec) is how a restorer's hands start to shake."
+  },
+  "boons_at_copper": [
+    {
+      "id": "steady_hands",
+      "name": "Steady Hands",
+      "effect": {
+        "strain_cap": 20
+      },
+      "canon_choice": true
+    },
+    {
+      "id": "heavy_mallet",
+      "name": "Heavy Mallet",
+      "effect": {
+        "power": 2
+      }
+    },
+    {
+      "id": "gilt_sense",
+      "name": "Gilt Sense",
+      "effect": {
+        "gold_seam_cost": -1
+      }
+    }
+  ],
+  "_tier_note": "Tier stats are BASE values; the Copper boon (canon: Steady Hands +20 strain cap) is applied on top. Effective canon strain cap: Unrated 100, Copper 120, Bronze 140."
+}

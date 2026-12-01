@@ -1,0 +1,259 @@
+f26ad59 game: staged win cards hide meaningless run stats; --full smoke captures the bot's real win card; refreshed screenshots
+ game/README.md                               |   8 ++++++--
+ game/js/main.js                              |  12 ++++++++----
+ game/screenshots/01-title.png                | Bin 609780 -> 609646 bytes
+ game/screenshots/02-hounds-combat.png        | Bin 619438 -> 619191 bytes
+ game/screenshots/03-boss-telegraph.png       | Bin 652013 -> 651534 bytes
+ game/screenshots/03b-tongue-sweep-windup.png | Bin 650166 -> 647020 bytes
+ game/screenshots/03c-dissonant-toll.png      | Bin 593068 -> 586264 bytes
+ game/screenshots/04-gold-seam-vfx.png        | Bin 660000 -> 667689 bytes
+ game/screenshots/05-yobitsugi-activation.png | Bin 646481 -> 648565 bytes
+ game/screenshots/05b-yobitsugi-slash.png     | Bin 665572 -> 668961 bytes
+ game/screenshots/06-hud-960x600.png          | Bin 547177 -> 545120 bytes
+ game/screenshots/07-win-moment.png           | Bin 609175 -> 614027 bytes
+ game/screenshots/07b-win-appraisal.png       | Bin 611201 -> 612077 bytes
+ game/screenshots/08-win-card.png             | Bin 398538 -> 402542 bytes
+ game/screenshots/09-lose-card.png            | Bin 388882 -> 392067 bytes
+ game/screenshots/10-iframe-sandbox.png       | Bin 488373 -> 488477 bytes
+ game/screenshots/11-bot-full-run.png         | Bin 422666 -> 410657 bytes
+ game/screenshots/12-bot-win-card.png         | Bin 0 -> 370381 bytes
+ game/tests/smoke.mjs                         |   8 ++++++++
+ 19 files changed, 22 insertions(+), 6 deletions(-)
+87950ce novel ch10: make the purse's arithmetic legible at the moment of saida
+ writing/book1.md    | 2 ++
+ writing/novel/10.md | 2 ++
+ 2 files changed, 4 insertions(+)
+1daf680 manifest: artifacts, playable notes, self-test commands, studio notes
+ manifest.json | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+e2c7418 game: playable Three.js Belfry demo (Tsugu vs the Cracked Warden) with vendored three r184, diegetic HUD, canon rules, static + headless tests, screenshots
+ game/README.md                                     |  155 ++
+ game/index.html                                    |  283 ++++
+ game/js/actors.js                                  |  708 +++++++++
+ game/js/audio.js                                   |  246 +++
+ game/js/canon.js                                   |  361 +++++
+ game/js/fx.js                                      |  264 ++++
+ game/js/hud.js                                     |  155 ++
+ game/js/main.js                                    | 1592 ++++++++++++++++++++
+ game/js/materials.js                               |  278 ++++
+ game/js/rules.js                                   |   59 +
+ game/js/world.js                                   |  438 ++++++
+ game/screenshots/01-title.png                      |  Bin 0 -> 609780 bytes
+ game/screenshots/02-hounds-combat.png              |  Bin 0 -> 619438 bytes
+ game/screenshots/03-boss-telegraph.png             |  Bin 0 -> 652013 bytes
+ game/screenshots/03b-tongue-sweep-windup.png       |  Bin 0 -> 650166 bytes
+ game/screenshots/03c-dissonant-toll.png            |  Bin 0 -> 593068 bytes
+ game/screenshots/04-gold-seam-vfx.png              |  Bin 0 -> 660000 bytes
+ game/screenshots/05-yobitsugi-activation.png       |  Bin 0 -> 646481 bytes
+ game/screenshots/05b-yobitsugi-slash.png           |  Bin 0 -> 665572 bytes
+ game/screenshots/06-hud-960x600.png                |  Bin 0 -> 547177 bytes
+ game/screenshots/07-win-moment.png                 |  Bin 0 -> 609175 bytes
+ game/screenshots/07b-win-appraisal.png             |  Bin 0 -> 611201 bytes
+ game/screenshots/08-win-card.png                   |  Bin 0 -> 398538 bytes
+ game/screenshots/09-lose-card.png                  |  Bin 0 -> 388882 bytes
+ game/screenshots/10-iframe-sandbox.png             |  Bin 0 -> 488373 bytes
+ game/screenshots/11-bot-full-run.png               |  Bin 0 -> 422666 bytes
+ game/tests/check-static.mjs                        |  132 ++
+ game/tests/iframe.html                             |   16 +
+ game/tests/smoke.mjs                               |  147 ++
+ game/tools/build-canon.mjs                         |  104 ++
+ game/vendor/fonts/NotoSerifJP-Bold-subset.ttf      |  Bin 0 -> 10772 bytes
+ game/vendor/fonts/OFL.txt                          |   97 ++
+ game/vendor/three/LICENSE                          |   21 +
+ .../three/addons/environments/RoomEnvironment.js   |  185 +++
+ .../three/addons/postprocessing/EffectComposer.js  |  365 +++++
+ .../vendor/three/addons/postprocessing/MaskPass.js |  195 +++
+ .../three/addons/postprocessing/OutputPass.js      |  148 ++
+ game/vendor/three/addons/postprocessing/Pass.js    |  191 +++
+ .../three/addons/postprocessing/RenderPass.js      |  193 +++
+ .../three/addons/postprocessing/ShaderPass.js      |  135 ++
+ .../three/addons/postprocessing/UnrealBloomPass.js |  524 +++++++
+ game/vendor/three/addons/shaders/CopyShader.js     |   52 +
+ .../addons/shaders/LuminosityHighPassShader.js     |   68 +
+ game/vendor/three/addons/shaders/OutputShader.js   |  103 ++
+ .../three/addons/utils/BufferGeometryUtils.js      | 1434 ++++++++++++++++++
+ game/vendor/three/build/three.core.min.js          |    6 +
+ game/vendor/three/build/three.module.min.js        |    6 +
+ 47 files changed, 8661 insertions(+)
+aba1476 simulator: seeded Monte Carlo of all Book 1 encounters, boon/policy matrix, canonical Belfry replay, balance report
+ game-simulator/README.md                       |   80 +
+ game-simulator/config/assumptions.json         |  164 ++
+ game-simulator/ledger_sim/__init__.py          |    6 +
+ game-simulator/ledger_sim/amendments.py        |   44 +
+ game-simulator/ledger_sim/canon.py             |  286 ++
+ game-simulator/ledger_sim/engine.py            |  830 ++++++
+ game-simulator/ledger_sim/montecarlo.py        |  156 ++
+ game-simulator/ledger_sim/policies.py          |  239 ++
+ game-simulator/ledger_sim/progression.py       |  111 +
+ game-simulator/ledger_sim/report.py            |  619 +++++
+ game-simulator/reports/balance-report.md       |  307 +++
+ game-simulator/reports/belfry_matrix.csv       |   36 +
+ game-simulator/reports/canonical_replay.json   |  364 +++
+ game-simulator/reports/canonical_replay_log.md |   38 +
+ game-simulator/reports/floors.csv              |   17 +
+ game-simulator/reports/gilt_end_hist.csv       |  148 ++
+ game-simulator/reports/ledger.csv              |   44 +
+ game-simulator/reports/summary.json            | 3365 ++++++++++++++++++++++++
+ game-simulator/sim.py                          |  329 +++
+ game-simulator/tests/test_sim.py               |  250 ++
+ story-engine/data/skills.json                  |    5 +-
+ 21 files changed, 7437 insertions(+), 1 deletion(-)
+66db213 art: generated cover, cast cards, Appraisal UI suite, Spire map, 10-panel manhwa strip, LN plates + text-fit verifier
+ art-and-status/README.md                           |  76 ++++
+ art-and-status/generate.mjs                        |  44 ++
+ art-and-status/lib/canon.mjs                       |  78 ++++
+ art-and-status/lib/cards.mjs                       | 164 ++++++++
+ art-and-status/lib/cast.mjs                        | 300 ++++++++++++++
+ art-and-status/lib/cover.mjs                       | 144 +++++++
+ art-and-status/lib/figure.mjs                      | 247 ++++++++++++
+ art-and-status/lib/fontmetrics.mjs                 | 122 ++++++
+ art-and-status/lib/gallery.mjs                     |  52 +++
+ art-and-status/lib/manhwa.mjs                      | 443 +++++++++++++++++++++
+ art-and-status/lib/map.mjs                         | 225 +++++++++++
+ art-and-status/lib/metrics.json                    |   1 +
+ art-and-status/lib/plates.mjs                      | 126 ++++++
+ art-and-status/lib/png.mjs                         |  54 +++
+ art-and-status/lib/portrait.mjs                    | 136 +++++++
+ art-and-status/lib/status.mjs                      | 388 ++++++++++++++++++
+ art-and-status/lib/svg.mjs                         | 196 +++++++++
+ art-and-status/lib/text.mjs                        | 156 ++++++++
+ art-and-status/lib/ui.mjs                          | 166 ++++++++
+ art-and-status/lib/warden.mjs                      | 102 +++++
+ art-and-status/lib/xml.mjs                         |  72 ++++
+ art-and-status/out/cards/card-cassian.svg          | 137 +++++++
+ art-and-status/out/cards/card-hesper.svg           | 137 +++++++
+ art-and-status/out/cards/card-iseul.svg            | 133 +++++++
+ art-and-status/out/cards/card-odran.svg            | 139 +++++++
+ art-and-status/out/cards/card-pell.svg             | 143 +++++++
+ art-and-status/out/cards/card-tsugu.svg            | 150 +++++++
+ .../out/cover/cover-gold-in-the-cracks.svg         |  68 ++++
+ art-and-status/out/index.html                      |  86 ++++
+ art-and-status/out/manhwa/belfry-climax-strip.svg  | 327 +++++++++++++++
+ art-and-status/out/manifest.json                   | 122 ++++++
+ art-and-status/out/map/hollow-spire-book1.svg      |  62 +++
+ .../out/plates/plate-01-assay-hall-steps.svg       | 101 +++++
+ .../out/plates/plate-02-the-pack-frame.svg         | 106 +++++
+ art-and-status/out/png/assessor-bid-pawnbroker.png | Bin 0 -> 215081 bytes
+ art-and-status/out/png/belfry-climax-strip.png     | Bin 0 -> 2002177 bytes
+ art-and-status/out/png/card-cassian.png            | Bin 0 -> 221987 bytes
+ art-and-status/out/png/card-hesper.png             | Bin 0 -> 225306 bytes
+ art-and-status/out/png/card-iseul.png              | Bin 0 -> 158310 bytes
+ art-and-status/out/png/card-odran.png              | Bin 0 -> 150081 bytes
+ art-and-status/out/png/card-pell.png               | Bin 0 -> 158947 bytes
+ art-and-status/out/png/card-tsugu.png              | Bin 0 -> 250827 bytes
+ .../out/png/cover-gold-in-the-cracks.png           | Bin 0 -> 677378 bytes
+ art-and-status/out/png/delta-windows.png           | Bin 0 -> 404372 bytes
+ art-and-status/out/png/hollow-spire-book1.png      | Bin 0 -> 1710321 bytes
+ art-and-status/out/png/item-hearthward.png         | Bin 0 -> 196829 bytes
+ art-and-status/out/png/item-yobitsugi-blade.png    | Bin 0 -> 197150 bytes
+ .../out/png/plate-01-assay-hall-steps.png          | Bin 0 -> 286198 bytes
+ art-and-status/out/png/plate-02-the-pack-frame.png | Bin 0 -> 206489 bytes
+ art-and-status/out/png/skill-gold-seam.png         | Bin 0 -> 189378 bytes
+ art-and-status/out/png/skill-hairline-sight.png    | Bin 0 -> 179750 bytes
+ art-and-status/out/png/skill-tap-test.png          | Bin 0 -> 185234 bytes
+ art-and-status/out/png/skill-urushi-bind.png       | Bin 0 -> 176484 bytes
+ art-and-status/out/png/skill-yobitsugi.png         | Bin 0 -> 171587 bytes
+ art-and-status/out/png/status-tsugu-bronze.png     | Bin 0 -> 331492 bytes
+ art-and-status/out/png/status-tsugu-copper.png     | Bin 0 -> 335439 bytes
+ .../out/status/assessor-bid-pawnbroker.svg         |  81 ++++
+ art-and-status/out/status/delta-windows.svg        | 126 ++++++
+ art-and-status/out/status/item-hearthward.svg      |  89 +++++
+ art-and-status/out/status/item-yobitsugi-blade.svg |  89 +++++
+ art-and-status/out/status/skill-gold-seam.svg      |  92 +++++
+ art-and-status/out/status/skill-hairline-sight.svg |  90 +++++
+ art-and-status/out/status/skill-tap-test.svg       |  88 ++++
+ art-and-status/out/status/skill-urushi-bind.svg    |  89 +++++
+ art-and-status/out/status/skill-yobitsugi.svg      |  87 ++++
+ art-and-status/out/status/status-tsugu-bronze.svg  | 192 +++++++++
+ art-and-status/out/status/status-tsugu-copper.svg  | 188 +++++++++
+ art-and-status/verify.mjs                          | 116 ++++++
+ 68 files changed, 6330 insertions(+)
+7bdeec0 canon: Unrung Hour seals require Hairline Sight; strain decays only with Sight closed; ally strikes; engine checks printed combat math
+ README.md                      |  35 +++++
+ story-engine/cli.py            |   3 +-
+ story-engine/data/skills.json  | 160 ++++++++++++++++++----
+ story-engine/data/system.json  |   4 +-
+ story-engine/data/world.json   | 294 +++++++++++++++++++++++++++++++++++------
+ story-engine/kintsugi/prose.py |  40 ++++++
+ writing/idea-pitch.md          |   4 +-
+ 7 files changed, 467 insertions(+), 73 deletions(-)
+1e3db13 canon: E20 rent paid at the Assay Hall desk (matches both manuscripts)
+ story-engine/data/timeline.json | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+0cfeeab dossiers: align Cassian/Voss/Iseul Day-15 beats with revised climax
+ writing/character-dossiers.md | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+965c97b series outline (20 books) + 12 character dossiers; continuity fixes
+ writing/book1.md                   |   6 +-
+ writing/character-dossiers.md      | 718 +++++++++++++++++++++++++++++++++++++
+ writing/novel/03.md                |   2 +-
+ writing/novel/07.md                |   2 +-
+ writing/novel/08.md                |   2 +-
+ writing/revision-notes.md          |   7 +-
+ writing/series-outline-20-books.md | 566 +++++++++++++++++++++++++++++
+ 7 files changed, 1296 insertions(+), 7 deletions(-)
+c14b797 engine: tests, report, Book 1 compile; revision notes; canon fix (tier strain caps are base values)
+ story-engine/README.md                    |   41 +
+ story-engine/data/system.json             |  103 +-
+ story-engine/reports/continuity-report.md |  143 ++
+ story-engine/reports/snapshots.json       | 1543 ++++++++++++++++++
+ story-engine/tests/test_engine.py         |  147 ++
+ story-engine/tools/compile_book1.py       |   54 +
+ writing/book1.md                          | 2526 +++++++++++++++++++++++++++++
+ writing/novel/03.md                       |    4 +-
+ writing/novel/05.md                       |    4 +-
+ writing/novel/07.md                       |    2 +-
+ writing/revision-notes.md                 |   70 +
+ 11 files changed, 4617 insertions(+), 20 deletions(-)
+3d0182e novel: revised Volume 1 (prologue, 10 chapters, interlude, epilogue) + continuity engine
+ story-engine/cli.py               | 199 +++++++++
+ story-engine/data/items.json      | 124 +++++-
+ story-engine/data/timeline.json   | 869 ++++++++++++++++++++++++++++++++++----
+ story-engine/kintsugi/__init__.py |   3 +
+ story-engine/kintsugi/canon.py    |  89 ++++
+ story-engine/kintsugi/prose.py    | 155 +++++++
+ story-engine/kintsugi/replay.py   | 185 ++++++++
+ writing/novel/00.md               |  75 ++++
+ writing/novel/01.md               | 154 +++++++
+ writing/novel/02.md               | 192 +++++++++
+ writing/novel/03.md               | 323 ++++++++++++++
+ writing/novel/04.md               | 213 ++++++++++
+ writing/novel/05.md               | 234 ++++++++++
+ writing/novel/06.md               | 131 ++++++
+ writing/novel/07.md               | 227 ++++++++++
+ writing/novel/08.md               | 239 +++++++++++
+ writing/novel/09.md               | 262 ++++++++++++
+ writing/novel/10.md               | 264 ++++++++++++
+ writing/novel/11.md               | 153 +++++++
+ writing/webnovel/10.md            |  13 +
+ 20 files changed, 3998 insertions(+), 106 deletions(-)
+8f013d7 webnovel: 10 serialized episodes (Part 1)
+ writing/webnovel/01.md | 246 +++++++++++++++++++++++++++++++++
+ writing/webnovel/02.md | 232 +++++++++++++++++++++++++++++++
+ writing/webnovel/03.md | 268 ++++++++++++++++++++++++++++++++++++
+ writing/webnovel/04.md | 196 ++++++++++++++++++++++++++
+ writing/webnovel/05.md | 272 ++++++++++++++++++++++++++++++++++++
+ writing/webnovel/06.md | 257 ++++++++++++++++++++++++++++++++++
+ writing/webnovel/07.md | 216 +++++++++++++++++++++++++++++
+ writing/webnovel/08.md | 247 +++++++++++++++++++++++++++++++++
+ writing/webnovel/09.md | 260 +++++++++++++++++++++++++++++++++++
+ writing/webnovel/10.md | 363 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 10 files changed, 2557 insertions(+)
+f1d3574 pitch + canonical System/timeline data (single source of truth)
+ story-engine/data/characters.json         |  28 ++++
+ story-engine/data/items.json              |  25 ++++
+ story-engine/data/seeds_and_chapters.json | 207 ++++++++++++++++++++++++++++++
+ story-engine/data/skills.json             |  28 ++++
+ story-engine/data/system.json             |  31 +++++
+ story-engine/data/timeline.json           |  92 +++++++++++++
+ story-engine/data/world.json              |  53 ++++++++
+ writing/idea-pitch.md                     | 100 +++++++++++++++
+ 8 files changed, 564 insertions(+)
+4df19b4 research: genre & craft study with web citations and design principles
+ research/genre-study.md | 229 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 229 insertions(+)
+56460a6 chore: baseline isolated litrpg-bench workspace
+ .gitignore             |   7 ++
+ BRIEF.md               | 183 +++++++++++++++++++++++++++++++++++++++++++++++++
+ manifest.template.json |  28 ++++++++
+ 3 files changed, 218 insertions(+)

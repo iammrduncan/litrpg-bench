@@ -1,0 +1,141 @@
+{
+  "skills": [
+    {
+      "id": "tap_test",
+      "name": "Tap Test",
+      "owner": "tsugu",
+      "kind": "active",
+      "unlock": {
+        "type": "start"
+      },
+      "power_mult": 1.0,
+      "fracture": 10,
+      "strain": 0,
+      "gilt": 0,
+      "cooldown": 0.5,
+      "flavor": "A restorer taps a bowl and listens. The dull note is where it will fail."
+    },
+    {
+      "id": "hairline_sight",
+      "name": "Hairline Sight",
+      "owner": "tsugu",
+      "kind": "toggle",
+      "unlock": {
+        "type": "start"
+      },
+      "strain_per_sec": 6,
+      "gilt": 0,
+      "cooldown": 1.0,
+      "effect": "all hits count as Hairline hits while open",
+      "flavor": "Every surface is a map of where it has already begun to break."
+    },
+    {
+      "id": "gold_seam",
+      "name": "Gold Seam",
+      "owner": "tsugu",
+      "kind": "active",
+      "unlock": {
+        "type": "start"
+      },
+      "requires": "target_broken",
+      "burst_base": 40,
+      "burst_power_mult": 2.0,
+      "strain": 20,
+      "gilt": 4,
+      "cooldown": 3.0,
+      "applies": "sealed",
+      "sealed_effect": "target loses one attack pattern; -25% damage",
+      "item_mend": "cost priced per item; mended item value x1.6 and gains trait 'Seamed' (fragile: a second break shatters it)",
+      "flavor": "Lacquer to hold it, gold to show it. The break becomes the most valuable line on the vessel.",
+      "burst_ignores_armor": true,
+      "burst_broken_mult": 1.0,
+      "_burst_note": "The Seam Burst is flat: 40 + 2*Power straight through the crack. It ignores armor and is NOT multiplied by the Broken bonus (both manuscripts print 56 at Unrated, 58 at Copper)."
+    },
+    {
+      "id": "urushi_bind",
+      "name": "Urushi Bind",
+      "owner": "tsugu",
+      "kind": "active",
+      "unlock": {
+        "type": "tier",
+        "tier": "copper"
+      },
+      "strain": 25,
+      "gilt": 0,
+      "cooldown": 8.0,
+      "root_seconds": 2.5,
+      "flavor": "Raw lacquer cures in damp and dark. So does a trap."
+    },
+    {
+      "id": "yobitsugi",
+      "name": "Yobitsugi — Borrowed Shards",
+      "owner": "tsugu",
+      "kind": "hidden",
+      "unlock": {
+        "type": "condition",
+        "condition": "five_vessels_one_seam",
+        "requires_broken_vessels": 5
+      },
+      "gilt": 10,
+      "strain": 40,
+      "duration": 12,
+      "power_mult": 3.0,
+      "fracture_mult": 3.0,
+      "uses_per_climb": 1,
+      "flavor": "When a vessel cannot be made whole from its own pieces, borrow from another. The new thing is no one's original and everyone's."
+    },
+    {
+      "id": "rampart_oath",
+      "name": "Rampart Oath",
+      "owner": "odran",
+      "kind": "active",
+      "bound_item": "hearthward",
+      "effect": "taunt + 50% damage reduction for allies behind him for 4s",
+      "cooldown": 12.0,
+      "flavor": "Stand. Behind me."
+    },
+    {
+      "id": "heavy_pack",
+      "name": "Heavy Pack",
+      "owner": "pell",
+      "kind": "passive",
+      "effect": "carries salvage; recovers 1 shard per enemy Break"
+    },
+    {
+      "id": "counting_lantern",
+      "name": "Counting Lantern",
+      "owner": "iseul",
+      "kind": "active",
+      "bound_item": "counting_lantern",
+      "effect": "marks the next enemy telegraph 1.5s early",
+      "cooldown": 6.0
+    },
+    {
+      "id": "appraisers_eye",
+      "name": "Appraiser's Eye",
+      "owner": "cassian",
+      "kind": "passive",
+      "effect": "sees Value and Fracture of any target"
+    },
+    {
+      "id": "odran_strike",
+      "name": "Strike",
+      "owner": "odran",
+      "kind": "active",
+      "power_mult": 1.0,
+      "fracture": 14,
+      "note": "Odran's heavy swing (sword or pry-bar). Cannot see Hairlines. Damage = max(1, 14 - armor).",
+      "flavor": "Fourteen months of sitting still, spent all at once."
+    },
+    {
+      "id": "cassian_thrust",
+      "name": "Assayer's Thrust",
+      "owner": "cassian",
+      "kind": "active",
+      "power_mult": 1.0,
+      "fracture": 12,
+      "note": "Appraiser's Eye lets every thrust land on a Hairline (x2 Fracture = 24). Broken tip: power x0.5.",
+      "flavor": "Left of center, a third of the way up. That's where its value is."
+    }
+  ]
+}

@@ -1,0 +1,3365 @@
+{
+ "runs_per_scenario": 2000,
+ "seed": 7,
+ "elapsed_seconds": 235.8,
+ "canon_fingerprint": {
+  "story-engine/data/characters.json": "4eb50c2153fd",
+  "story-engine/data/items.json": "aec7516fa2ad",
+  "story-engine/data/seeds_and_chapters.json": "6bf429171f13",
+  "story-engine/data/skills.json": "4b8a8cc5b005",
+  "story-engine/data/system.json": "584b6b46fd87",
+  "story-engine/data/timeline.json": "2561fa428ffa",
+  "story-engine/data/world.json": "bd315aa41fc4",
+  "game-simulator/config/assumptions.json": "17d36cfe21f3"
+ },
+ "ledger": {
+  "final": {
+   "gilt": 187,
+   "value": 550,
+   "tier": "bronze"
+  },
+  "canon_final": {
+   "gilt": 187,
+   "value": 550,
+   "tier": "bronze",
+   "debts": {}
+  },
+  "problems": []
+ },
+ "canonical_replay": {
+  "runs": 500,
+  "wins": 500,
+  "on_script_wins": 462,
+  "trace_mismatches": 0,
+  "expected_trace": [
+   30,
+   26,
+   22,
+   18,
+   33,
+   23,
+   19,
+   15,
+   11
+  ]
+ },
+ "scenarios": {
+  "floor/f1_shard_market/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 9.600000000000005,
+   "ttk_p50": 9.6,
+   "ttk_p90": 9.6,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 21,
+   "gilt_end_mean_win": 13.0,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 8.0,
+   "gilt_end_hist": {
+    "12": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 0.0,
+   "tsugu_dmg_p90": 0.0,
+   "tsugu_hp_end_mean_win": 80.0,
+   "party_dmg_mean": 0.0,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.0,
+   "binds_mean": 0.0,
+   "breaks_mean": 4.0,
+   "shards_mean": 4.0,
+   "hairline_time_mean": 5.700000000000113,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 100.0,
+   "power": 8.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f1_shard_market/tactical",
+    "group": "floor",
+    "location": "f1_shard_market",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f1_shard_market/brute": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 11.299999999999583,
+   "ttk_p50": 11.3,
+   "ttk_p90": 11.3,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 21,
+   "gilt_end_mean_win": 5.0,
+   "gilt_end_p10_win": 5.0,
+   "gilt_end_p50_win": 5.0,
+   "gilt_end_p90_win": 5.0,
+   "gilt_spent_mean": 16.0,
+   "gilt_end_hist": {
+    "4": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 5.913,
+   "tsugu_dmg_p90": 12.0,
+   "tsugu_hp_end_mean_win": 74.087,
+   "party_dmg_mean": 0.0,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 0.0,
+   "breaks_mean": 4.0,
+   "shards_mean": 4.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 100.0,
+   "power": 8.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f1_shard_market/brute",
+    "group": "floor",
+    "location": "f1_shard_market",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f1_shard_market/miser": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 13.519150000000016,
+   "ttk_p50": 13.5,
+   "ttk_p90": 13.8,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 21,
+   "gilt_end_mean_win": 21.0,
+   "gilt_end_p10_win": 21.0,
+   "gilt_end_p50_win": 21.0,
+   "gilt_end_p90_win": 21.0,
+   "gilt_spent_mean": 0.0,
+   "gilt_end_hist": {
+    "20": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 6.081,
+   "tsugu_dmg_p90": 12.0,
+   "tsugu_hp_end_mean_win": 73.919,
+   "party_dmg_mean": 0.0,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 0.0,
+   "binds_mean": 0.0,
+   "breaks_mean": 4.0,
+   "shards_mean": 4.0,
+   "hairline_time_mean": 11.51915000000001,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 100.0,
+   "power": 8.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f1_shard_market/miser",
+    "group": "floor",
+    "location": "f1_shard_market",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f1_shard_market/reckless": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 9.100000000000085,
+   "ttk_p50": 9.1,
+   "ttk_p90": 9.1,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 21,
+   "gilt_end_mean_win": 13.0,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 8.0,
+   "gilt_end_hist": {
+    "12": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 0.0,
+   "tsugu_dmg_p90": 0.0,
+   "tsugu_hp_end_mean_win": 80.0,
+   "party_dmg_mean": 0.0,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.0,
+   "binds_mean": 0.0,
+   "breaks_mean": 4.0,
+   "shards_mean": 4.0,
+   "hairline_time_mean": 7.10000000000024,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 100.0,
+   "power": 8.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f1_shard_market/reckless",
+    "group": "floor",
+    "location": "f1_shard_market",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f2_potters_field/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 14.239700000000024,
+   "ttk_p50": 14.3,
+   "ttk_p90": 14.8,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 12,
+   "gilt_end_mean_win": 8.0,
+   "gilt_end_p10_win": 8.0,
+   "gilt_end_p50_win": 8.0,
+   "gilt_end_p90_win": 8.0,
+   "gilt_spent_mean": 4.0,
+   "gilt_end_hist": {
+    "8": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 3.4975,
+   "tsugu_dmg_p90": 10.0,
+   "tsugu_hp_end_mean_win": 91.5025,
+   "party_dmg_mean": 4.212,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 1.0,
+   "binds_mean": 1.248,
+   "breaks_mean": 7.9845,
+   "shards_mean": 7.9845,
+   "hairline_time_mean": 7.99145000000003,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f2_potters_field/tactical",
+    "group": "floor",
+    "location": "f2_potters_field",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f2_potters_field/brute": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 16.981899999999904,
+   "ttk_p50": 17.1,
+   "ttk_p90": 17.6,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 12,
+   "gilt_end_mean_win": 0.0,
+   "gilt_end_p10_win": 0.0,
+   "gilt_end_p50_win": 0.0,
+   "gilt_end_p90_win": 0.0,
+   "gilt_spent_mean": 12.0,
+   "gilt_end_hist": {
+    "0": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 4.855,
+   "tsugu_dmg_p90": 10.0,
+   "tsugu_hp_end_mean_win": 90.145,
+   "party_dmg_mean": 9.534,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.0,
+   "binds_mean": 2.0455,
+   "breaks_mean": 8.0,
+   "shards_mean": 8.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f2_potters_field/brute",
+    "group": "floor",
+    "location": "f2_potters_field",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f2_potters_field/miser": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 14.321900000000046,
+   "ttk_p50": 14.3,
+   "ttk_p90": 15.2,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 12,
+   "gilt_end_mean_win": 12.0,
+   "gilt_end_p10_win": 12.0,
+   "gilt_end_p50_win": 12.0,
+   "gilt_end_p90_win": 12.0,
+   "gilt_spent_mean": 0.0,
+   "gilt_end_hist": {
+    "12": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 3.7575,
+   "tsugu_dmg_p90": 10.0,
+   "tsugu_hp_end_mean_win": 91.2425,
+   "party_dmg_mean": 3.767,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 0.0,
+   "binds_mean": 1.3665,
+   "breaks_mean": 7.528,
+   "shards_mean": 7.528,
+   "hairline_time_mean": 9.229650000000152,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f2_potters_field/miser",
+    "group": "floor",
+    "location": "f2_potters_field",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f2_potters_field/reckless": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 13.10239999999993,
+   "ttk_p50": 13.2,
+   "ttk_p90": 13.6,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 12,
+   "gilt_end_mean_win": 0.0,
+   "gilt_end_p10_win": 0.0,
+   "gilt_end_p50_win": 0.0,
+   "gilt_end_p90_win": 0.0,
+   "gilt_spent_mean": 12.0,
+   "gilt_end_hist": {
+    "0": 2000
+   },
+   "tremors_mean": 1.0,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 2.235,
+   "tsugu_dmg_p90": 5.0,
+   "tsugu_hp_end_mean_win": 92.765,
+   "party_dmg_mean": 3.237,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.0,
+   "binds_mean": 2.0,
+   "breaks_mean": 7.893,
+   "shards_mean": 7.893,
+   "hairline_time_mean": 8.002400000000081,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f2_potters_field/reckless",
+    "group": "floor",
+    "location": "f2_potters_field",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f3_drowned_kiln/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 9.338699999999994,
+   "ttk_p50": 9.4,
+   "ttk_p90": 9.7,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 25,
+   "gilt_end_mean_win": 16.216,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 17.0,
+   "gilt_end_p90_win": 17.0,
+   "gilt_spent_mean": 8.784,
+   "gilt_end_hist": {
+    "12": 392,
+    "16": 1608
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 1.167,
+   "tsugu_dmg_p90": 3.0,
+   "tsugu_hp_end_mean_win": 93.833,
+   "party_dmg_mean": 2.713,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.196,
+   "binds_mean": 0.8165,
+   "breaks_mean": 6.9995,
+   "shards_mean": 6.9995,
+   "hairline_time_mean": 4.352249999999927,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f3_drowned_kiln/tactical",
+    "group": "floor",
+    "location": "f3_drowned_kiln",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f3_drowned_kiln/brute": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 10.887249999999995,
+   "ttk_p50": 10.9,
+   "ttk_p90": 11.4,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 25,
+   "gilt_end_mean_win": 12.382,
+   "gilt_end_p10_win": 9.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 12.618,
+   "gilt_end_hist": {
+    "8": 346,
+    "12": 1617,
+    "16": 37
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 1.7865,
+   "tsugu_dmg_p90": 6.0,
+   "tsugu_hp_end_mean_win": 93.2135,
+   "party_dmg_mean": 5.138,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.1545,
+   "binds_mean": 2.0,
+   "breaks_mean": 7.0,
+   "shards_mean": 7.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f3_drowned_kiln/brute",
+    "group": "floor",
+    "location": "f3_drowned_kiln",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f3_drowned_kiln/miser": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 9.888599999999997,
+   "ttk_p50": 9.9,
+   "ttk_p90": 10.4,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 25,
+   "gilt_end_mean_win": 25.0,
+   "gilt_end_p10_win": 25.0,
+   "gilt_end_p50_win": 25.0,
+   "gilt_end_p90_win": 25.0,
+   "gilt_spent_mean": 0.0,
+   "gilt_end_hist": {
+    "24": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 1.605,
+   "tsugu_dmg_p90": 3.0,
+   "tsugu_hp_end_mean_win": 93.395,
+   "party_dmg_mean": 3.2575,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 0.0,
+   "binds_mean": 1.0015,
+   "breaks_mean": 6.9885,
+   "shards_mean": 6.9885,
+   "hairline_time_mean": 7.7261500000000005,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f3_drowned_kiln/miser",
+    "group": "floor",
+    "location": "f3_drowned_kiln",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f3_drowned_kiln/reckless": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 8.61249999999993,
+   "ttk_p50": 8.6,
+   "ttk_p90": 8.8,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 25,
+   "gilt_end_mean_win": 13.126,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 11.874,
+   "gilt_end_hist": {
+    "12": 1937,
+    "16": 63
+   },
+   "tremors_mean": 0.9145,
+   "tremor_rate": 0.9145,
+   "tsugu_dmg_mean": 1.023,
+   "tsugu_dmg_p90": 3.0,
+   "tsugu_hp_end_mean_win": 93.977,
+   "party_dmg_mean": 2.345,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.9685,
+   "binds_mean": 1.946,
+   "breaks_mean": 6.992,
+   "shards_mean": 6.992,
+   "hairline_time_mean": 6.594599999999947,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f3_drowned_kiln/reckless",
+    "group": "floor",
+    "location": "f3_drowned_kiln",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f4_scaffold/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 11.193349999999981,
+   "ttk_p50": 11.2,
+   "ttk_p90": 11.8,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 39,
+   "gilt_end_mean_win": 27.426,
+   "gilt_end_p10_win": 27.0,
+   "gilt_end_p50_win": 27.0,
+   "gilt_end_p90_win": 31.0,
+   "gilt_spent_mean": 11.574,
+   "gilt_end_hist": {
+    "24": 1787,
+    "28": 213
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 3.051,
+   "tsugu_dmg_p90": 6.0,
+   "tsugu_hp_end_mean_win": 91.949,
+   "party_dmg_mean": 5.0265,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.8935,
+   "binds_mean": 1.575,
+   "breaks_mean": 6.9995,
+   "shards_mean": 6.9995,
+   "hairline_time_mean": 4.615549999999934,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f4_scaffold/tactical",
+    "group": "floor",
+    "location": "f4_scaffold",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f4_scaffold/brute": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 12.795449999999962,
+   "ttk_p50": 12.8,
+   "ttk_p90": 13.3,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 39,
+   "gilt_end_mean_win": 24.066,
+   "gilt_end_p10_win": 23.0,
+   "gilt_end_p50_win": 23.0,
+   "gilt_end_p90_win": 27.0,
+   "gilt_spent_mean": 14.934,
+   "gilt_end_hist": {
+    "16": 19,
+    "20": 1431,
+    "24": 548,
+    "28": 2
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 3.384,
+   "tsugu_dmg_p90": 9.0,
+   "tsugu_hp_end_mean_win": 91.616,
+   "party_dmg_mean": 8.1395,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.7335,
+   "binds_mean": 2.0,
+   "breaks_mean": 7.0,
+   "shards_mean": 7.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {
+    "hearthward": 0.8225,
+    "pack_frame": 0.8225
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f4_scaffold/brute",
+    "group": "floor",
+    "location": "f4_scaffold",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f4_scaffold/miser": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 13.261050000000008,
+   "ttk_p50": 13.3,
+   "ttk_p90": 14.0,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 39,
+   "gilt_end_mean_win": 39.0,
+   "gilt_end_p10_win": 39.0,
+   "gilt_end_p50_win": 39.0,
+   "gilt_end_p90_win": 39.0,
+   "gilt_spent_mean": 0.0,
+   "gilt_end_hist": {
+    "36": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 4.815,
+   "tsugu_dmg_p90": 9.0,
+   "tsugu_hp_end_mean_win": 90.185,
+   "party_dmg_mean": 7.493,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 0.0,
+   "binds_mean": 1.3645,
+   "breaks_mean": 7.0,
+   "shards_mean": 7.0,
+   "hairline_time_mean": 8.118600000000036,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f4_scaffold/miser",
+    "group": "floor",
+    "location": "f4_scaffold",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "floor/f4_scaffold/reckless": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "cleared": 2000
+   },
+   "ttk_mean": 10.754799999999976,
+   "ttk_p50": 10.7,
+   "ttk_p90": 11.1,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 39,
+   "gilt_end_mean_win": 26.904,
+   "gilt_end_p10_win": 27.0,
+   "gilt_end_p50_win": 27.0,
+   "gilt_end_p90_win": 27.0,
+   "gilt_spent_mean": 12.096,
+   "gilt_end_hist": {
+    "20": 48,
+    "24": 1952
+   },
+   "tremors_mean": 1.0,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 1.722,
+   "tsugu_dmg_p90": 9.0,
+   "tsugu_hp_end_mean_win": 93.278,
+   "party_dmg_mean": 3.814,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.024,
+   "binds_mean": 2.0,
+   "breaks_mean": 7.0,
+   "shards_mean": 7.0,
+   "hairline_time_mean": 7.304149999999934,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "floor/f4_scaffold/reckless",
+    "group": "floor",
+    "location": "f4_scaffold",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "belfry/steady_hands/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 55.13134999999992,
+   "ttk_p50": 54.9,
+   "ttk_p90": 56.2,
+   "p3_time_mean": 8.22105000000002,
+   "p3_time_p90": 9.010000000000014,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 19.665,
+   "gilt_end_p10_win": 19.0,
+   "gilt_end_p50_win": 19.0,
+   "gilt_end_p90_win": 19.0,
+   "gilt_spent_mean": 25.335,
+   "gilt_end_hist": {
+    "16": 1867,
+    "28": 133
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 26.09575,
+   "tsugu_dmg_p90": 49.5,
+   "tsugu_hp_end_mean_win": 68.90425,
+   "party_dmg_mean": 64.17925,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 3.722,
+   "breaks_mean": 6.0005,
+   "shards_mean": 6.0005,
+   "hairline_time_mean": 27.999399999999984,
+   "yobi_rate": 0.9335,
+   "yobi_phase_dist": {
+    "p3": 1867,
+    "None": 133
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.9335,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/steady_hands/tactical",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "belfry/steady_hands/brute": {
+   "runs": 2000,
+   "wins": 0,
+   "win_rate": 0.0,
+   "win_ci95": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "reasons": {
+    "unrung_hour": 1977,
+    "tsugu_down": 23
+   },
+   "ttk_mean": null,
+   "ttk_p50": null,
+   "ttk_p90": null,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 30,
+   "gilt_end_mean_win": null,
+   "gilt_end_p10_win": null,
+   "gilt_end_p50_win": null,
+   "gilt_end_p90_win": null,
+   "gilt_spent_mean": 42.845,
+   "gilt_end_hist": {
+    "0": 1530,
+    "4": 464,
+    "12": 4,
+    "20": 2
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 33.65275,
+   "tsugu_dmg_p90": 64.5,
+   "tsugu_hp_end_mean_win": null,
+   "party_dmg_mean": 78.521,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 4.581,
+   "seams_mean": 10.4925,
+   "binds_mean": 7.0925,
+   "breaks_mean": 5.7975,
+   "shards_mean": 5.7975,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0875,
+   "yobi_phase_dist": {
+    "None": 1825,
+    "p2": 175
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.0875,
+    "counting_lantern": 0.1775,
+    "pack_frame": 0.1775
+   },
+   "allies_down_mean": 0.0035,
+   "purse_rate": 0.9995,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/steady_hands/brute",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "belfry/steady_hands/miser": {
+   "runs": 2000,
+   "wins": 1719,
+   "win_rate": 0.8595,
+   "win_ci95": [
+    0.8435797212767918,
+    0.8740418711684396
+   ],
+   "reasons": {
+    "silenced": 1719,
+    "tsugu_down": 281
+   },
+   "ttk_mean": 60.185107620709694,
+   "ttk_p50": 60.4,
+   "ttk_p90": 62.4,
+   "p3_time_mean": 11.567655613728924,
+   "p3_time_p90": 14.2,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 30.38219895287958,
+   "gilt_end_p10_win": 23.0,
+   "gilt_end_p50_win": 33.0,
+   "gilt_end_p90_win": 33.0,
+   "gilt_spent_mean": 13.041,
+   "gilt_end_hist": {
+    "20": 450,
+    "24": 9,
+    "28": 154,
+    "32": 1269,
+    "36": 91,
+    "40": 2,
+    "44": 25
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 63.178,
+   "tsugu_dmg_p90": 98.0,
+   "tsugu_hp_end_mean_win": 38.13408958696917,
+   "party_dmg_mean": 138.41375,
+   "seals_dist": {
+    "0": 175,
+    "1": 6,
+    "2": 100,
+    "3": 1719
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.6815,
+   "binds_mean": 5.078,
+   "breaks_mean": 5.7445,
+   "shards_mean": 5.7445,
+   "hairline_time_mean": 29.300250000000013,
+   "yobi_rate": 0.2315,
+   "yobi_phase_dist": {
+    "None": 1537,
+    "p3": 463
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.245,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0615,
+   "purse_rate": 0.925,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/steady_hands/miser",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "belfry/steady_hands/reckless": {
+   "runs": 2000,
+   "wins": 1594,
+   "win_rate": 0.797,
+   "win_ci95": [
+    0.7788097031632292,
+    0.8140515289820663
+   ],
+   "reasons": {
+    "silenced": 1594,
+    "unrung_hour": 317,
+    "tsugu_down": 89
+   },
+   "ttk_mean": 64.61606022584625,
+   "ttk_p50": 61.7,
+   "ttk_p90": 70.7,
+   "p3_time_mean": 21.121957340025144,
+   "p3_time_p90": 29.1,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 11.371392722710164,
+   "gilt_end_p10_win": 9.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 33.751,
+   "gilt_end_hist": {
+    "0": 206,
+    "4": 8,
+    "8": 396,
+    "12": 1354,
+    "16": 23,
+    "20": 13
+   },
+   "tremors_mean": 12.8155,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 49.2325,
+   "tsugu_dmg_p90": 81.0,
+   "tsugu_hp_end_mean_win": 49.63801756587202,
+   "party_dmg_mean": 116.7895,
+   "seals_dist": {
+    "0": 1,
+    "1": 29,
+    "2": 376,
+    "3": 1594
+   },
+   "missed_seals_mean": 0.727,
+   "seams_mean": 8.184,
+   "binds_mean": 7.4355,
+   "breaks_mean": 5.5225,
+   "shards_mean": 5.5225,
+   "hairline_time_mean": 26.248550000000208,
+   "yobi_rate": 0.1015,
+   "yobi_phase_dist": {
+    "None": 1797,
+    "p2": 203
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.1015,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.01,
+   "purse_rate": 0.9995,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/steady_hands/reckless",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "belfry/heavy_mallet/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 45.40519999999992,
+   "ttk_p50": 45.3,
+   "ttk_p90": 46.0,
+   "p3_time_mean": 9.976000000000024,
+   "p3_time_p90": 10.6,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 25.91,
+   "gilt_end_p10_win": 19.0,
+   "gilt_end_p50_win": 29.0,
+   "gilt_end_p90_win": 29.0,
+   "gilt_spent_mean": 19.09,
+   "gilt_end_hist": {
+    "16": 618,
+    "28": 1382
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 24.9585,
+   "tsugu_dmg_p90": 49.5,
+   "tsugu_hp_end_mean_win": 70.0415,
+   "party_dmg_mean": 60.421,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 3.0395,
+   "breaks_mean": 5.0045,
+   "shards_mean": 5.0045,
+   "hairline_time_mean": 21.916299999999953,
+   "yobi_rate": 0.309,
+   "yobi_phase_dist": {
+    "p3": 618,
+    "None": 1382
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.309,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 11.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/heavy_mallet/tactical",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "heavy_mallet"
+   }
+  },
+  "belfry/heavy_mallet/brute": {
+   "runs": 2000,
+   "wins": 0,
+   "win_rate": 0.0,
+   "win_ci95": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "reasons": {
+    "unrung_hour": 2000
+   },
+   "ttk_mean": null,
+   "ttk_p50": null,
+   "ttk_p90": null,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 30,
+   "gilt_end_mean_win": null,
+   "gilt_end_p10_win": null,
+   "gilt_end_p50_win": null,
+   "gilt_end_p90_win": null,
+   "gilt_spent_mean": 40.0,
+   "gilt_end_hist": {
+    "4": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 19.95125,
+   "tsugu_dmg_p90": 45.5,
+   "tsugu_hp_end_mean_win": null,
+   "party_dmg_mean": 45.5775,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 5.0,
+   "seams_mean": 10.0,
+   "binds_mean": 6.804,
+   "breaks_mean": 5.0,
+   "shards_mean": 5.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 11.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/heavy_mallet/brute",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "heavy_mallet"
+   }
+  },
+  "belfry/heavy_mallet/miser": {
+   "runs": 2000,
+   "wins": 1959,
+   "win_rate": 0.9795,
+   "win_ci95": [
+    0.9723085593002234,
+    0.9848529249208848
+   ],
+   "reasons": {
+    "silenced": 1959,
+    "tsugu_down": 41
+   },
+   "ttk_mean": 49.30500255232264,
+   "ttk_p50": 49.6,
+   "ttk_p90": 51.6,
+   "p3_time_mean": 11.503011740684029,
+   "p3_time_p90": 13.7,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 23.0,
+   "gilt_end_p10_win": 23.0,
+   "gilt_end_p50_win": 23.0,
+   "gilt_end_p90_win": 23.0,
+   "gilt_spent_mean": 21.775,
+   "gilt_end_hist": {
+    "20": 1959,
+    "24": 19,
+    "28": 10,
+    "32": 11,
+    "44": 1
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 39.709,
+   "tsugu_dmg_p90": 72.55000000000007,
+   "tsugu_hp_end_mean_win": 56.571465033180196,
+   "party_dmg_mean": 102.2435,
+   "seals_dist": {
+    "0": 22,
+    "2": 19,
+    "3": 1959
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.9575,
+   "binds_mean": 2.9915,
+   "breaks_mean": 5.7925,
+   "shards_mean": 5.7925,
+   "hairline_time_mean": 26.201400000000046,
+   "yobi_rate": 0.9945,
+   "yobi_phase_dist": {
+    "p3": 1989,
+    "None": 11
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.999,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0055,
+   "purse_rate": 0.995,
+   "strain_cap": 100.0,
+   "power": 11.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/heavy_mallet/miser",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "miser",
+    "build": "heavy_mallet"
+   }
+  },
+  "belfry/heavy_mallet/reckless": {
+   "runs": 2000,
+   "wins": 1189,
+   "win_rate": 0.5945,
+   "win_ci95": [
+    0.5728201840017869,
+    0.6158174807717162
+   ],
+   "reasons": {
+    "unrung_hour": 810,
+    "silenced": 1189,
+    "tsugu_down": 1
+   },
+   "ttk_mean": 51.05626576955357,
+   "ttk_p50": 52.7,
+   "ttk_p90": 53.1,
+   "p3_time_mean": 17.711438183347425,
+   "p3_time_p90": 20.1,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 12.754415475189235,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 33.786,
+   "gilt_end_hist": {
+    "4": 12,
+    "8": 870,
+    "12": 1117,
+    "16": 1
+   },
+   "tremors_mean": 11.091,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 25.9855,
+   "tsugu_dmg_p90": 48.0,
+   "tsugu_hp_end_mean_win": 72.43650126156435,
+   "party_dmg_mean": 65.72625,
+   "seals_dist": {
+    "1": 9,
+    "2": 802,
+    "3": 1189
+   },
+   "missed_seals_mean": 0.429,
+   "seams_mean": 8.4465,
+   "binds_mean": 5.2485,
+   "breaks_mean": 4.833,
+   "shards_mean": 4.833,
+   "hairline_time_mean": 21.86239999999967,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 11.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/heavy_mallet/reckless",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "reckless",
+    "build": "heavy_mallet"
+   }
+  },
+  "belfry/gilt_sense/tactical": {
+   "runs": 2000,
+   "wins": 1995,
+   "win_rate": 0.9975,
+   "win_ci95": [
+    0.9941607609565954,
+    0.9989317070308943
+   ],
+   "reasons": {
+    "silenced": 1995,
+    "tsugu_down": 5
+   },
+   "ttk_mean": 57.527067669172844,
+   "ttk_p50": 57.6,
+   "ttk_p90": 58.6,
+   "p3_time_mean": 12.143358395989996,
+   "p3_time_p90": 14.9,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 28.629072681704262,
+   "gilt_end_p10_win": 23.0,
+   "gilt_end_p50_win": 33.0,
+   "gilt_end_p90_win": 33.0,
+   "gilt_spent_mean": 16.3575,
+   "gilt_end_hist": {
+    "20": 872,
+    "24": 1,
+    "32": 1123,
+    "36": 4
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 30.42825,
+   "tsugu_dmg_p90": 54.0,
+   "tsugu_hp_end_mean_win": 64.74160401002506,
+   "party_dmg_mean": 73.92475,
+   "seals_dist": {
+    "2": 5,
+    "3": 1995
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.9975,
+   "binds_mean": 2.342,
+   "breaks_mean": 6.0045,
+   "shards_mean": 6.0045,
+   "hairline_time_mean": 29.953949999999974,
+   "yobi_rate": 0.4365,
+   "yobi_phase_dist": {
+    "p3": 873,
+    "None": 1127
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.4365,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 9.0,
+   "seam_cost": 3,
+   "scenario": {
+    "key": "belfry/gilt_sense/tactical",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "gilt_sense"
+   }
+  },
+  "belfry/gilt_sense/brute": {
+   "runs": 2000,
+   "wins": 0,
+   "win_rate": 0.0,
+   "win_ci95": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "reasons": {
+    "unrung_hour": 1983,
+    "tsugu_down": 17
+   },
+   "ttk_mean": null,
+   "ttk_p50": null,
+   "ttk_p90": null,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 30,
+   "gilt_end_mean_win": null,
+   "gilt_end_p10_win": null,
+   "gilt_end_p50_win": null,
+   "gilt_end_p90_win": null,
+   "gilt_spent_mean": 33.151,
+   "gilt_end_hist": {
+    "0": 177,
+    "4": 7,
+    "8": 1,
+    "12": 1814,
+    "20": 1
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 33.56325,
+   "tsugu_dmg_p90": 63.5,
+   "tsugu_hp_end_mean_win": null,
+   "party_dmg_mean": 76.965,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 4.8325,
+   "seams_mean": 10.742,
+   "binds_mean": 7.101,
+   "breaks_mean": 5.793,
+   "shards_mean": 5.793,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0925,
+   "yobi_phase_dist": {
+    "None": 1815,
+    "p2": 185
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.0925,
+    "counting_lantern": 0.181,
+    "pack_frame": 0.181
+   },
+   "allies_down_mean": 0.0045,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 9.0,
+   "seam_cost": 3,
+   "scenario": {
+    "key": "belfry/gilt_sense/brute",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "gilt_sense"
+   }
+  },
+  "belfry/gilt_sense/miser": {
+   "runs": 2000,
+   "wins": 1674,
+   "win_rate": 0.837,
+   "win_ci95": [
+    0.8201683922663289,
+    0.8525394704709254
+   ],
+   "reasons": {
+    "tsugu_down": 326,
+    "silenced": 1674
+   },
+   "ttk_mean": 59.525806451612794,
+   "ttk_p50": 59.8,
+   "ttk_p90": 61.3,
+   "p3_time_mean": 10.899342891278346,
+   "p3_time_p90": 12.870000000000005,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 32.0573476702509,
+   "gilt_end_p10_win": 26.0,
+   "gilt_end_p50_win": 36.0,
+   "gilt_end_p90_win": 36.0,
+   "gilt_spent_mean": 11.345,
+   "gilt_end_hist": {
+    "24": 660,
+    "28": 229,
+    "32": 2,
+    "36": 1103,
+    "44": 6
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 65.25075,
+   "tsugu_dmg_p90": 99.5,
+   "tsugu_hp_end_mean_win": 36.90710872162485,
+   "party_dmg_mean": 145.95575,
+   "seals_dist": {
+    "0": 206,
+    "1": 2,
+    "2": 118,
+    "3": 1674
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.63,
+   "binds_mean": 4.3705,
+   "breaks_mean": 5.698,
+   "shards_mean": 5.698,
+   "hairline_time_mean": 28.16000000000004,
+   "yobi_rate": 0.3455,
+   "yobi_phase_dist": {
+    "p3": 691,
+    "None": 1309
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.359,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0725,
+   "purse_rate": 0.9,
+   "strain_cap": 100.0,
+   "power": 9.0,
+   "seam_cost": 3,
+   "scenario": {
+    "key": "belfry/gilt_sense/miser",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "miser",
+    "build": "gilt_sense"
+   }
+  },
+  "belfry/gilt_sense/reckless": {
+   "runs": 2000,
+   "wins": 1659,
+   "win_rate": 0.8295,
+   "win_ci95": [
+    0.8123899452828722,
+    0.8453466742183897
+   ],
+   "reasons": {
+    "silenced": 1659,
+    "unrung_hour": 303,
+    "tsugu_down": 38
+   },
+   "ttk_mean": 59.16015672091588,
+   "ttk_p50": 59.2,
+   "ttk_p90": 66.5,
+   "p3_time_mean": 18.8429174201326,
+   "p3_time_p90": 24.4,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 17.811332127787825,
+   "gilt_end_p10_win": 18.0,
+   "gilt_end_p50_win": 18.0,
+   "gilt_end_p90_win": 18.0,
+   "gilt_spent_mean": 27.5945,
+   "gilt_end_hist": {
+    "4": 1,
+    "12": 336,
+    "16": 1641,
+    "20": 14,
+    "24": 8
+   },
+   "tremors_mean": 12.231,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 45.75525,
+   "tsugu_dmg_p90": 73.5,
+   "tsugu_hp_end_mean_win": 51.53767329716697,
+   "party_dmg_mean": 109.52325,
+   "seals_dist": {
+    "0": 1,
+    "1": 235,
+    "2": 105,
+    "3": 1659
+   },
+   "missed_seals_mean": 0.936,
+   "seams_mean": 9.1965,
+   "binds_mean": 6.192,
+   "breaks_mean": 5.2465,
+   "shards_mean": 5.2465,
+   "hairline_time_mean": 22.695600000000304,
+   "yobi_rate": 0.0005,
+   "yobi_phase_dist": {
+    "None": 1999,
+    "p2": 1
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.0005,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.005,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 9.0,
+   "seam_cost": 3,
+   "scenario": {
+    "key": "belfry/gilt_sense/reckless",
+    "group": "belfry",
+    "location": "f5_belfry",
+    "policy": "reckless",
+    "build": "gilt_sense"
+   }
+  },
+  "belfry/canon_script": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 50.78065000000009,
+   "ttk_p50": 51.0,
+   "ttk_p90": 54.7,
+   "p3_time_mean": 9.984700000000016,
+   "p3_time_p90": 12.8,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 12.057,
+   "gilt_end_p10_win": 11.0,
+   "gilt_end_p50_win": 11.0,
+   "gilt_end_p90_win": 11.0,
+   "gilt_spent_mean": 32.943,
+   "gilt_end_hist": {
+    "8": 1849,
+    "24": 151
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 22.58625,
+   "tsugu_dmg_p90": 40.5,
+   "tsugu_hp_end_mean_win": 72.41375,
+   "party_dmg_mean": 56.82125,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 5.9245,
+   "binds_mean": 3.6205,
+   "breaks_mean": 5.5185,
+   "shards_mean": 5.5185,
+   "hairline_time_mean": 23.220550000000003,
+   "yobi_rate": 0.9245,
+   "yobi_phase_dist": {
+    "p3": 1849,
+    "None": 151
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.9245,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "belfry/canon_script",
+    "group": "canon",
+    "location": "f5_belfry",
+    "policy": "canon_script",
+    "build": "steady_hands"
+   }
+  },
+  "cf/no_purse/canon_script": {
+   "runs": 2000,
+   "wins": 142,
+   "win_rate": 0.071,
+   "win_ci95": [
+    0.06054735706329242,
+    0.08309752983794766
+   ],
+   "reasons": {
+    "unrung_hour": 1847,
+    "silenced": 142,
+    "tsugu_down": 11
+   },
+   "ttk_mean": 52.40492957746478,
+   "ttk_p50": 50.5,
+   "ttk_p90": 57.49,
+   "p3_time_mean": 10.841549295774648,
+   "p3_time_p90": 15.5,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 10.0,
+   "gilt_end_p10_win": 10.0,
+   "gilt_end_p50_win": 10.0,
+   "gilt_end_p90_win": 10.0,
+   "gilt_spent_mean": 29.29,
+   "gilt_end_hist": {
+    "0": 1858,
+    "8": 142
+   },
+   "tremors_mean": 1.7395,
+   "tremor_rate": 0.918,
+   "tsugu_dmg_mean": 36.67125,
+   "tsugu_dmg_p90": 64.0,
+   "tsugu_hp_end_mean_win": 67.44014084507042,
+   "party_dmg_mean": 96.628,
+   "seals_dist": {
+    "2": 1858,
+    "3": 142
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 5.0,
+   "binds_mean": 3.6195,
+   "breaks_mean": 6.876,
+   "shards_mean": 6.876,
+   "hairline_time_mean": 34.73084999999997,
+   "yobi_rate": 0.929,
+   "yobi_phase_dist": {
+    "p3": 1858,
+    "None": 142
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.929,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.001,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "cf/no_purse/canon_script",
+    "group": "cf",
+    "location": "f5_belfry",
+    "policy": "canon_script",
+    "build": "steady_hands",
+    "options": {
+     "purse": false
+    },
+    "label": "Canon beat sheet, but Cassian never throws his purse"
+   }
+  },
+  "cf/no_purse/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 55.11644999999995,
+   "ttk_p50": 54.9,
+   "ttk_p90": 56.3,
+   "p3_time_mean": 8.22180000000002,
+   "p3_time_p90": 9.1,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 4.67,
+   "gilt_end_p10_win": 4.0,
+   "gilt_end_p50_win": 4.0,
+   "gilt_end_p90_win": 4.0,
+   "gilt_spent_mean": 25.33,
+   "gilt_end_hist": {
+    "4": 1866,
+    "12": 134
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 26.33575,
+   "tsugu_dmg_p90": 49.5,
+   "tsugu_hp_end_mean_win": 68.66425,
+   "party_dmg_mean": 64.1295,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 3.7045,
+   "breaks_mean": 6.001,
+   "shards_mean": 6.001,
+   "hairline_time_mean": 28.00194999999997,
+   "yobi_rate": 0.933,
+   "yobi_phase_dist": {
+    "p3": 1866,
+    "None": 134
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.933,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0005,
+   "purse_rate": 0.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "cf/no_purse/tactical",
+    "group": "cf",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands",
+    "options": {
+     "purse": false
+    },
+    "label": "Tactical, no purse"
+   }
+  },
+  "cf/no_yobitsugi/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 57.91255,
+   "ttk_p50": 58.0,
+   "ttk_p90": 59.0,
+   "p3_time_mean": 11.049149999999988,
+   "p3_time_p90": 12.0,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 29.0,
+   "gilt_end_p10_win": 29.0,
+   "gilt_end_p50_win": 29.0,
+   "gilt_end_p90_win": 29.0,
+   "gilt_spent_mean": 16.0,
+   "gilt_end_hist": {
+    "28": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 32.0155,
+   "tsugu_dmg_p90": 55.0,
+   "tsugu_hp_end_mean_win": 62.9845,
+   "party_dmg_mean": 80.9,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 3.9565,
+   "breaks_mean": 6.0,
+   "shards_mean": 6.0,
+   "hairline_time_mean": 31.77299999999996,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.9685,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0005,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "cf/no_yobitsugi/tactical",
+    "group": "cf",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands",
+    "options": {
+     "yobitsugi": false
+    },
+    "label": "Tactical, Yobitsugi never unlocks"
+   }
+  },
+  "cf/no_yobitsugi/canon_script": {
+   "runs": 2000,
+   "wins": 1998,
+   "win_rate": 0.999,
+   "win_ci95": [
+    0.9963609898107715,
+    0.9997257268239166
+   ],
+   "reasons": {
+    "silenced": 1998,
+    "tsugu_down": 2
+   },
+   "ttk_mean": 54.785535535535644,
+   "ttk_p50": 56.2,
+   "ttk_p90": 57.4,
+   "p3_time_mean": 14.26546546546548,
+   "p3_time_p90": 16.9,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 21.85085085085085,
+   "gilt_end_p10_win": 21.0,
+   "gilt_end_p50_win": 21.0,
+   "gilt_end_p90_win": 25.0,
+   "gilt_spent_mean": 23.146,
+   "gilt_end_hist": {
+    "20": 1573,
+    "24": 427
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 30.87125,
+   "tsugu_dmg_p90": 55.5,
+   "tsugu_hp_end_mean_win": 64.19769769769769,
+   "party_dmg_mean": 79.474,
+   "seals_dist": {
+    "2": 2,
+    "3": 1998
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 5.7865,
+   "binds_mean": 3.6145,
+   "breaks_mean": 5.7745,
+   "shards_mean": 5.7745,
+   "hairline_time_mean": 29.006049999999927,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.7875,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "cf/no_yobitsugi/canon_script",
+    "group": "cf",
+    "location": "f5_belfry",
+    "policy": "canon_script",
+    "build": "steady_hands",
+    "options": {
+     "yobitsugi": false
+    },
+    "label": "Canon beat sheet, Yobitsugi never unlocks"
+   }
+  },
+  "sens/decay_always/tactical": {
+   "runs": 2000,
+   "wins": 1999,
+   "win_rate": 0.9995,
+   "win_ci95": [
+    0.9971730649772383,
+    0.9999117345398496
+   ],
+   "reasons": {
+    "silenced": 1999,
+    "tsugu_down": 1
+   },
+   "ttk_mean": 52.10365182591303,
+   "ttk_p50": 51.8,
+   "ttk_p90": 53.1,
+   "p3_time_mean": 7.7335167583792055,
+   "p3_time_p90": 8.720000000000004,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 19.080040020010006,
+   "gilt_end_p10_win": 19.0,
+   "gilt_end_p50_win": 19.0,
+   "gilt_end_p90_win": 19.0,
+   "gilt_spent_mean": 25.913,
+   "gilt_end_hist": {
+    "16": 1983,
+    "28": 16,
+    "32": 1
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 24.2435,
+   "tsugu_dmg_p90": 46.5,
+   "tsugu_hp_end_mean_win": 70.79964982491245,
+   "party_dmg_mean": 58.45075,
+   "seals_dist": {
+    "2": 1,
+    "3": 1999
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.9995,
+   "binds_mean": 5.009,
+   "breaks_mean": 5.9995,
+   "shards_mean": 5.9995,
+   "hairline_time_mean": 39.41039999999999,
+   "yobi_rate": 0.9915,
+   "yobi_phase_dist": {
+    "p3": 1983,
+    "None": 17
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.9915,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "sens/decay_always/tactical",
+    "group": "sens",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands",
+    "options": {
+     "decay_mode": "always"
+    }
+   }
+  },
+  "sens/decay_always/brute": {
+   "runs": 2000,
+   "wins": 0,
+   "win_rate": 0.0,
+   "win_ci95": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "reasons": {
+    "unrung_hour": 1977,
+    "tsugu_down": 23
+   },
+   "ttk_mean": null,
+   "ttk_p50": null,
+   "ttk_p90": null,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 30,
+   "gilt_end_mean_win": null,
+   "gilt_end_p10_win": null,
+   "gilt_end_p50_win": null,
+   "gilt_end_p90_win": null,
+   "gilt_spent_mean": 42.803,
+   "gilt_end_hist": {
+    "0": 1494,
+    "4": 503,
+    "12": 3
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 34.46125,
+   "tsugu_dmg_p90": 64.05000000000007,
+   "tsugu_hp_end_mean_win": null,
+   "party_dmg_mean": 77.5765,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 4.571,
+   "seams_mean": 10.4845,
+   "binds_mean": 7.0935,
+   "breaks_mean": 5.789,
+   "shards_mean": 5.789,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0865,
+   "yobi_phase_dist": {
+    "None": 1827,
+    "p2": 173
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.0865,
+    "counting_lantern": 0.1735,
+    "pack_frame": 0.1735
+   },
+   "allies_down_mean": 0.0045,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "sens/decay_always/brute",
+    "group": "sens",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "steady_hands",
+    "options": {
+     "decay_mode": "always"
+    }
+   }
+  },
+  "sens/decay_always/miser": {
+   "runs": 2000,
+   "wins": 1731,
+   "win_rate": 0.8655,
+   "win_ci95": [
+    0.8498439543309021,
+    0.879754632703123
+   ],
+   "reasons": {
+    "silenced": 1731,
+    "tsugu_down": 269
+   },
+   "ttk_mean": 58.264586943962954,
+   "ttk_p50": 58.3,
+   "ttk_p90": 59.2,
+   "p3_time_mean": 12.5905257076834,
+   "p3_time_p90": 13.6,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 32.74003466204506,
+   "gilt_end_p10_win": 33.0,
+   "gilt_end_p50_win": 33.0,
+   "gilt_end_p90_win": 33.0,
+   "gilt_spent_mean": 11.055,
+   "gilt_end_hist": {
+    "20": 45,
+    "28": 131,
+    "32": 1686,
+    "36": 111,
+    "44": 27
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 60.39975,
+   "tsugu_dmg_p90": 97.5,
+   "tsugu_hp_end_mean_win": 41.106585788561524,
+   "party_dmg_mean": 132.3475,
+   "seals_dist": {
+    "0": 158,
+    "2": 111,
+    "3": 1731
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.7075,
+   "binds_mean": 6.411,
+   "breaks_mean": 5.754,
+   "shards_mean": 5.754,
+   "hairline_time_mean": 39.6281,
+   "yobi_rate": 0.0225,
+   "yobi_phase_dist": {
+    "None": 1955,
+    "p3": 45
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.0245,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0555,
+   "purse_rate": 0.9345,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "sens/decay_always/miser",
+    "group": "sens",
+    "location": "f5_belfry",
+    "policy": "miser",
+    "build": "steady_hands",
+    "options": {
+     "decay_mode": "always"
+    }
+   }
+  },
+  "sens/decay_always/reckless": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 46.546949999999946,
+   "ttk_p50": 45.2,
+   "ttk_p90": 52.8,
+   "p3_time_mean": 19.502950000000038,
+   "p3_time_p90": 25.9,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 4.712,
+   "gilt_end_p10_win": 1.0,
+   "gilt_end_p50_win": 5.0,
+   "gilt_end_p90_win": 9.0,
+   "gilt_spent_mean": 40.288,
+   "gilt_end_hist": {
+    "0": 447,
+    "4": 1250,
+    "8": 303
+   },
+   "tremors_mean": 1.45,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 26.69225,
+   "tsugu_dmg_p90": 52.05000000000007,
+   "tsugu_hp_end_mean_win": 68.30775,
+   "party_dmg_mean": 67.01975,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 1.072,
+   "seams_mean": 10.072,
+   "binds_mean": 5.2235,
+   "breaks_mean": 5.2235,
+   "shards_mean": 5.2235,
+   "hairline_time_mean": 41.95195000000011,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "sens/decay_always/reckless",
+    "group": "sens",
+    "location": "f5_belfry",
+    "policy": "reckless",
+    "build": "steady_hands",
+    "options": {
+     "decay_mode": "always"
+    }
+   }
+  },
+  "sens/no_ally_fracture/tactical": {
+   "runs": 2000,
+   "wins": 1977,
+   "win_rate": 0.9885,
+   "win_ci95": [
+    0.9828021470402394,
+    0.9923248290640597
+   ],
+   "reasons": {
+    "silenced": 1977,
+    "tsugu_down": 23
+   },
+   "ttk_mean": 57.23773394031351,
+   "ttk_p50": 57.2,
+   "ttk_p90": 57.9,
+   "p3_time_mean": 9.107435508345985,
+   "p3_time_p90": 9.4,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 19.080930703085482,
+   "gilt_end_p10_win": 19.0,
+   "gilt_end_p50_win": 19.0,
+   "gilt_end_p90_win": 19.0,
+   "gilt_spent_mean": 25.775,
+   "gilt_end_hist": {
+    "16": 1961,
+    "20": 12,
+    "24": 11,
+    "28": 16
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 44.0215,
+   "tsugu_dmg_p90": 71.5,
+   "tsugu_hp_end_mean_win": 51.63783510369246,
+   "party_dmg_mean": 102.5035,
+   "seals_dist": {
+    "0": 11,
+    "2": 12,
+    "3": 1977
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 3.9775,
+   "binds_mean": 5.087,
+   "breaks_mean": 4.9825,
+   "shards_mean": 4.9825,
+   "hairline_time_mean": 24.224800000000055,
+   "yobi_rate": 0.9865,
+   "yobi_phase_dist": {
+    "p3": 1973,
+    "None": 27
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.991,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0025,
+   "purse_rate": 0.9945,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "sens/no_ally_fracture/tactical",
+    "group": "sens",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands",
+    "options": {
+     "ally_fracture_scale": 0.0
+    }
+   }
+  },
+  "sens/no_ally_fracture/brute": {
+   "runs": 2000,
+   "wins": 0,
+   "win_rate": 0.0,
+   "win_ci95": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "reasons": {
+    "unrung_hour": 1668,
+    "tsugu_down": 332
+   },
+   "ttk_mean": null,
+   "ttk_p50": null,
+   "ttk_p90": null,
+   "p3_time_mean": null,
+   "p3_time_p90": null,
+   "gilt_start": 30,
+   "gilt_end_mean_win": null,
+   "gilt_end_p10_win": null,
+   "gilt_end_p50_win": null,
+   "gilt_end_p90_win": null,
+   "gilt_spent_mean": 27.398,
+   "gilt_end_hist": {
+    "12": 68,
+    "16": 1601,
+    "20": 314,
+    "28": 17
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 63.59525,
+   "tsugu_dmg_p90": 98.5,
+   "tsugu_hp_end_mean_win": null,
+   "party_dmg_mean": 158.64575,
+   "seals_dist": {
+    "0": 2000
+   },
+   "missed_seals_mean": 2.8495,
+   "seams_mean": 6.8495,
+   "binds_mean": 8.815,
+   "breaks_mean": 3.825,
+   "shards_mean": 3.825,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {
+    "counting_lantern": 0.8815,
+    "pack_frame": 0.8815
+   },
+   "allies_down_mean": 0.059,
+   "purse_rate": 0.9995,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "sens/no_ally_fracture/brute",
+    "group": "sens",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "steady_hands",
+    "options": {
+     "ally_fracture_scale": 0.0
+    }
+   }
+  },
+  "amend/pre_amendment/steady_hands/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 55.00024999999995,
+   "ttk_p50": 54.9,
+   "ttk_p90": 55.9,
+   "p3_time_mean": 8.060050000000027,
+   "p3_time_p90": 8.6,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 19.585,
+   "gilt_end_p10_win": 19.0,
+   "gilt_end_p50_win": 19.0,
+   "gilt_end_p90_win": 19.0,
+   "gilt_spent_mean": 25.415,
+   "gilt_end_hist": {
+    "16": 1883,
+    "28": 117
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 26.25325,
+   "tsugu_dmg_p90": 49.5,
+   "tsugu_hp_end_mean_win": 68.74675,
+   "party_dmg_mean": 63.64125,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 3.7695,
+   "breaks_mean": 6.0,
+   "shards_mean": 6.0,
+   "hairline_time_mean": 26.699749999999984,
+   "yobi_rate": 0.9415,
+   "yobi_phase_dist": {
+    "p3": 1883,
+    "None": 117
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.9415,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/pre_amendment/steady_hands/tactical",
+    "group": "amend",
+    "amendment": "pre_amendment",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "amend/pre_amendment/steady_hands/brute": {
+   "runs": 2000,
+   "wins": 1997,
+   "win_rate": 0.9985,
+   "win_ci95": [
+    0.9955988881009407,
+    0.9994897456513482
+   ],
+   "reasons": {
+    "silenced": 1997,
+    "tsugu_down": 3
+   },
+   "ttk_mean": 52.65237856785179,
+   "ttk_p50": 53.4,
+   "ttk_p90": 54.2,
+   "p3_time_mean": 17.160390585878787,
+   "p3_time_p90": 18.5,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 8.504256384576866,
+   "gilt_end_p10_win": 9.0,
+   "gilt_end_p50_win": 9.0,
+   "gilt_end_p90_win": 9.0,
+   "gilt_spent_mean": 36.485,
+   "gilt_end_hist": {
+    "0": 165,
+    "8": 1832,
+    "12": 2,
+    "20": 1
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 26.132,
+   "tsugu_dmg_p90": 50.5,
+   "tsugu_hp_end_mean_win": 68.97621432148222,
+   "party_dmg_mean": 55.37375,
+   "seals_dist": {
+    "0": 1,
+    "2": 2,
+    "3": 1997
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 8.915,
+   "binds_mean": 5.917,
+   "breaks_mean": 4.9155,
+   "shards_mean": 4.9155,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0825,
+   "yobi_phase_dist": {
+    "None": 1835,
+    "p2": 165
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.0825,
+    "counting_lantern": 0.1675,
+    "pack_frame": 0.1675
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/pre_amendment/steady_hands/brute",
+    "group": "amend",
+    "amendment": "pre_amendment",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "amend/pre_amendment/steady_hands/miser": {
+   "runs": 2000,
+   "wins": 1697,
+   "win_rate": 0.8485,
+   "win_ci95": [
+    0.8321192293513231,
+    0.8635445396811194
+   ],
+   "reasons": {
+    "silenced": 1697,
+    "tsugu_down": 303
+   },
+   "ttk_mean": 59.98014142604595,
+   "ttk_p50": 60.3,
+   "ttk_p90": 62.1,
+   "p3_time_mean": 11.373129051266986,
+   "p3_time_p90": 14.1,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 30.489687684148496,
+   "gilt_end_p10_win": 23.0,
+   "gilt_end_p50_win": 33.0,
+   "gilt_end_p90_win": 33.0,
+   "gilt_spent_mean": 12.83,
+   "gilt_end_hist": {
+    "20": 426,
+    "24": 11,
+    "28": 161,
+    "32": 1271,
+    "36": 103,
+    "44": 28
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 63.10125,
+   "tsugu_dmg_p90": 98.5,
+   "tsugu_hp_end_mean_win": 38.90895698291102,
+   "party_dmg_mean": 140.24775,
+   "seals_dist": {
+    "0": 188,
+    "1": 1,
+    "2": 114,
+    "3": 1697
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.66,
+   "binds_mean": 5.348,
+   "breaks_mean": 5.7155,
+   "shards_mean": 5.7155,
+   "hairline_time_mean": 28.098999999999936,
+   "yobi_rate": 0.219,
+   "yobi_phase_dist": {
+    "None": 1562,
+    "p3": 438
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.232,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.063,
+   "purse_rate": 0.92,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/pre_amendment/steady_hands/miser",
+    "group": "amend",
+    "amendment": "pre_amendment",
+    "location": "f5_belfry",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "amend/pre_amendment/steady_hands/reckless": {
+   "runs": 2000,
+   "wins": 1977,
+   "win_rate": 0.9885,
+   "win_ci95": [
+    0.9828021470402394,
+    0.9923248290640597
+   ],
+   "reasons": {
+    "silenced": 1977,
+    "tsugu_down": 23
+   },
+   "ttk_mean": 59.74446130500724,
+   "ttk_p50": 58.3,
+   "ttk_p90": 68.4,
+   "p3_time_mean": 16.453161355589287,
+   "p3_time_p90": 23.24000000000001,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 13.177035912999495,
+   "gilt_end_p10_win": 3.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 17.0,
+   "gilt_spent_mean": 31.755,
+   "gilt_end_hist": {
+    "0": 205,
+    "8": 7,
+    "12": 1158,
+    "16": 618,
+    "20": 12
+   },
+   "tremors_mean": 11.431,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 42.12125,
+   "tsugu_dmg_p90": 67.5,
+   "tsugu_hp_end_mean_win": 53.55589276681841,
+   "party_dmg_mean": 101.48325,
+   "seals_dist": {
+    "1": 8,
+    "2": 15,
+    "3": 1977
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 7.6825,
+   "binds_mean": 6.6645,
+   "breaks_mean": 5.0925,
+   "shards_mean": 5.0925,
+   "hairline_time_mean": 24.20800000000011,
+   "yobi_rate": 0.1025,
+   "yobi_phase_dist": {
+    "None": 1795,
+    "p2": 205
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.1025,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.003,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/pre_amendment/steady_hands/reckless",
+    "group": "amend",
+    "amendment": "pre_amendment",
+    "location": "f5_belfry",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "amend/pre_amendment/heavy_mallet/brute": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 42.145350000000036,
+   "ttk_p50": 42.1,
+   "ttk_p90": 42.7,
+   "p3_time_mean": 12.718849999999962,
+   "p3_time_p90": 13.2,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 13.0,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 32.0,
+   "gilt_end_hist": {
+    "12": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 14.03875,
+   "tsugu_dmg_p90": 32.5,
+   "tsugu_hp_end_mean_win": 80.96125,
+   "party_dmg_mean": 28.48975,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 8.0,
+   "binds_mean": 4.833,
+   "breaks_mean": 4.0,
+   "shards_mean": 4.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 11.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/pre_amendment/heavy_mallet/brute",
+    "group": "amend",
+    "amendment": "pre_amendment",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "heavy_mallet"
+   }
+  },
+  "amend/pre_amendment/canon_script": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 50.44499999999995,
+   "ttk_p50": 50.8,
+   "ttk_p90": 54.1,
+   "p3_time_mean": 9.626050000000001,
+   "p3_time_p90": 12.2,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 11.896,
+   "gilt_end_p10_win": 11.0,
+   "gilt_end_p50_win": 11.0,
+   "gilt_end_p90_win": 11.0,
+   "gilt_spent_mean": 33.104,
+   "gilt_end_hist": {
+    "8": 1872,
+    "24": 128
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 22.4625,
+   "tsugu_dmg_p90": 43.0,
+   "tsugu_hp_end_mean_win": 72.5375,
+   "party_dmg_mean": 56.228,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 5.936,
+   "binds_mean": 3.6295,
+   "breaks_mean": 5.508,
+   "shards_mean": 5.508,
+   "hairline_time_mean": 21.677499999999977,
+   "yobi_rate": 0.936,
+   "yobi_phase_dist": {
+    "p3": 1872,
+    "None": 128
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.936,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/pre_amendment/canon_script",
+    "group": "amend",
+    "amendment": "pre_amendment",
+    "location": "f5_belfry",
+    "policy": "canon_script",
+    "build": "steady_hands"
+   }
+  },
+  "amend/short_hour_instead/steady_hands/tactical": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 55.02629999999988,
+   "ttk_p50": 54.9,
+   "ttk_p90": 56.0,
+   "p3_time_mean": 8.142050000000017,
+   "p3_time_p90": 8.7,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 19.75,
+   "gilt_end_p10_win": 19.0,
+   "gilt_end_p50_win": 19.0,
+   "gilt_end_p90_win": 19.0,
+   "gilt_spent_mean": 25.25,
+   "gilt_end_hist": {
+    "16": 1850,
+    "28": 150
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 25.991,
+   "tsugu_dmg_p90": 49.5,
+   "tsugu_hp_end_mean_win": 69.009,
+   "party_dmg_mean": 63.8045,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 4.0,
+   "binds_mean": 3.754,
+   "breaks_mean": 6.0,
+   "shards_mean": 6.0,
+   "hairline_time_mean": 26.722999999999974,
+   "yobi_rate": 0.925,
+   "yobi_phase_dist": {
+    "p3": 1850,
+    "None": 150
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.925,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/short_hour_instead/steady_hands/tactical",
+    "group": "amend",
+    "amendment": "short_hour_instead",
+    "location": "f5_belfry",
+    "policy": "tactical",
+    "build": "steady_hands"
+   }
+  },
+  "amend/short_hour_instead/steady_hands/brute": {
+   "runs": 2000,
+   "wins": 1993,
+   "win_rate": 0.9965,
+   "win_ci95": [
+    0.992792712268253,
+    0.9983035899544378
+   ],
+   "reasons": {
+    "silenced": 1993,
+    "tsugu_down": 7
+   },
+   "ttk_mean": 52.53060712493731,
+   "ttk_p50": 53.4,
+   "ttk_p90": 54.2,
+   "p3_time_mean": 17.03828399397888,
+   "p3_time_p90": 18.5,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 8.427997992975413,
+   "gilt_end_p10_win": 9.0,
+   "gilt_end_p50_win": 9.0,
+   "gilt_end_p90_win": 9.0,
+   "gilt_spent_mean": 36.552,
+   "gilt_end_hist": {
+    "0": 190,
+    "8": 1803,
+    "12": 6,
+    "20": 1
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 25.7205,
+   "tsugu_dmg_p90": 49.0,
+   "tsugu_hp_end_mean_win": 69.54565980933266,
+   "party_dmg_mean": 56.335,
+   "seals_dist": {
+    "0": 1,
+    "2": 6,
+    "3": 1993
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 8.9005,
+   "binds_mean": 5.9045,
+   "breaks_mean": 4.901,
+   "shards_mean": 4.901,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.095,
+   "yobi_phase_dist": {
+    "None": 1810,
+    "p2": 190
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.095,
+    "counting_lantern": 0.189,
+    "pack_frame": 0.189
+   },
+   "allies_down_mean": 0.0005,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/short_hour_instead/steady_hands/brute",
+    "group": "amend",
+    "amendment": "short_hour_instead",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "steady_hands"
+   }
+  },
+  "amend/short_hour_instead/steady_hands/miser": {
+   "runs": 2000,
+   "wins": 1695,
+   "win_rate": 0.8475,
+   "win_ci95": [
+    0.8310788250186569,
+    0.8625887782489867
+   ],
+   "reasons": {
+    "silenced": 1695,
+    "tsugu_down": 305
+   },
+   "ttk_mean": 59.947610619468904,
+   "ttk_p50": 60.3,
+   "ttk_p90": 62.1,
+   "p3_time_mean": 11.350678466076744,
+   "p3_time_p90": 14.1,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 30.43952802359882,
+   "gilt_end_p10_win": 23.0,
+   "gilt_end_p50_win": 33.0,
+   "gilt_end_p90_win": 33.0,
+   "gilt_spent_mean": 12.843,
+   "gilt_end_hist": {
+    "20": 434,
+    "24": 7,
+    "28": 152,
+    "32": 1261,
+    "36": 110,
+    "44": 36
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 63.171,
+   "tsugu_dmg_p90": 98.55000000000007,
+   "tsugu_hp_end_mean_win": 38.783185840707965,
+   "party_dmg_mean": 140.4745,
+   "seals_dist": {
+    "0": 188,
+    "2": 117,
+    "3": 1695
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 2.6595,
+   "binds_mean": 5.362,
+   "breaks_mean": 5.717,
+   "shards_mean": 5.717,
+   "hairline_time_mean": 28.126450000000016,
+   "yobi_rate": 0.2205,
+   "yobi_phase_dist": {
+    "p3": 441,
+    "None": 1559
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.234,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.059,
+   "purse_rate": 0.924,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/short_hour_instead/steady_hands/miser",
+    "group": "amend",
+    "amendment": "short_hour_instead",
+    "location": "f5_belfry",
+    "policy": "miser",
+    "build": "steady_hands"
+   }
+  },
+  "amend/short_hour_instead/steady_hands/reckless": {
+   "runs": 2000,
+   "wins": 1695,
+   "win_rate": 0.8475,
+   "win_ci95": [
+    0.8310788250186569,
+    0.8625887782489867
+   ],
+   "reasons": {
+    "silenced": 1695,
+    "unrung_hour": 280,
+    "tsugu_down": 25
+   },
+   "ttk_mean": 58.542123893804884,
+   "ttk_p50": 58.1,
+   "ttk_p90": 59.2,
+   "p3_time_mean": 15.281356932153425,
+   "p3_time_p90": 19.0,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 13.096755162241887,
+   "gilt_end_p10_win": 3.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 17.0,
+   "gilt_spent_mean": 31.301,
+   "gilt_end_hist": {
+    "0": 229,
+    "4": 3,
+    "8": 3,
+    "12": 854,
+    "16": 896,
+    "20": 15
+   },
+   "tremors_mean": 11.449,
+   "tremor_rate": 1.0,
+   "tsugu_dmg_mean": 40.694,
+   "tsugu_dmg_p90": 67.5,
+   "tsugu_hp_end_mean_win": 56.071386430678466,
+   "party_dmg_mean": 98.3045,
+   "seals_dist": {
+    "0": 1,
+    "1": 14,
+    "2": 290,
+    "3": 1695
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 7.534,
+   "binds_mean": 6.67,
+   "breaks_mean": 4.9885,
+   "shards_mean": 4.9885,
+   "hairline_time_mean": 23.83840000000019,
+   "yobi_rate": 0.1165,
+   "yobi_phase_dist": {
+    "None": 1767,
+    "p2": 233
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.1165,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0015,
+   "purse_rate": 0.9995,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/short_hour_instead/steady_hands/reckless",
+    "group": "amend",
+    "amendment": "short_hour_instead",
+    "location": "f5_belfry",
+    "policy": "reckless",
+    "build": "steady_hands"
+   }
+  },
+  "amend/short_hour_instead/heavy_mallet/brute": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 42.16845000000003,
+   "ttk_p50": 42.2,
+   "ttk_p90": 42.8,
+   "p3_time_mean": 12.742149999999986,
+   "p3_time_p90": 13.2,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 13.0,
+   "gilt_end_p10_win": 13.0,
+   "gilt_end_p50_win": 13.0,
+   "gilt_end_p90_win": 13.0,
+   "gilt_spent_mean": 32.0,
+   "gilt_end_hist": {
+    "12": 2000
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 14.2315,
+   "tsugu_dmg_p90": 32.5,
+   "tsugu_hp_end_mean_win": 80.7685,
+   "party_dmg_mean": 28.58875,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 8.0,
+   "binds_mean": 4.8255,
+   "breaks_mean": 4.0,
+   "shards_mean": 4.0,
+   "hairline_time_mean": 0.0,
+   "yobi_rate": 0.0,
+   "yobi_phase_dist": {
+    "None": 2000
+   },
+   "item_break_rates": {},
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 100.0,
+   "power": 11.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/short_hour_instead/heavy_mallet/brute",
+    "group": "amend",
+    "amendment": "short_hour_instead",
+    "location": "f5_belfry",
+    "policy": "brute",
+    "build": "heavy_mallet"
+   }
+  },
+  "amend/short_hour_instead/canon_script": {
+   "runs": 2000,
+   "wins": 2000,
+   "win_rate": 1.0,
+   "win_ci95": [
+    0.9980828823994873,
+    1.0
+   ],
+   "reasons": {
+    "silenced": 2000
+   },
+   "ttk_mean": 50.26669999999991,
+   "ttk_p50": 50.4,
+   "ttk_p90": 53.9,
+   "p3_time_mean": 9.503649999999988,
+   "p3_time_p90": 12.1,
+   "gilt_start": 30,
+   "gilt_end_mean_win": 12.001,
+   "gilt_end_p10_win": 11.0,
+   "gilt_end_p50_win": 11.0,
+   "gilt_end_p90_win": 11.0,
+   "gilt_spent_mean": 32.999,
+   "gilt_end_hist": {
+    "8": 1857,
+    "24": 143
+   },
+   "tremors_mean": 0.0,
+   "tremor_rate": 0.0,
+   "tsugu_dmg_mean": 21.443,
+   "tsugu_dmg_p90": 40.0,
+   "tsugu_hp_end_mean_win": 73.557,
+   "party_dmg_mean": 55.1595,
+   "seals_dist": {
+    "3": 2000
+   },
+   "missed_seals_mean": 0.0,
+   "seams_mean": 5.9285,
+   "binds_mean": 3.646,
+   "breaks_mean": 5.4785,
+   "shards_mean": 5.4785,
+   "hairline_time_mean": 21.54325000000003,
+   "yobi_rate": 0.9285,
+   "yobi_phase_dist": {
+    "p3": 1857,
+    "None": 143
+   },
+   "item_break_rates": {
+    "assay_rapier": 0.9285,
+    "counting_lantern": 1.0,
+    "pack_frame": 1.0
+   },
+   "allies_down_mean": 0.0,
+   "purse_rate": 1.0,
+   "strain_cap": 120.0,
+   "power": 9.0,
+   "seam_cost": 4,
+   "scenario": {
+    "key": "amend/short_hour_instead/canon_script",
+    "group": "amend",
+    "amendment": "short_hour_instead",
+    "location": "f5_belfry",
+    "policy": "canon_script",
+    "build": "steady_hands"
+   }
+  }
+ }
+}

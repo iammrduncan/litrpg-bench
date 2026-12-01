@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="460" height="680" viewBox="0 0 460 680">
+<title>Skill card — Urushi Bind</title>
+<desc></desc>
+<defs>
+  <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6dc8e"/><stop offset="0.45" stop-color="#d6a94a"/>
+    <stop offset="0.7" stop-color="#8f6420"/><stop offset="1" stop-color="#f6dc8e"/>
+  </linearGradient>
+  <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2c4"/><stop offset="0.5" stop-color="#d6a94a"/><stop offset="1" stop-color="#8f6420"/>
+  </linearGradient>
+  <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8f6420"/><stop offset="0.5" stop-color="#f6dc8e"/><stop offset="1" stop-color="#8f6420"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="glowSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/>
+  </filter>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.2  0 0 0 0.22 0"/>
+  </filter>
+  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#000"/></pattern>
+  <pattern id="dotsFine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.95" fill="#000"/></pattern>
+  <pattern id="dotsGold" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.2" fill="#d6a94a" opacity="0.5"/></pattern>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="1.4"/></pattern>
+  <pattern id="hatchLight" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#000" stroke-width="0.8"/></pattern>
+  <pattern id="crossHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V7M0 0H7" stroke="#000" stroke-width="1.1"/></pattern>
+  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#ffffff" opacity="0.035"/></pattern>
+  <pattern id="seigaiha" width="48" height="24" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d6a94a" stroke-width="1.6" opacity="0.5">
+      <circle cx="24" cy="24" r="22"/><circle cx="0" cy="12" r="22"/><circle cx="48" cy="12" r="22"/><circle cx="24" cy="24" r="16"/><circle cx="0" cy="12" r="16"/><circle cx="48" cy="12" r="16"/><circle cx="24" cy="24" r="10"/><circle cx="0" cy="12" r="10"/><circle cx="48" cy="12" r="10"/><circle cx="24" cy="24" r="4"/><circle cx="0" cy="12" r="4"/><circle cx="48" cy="12" r="4"/>
+    </g>
+  </pattern>
+  <pattern id="asanoha" width="40" height="69.28" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d6a94a" stroke-width="1" opacity="0.6">
+      <path d="M0 0 L20 34.64 L40 0 M0 69.28 L20 34.64 L40 69.28 M20 0 V69.28 M0 34.64 H40 M0 0 L40 69.28 M40 0 L0 69.28"/>
+    </g>
+  </pattern>
+  <linearGradient id="lacquerPanel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1c1512" stop-opacity="0.96"/><stop offset="0.55" stop-color="#110d0b" stop-opacity="0.95"/><stop offset="1" stop-color="#0b0807" stop-opacity="0.97"/>
+  </linearGradient>
+  <linearGradient id="copperBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b48a"/><stop offset="0.5" stop-color="#b8693a"/><stop offset="1" stop-color="#6e3416"/></linearGradient>
+  <linearGradient id="bronzeBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d39a"/><stop offset="0.5" stop-color="#a8773a"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
+  <linearGradient id="silverBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a8b3c2"/><stop offset="1" stop-color="#56606e"/></linearGradient>
+  <linearGradient id="unratedBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b847a"/><stop offset="1" stop-color="#3b3630"/></linearGradient>
+  <linearGradient id="barJade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6e5c"/><stop offset="1" stop-color="#8fe3c9"/></linearGradient>
+  <linearGradient id="barVerm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9e2a18"/><stop offset="1" stop-color="#ff7a55"/></linearGradient>
+  <linearGradient id="barGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6420"/><stop offset="1" stop-color="#f6dc8e"/></linearGradient>
+  <linearGradient id="barIndigo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3d6a"/><stop offset="1" stop-color="#5f78b8"/></linearGradient>
+  <radialGradient id="emblemBg" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#3a2a1a"/><stop offset="1" stop-color="#0d0a08"/></radialGradient><radialGradient id="bdGrad" cx="0.5" cy="0.35" r="0.85"><stop offset="0" stop-color="#26324f"/><stop offset="0.55" stop-color="#121524"/><stop offset="1" stop-color="#07070b"/></radialGradient></defs>
+
+<rect width="460" height="680" fill="url(#bdGrad)"/>
+    <g id="wf9">
+    <rect x="14" y="14" width="432" height="652" rx="24" fill="none" stroke="#de4a2c" stroke-width="10" opacity="0.275" filter="url(#glowSoft)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="url(#lacquerPanel)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="url(#scan)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="none" stroke="url(#goldEdge)" stroke-width="2"/>
+    <rect x="29" y="29" width="402" height="622" rx="12" fill="none" stroke="#d6a94a" stroke-width="0.8" opacity="0.45"/>
+    <path d="M68 34 L34 34 L34 68" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="40" cy="40" r="2.4" fill="#f6dc8e"/><path d="M392 34 L426 34 L426 68" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="420" cy="40" r="2.4" fill="#f6dc8e"/><path d="M68 646 L34 646 L34 612" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="40" cy="640" r="2.4" fill="#f6dc8e"/><path d="M392 646 L426 646 L426 612" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="420" cy="640" r="2.4" fill="#f6dc8e"/>
+    <g clip-path="url(#wf9c)" opacity="0.85"><path d="M322 21 L333.08 28.7 L346 34.04 L352.74 47.32 L364.63 53.98 L377.47 59.42 L383.88 73.13 L394.17 81.84 L405.4 89.36 L420.37 92.05 L430.27 101.28 L439 112" fill="none" stroke="#2a1410" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M405.4 89.36 L409.17 97.26 L409.11 105.41 L410.03 113.49 L408.04 121.76 L407.89 129.91" fill="none" stroke="#2a1410" stroke-width="3.49" stroke-linejoin="round" stroke-linecap="round"/><path d="M322 21 L333.08 28.7 L346 34.04 L352.74 47.32 L364.63 53.98 L377.47 59.42 L383.88 73.13 L394.17 81.84 L405.4 89.36 L420.37 92.05 L430.27 101.28 L439 112" fill="none" stroke="url(#goldGrad)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M405.4 89.36 L409.17 97.26 L409.11 105.41 L410.03 113.49 L408.04 121.76 L407.89 129.91" fill="none" stroke="url(#goldGrad)" stroke-width="0.99" stroke-linejoin="round" stroke-linecap="round"/><path d="M322 21 L333.08 28.7 L346 34.04 L352.74 47.32 L364.63 53.98 L377.47 59.42 L383.88 73.13 L394.17 81.84 L405.4 89.36 L420.37 92.05 L430.27 101.28 L439 112" fill="none" stroke="#f6dc8e" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/><path d="M405.4 89.36 L409.17 97.26 L409.11 105.41 L410.03 113.49 L408.04 121.76 L407.89 129.91" fill="none" stroke="#f6dc8e" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/></g>
+    <clipPath id="wf9c"><rect x="20" y="20" width="420" height="640" rx="18"/></clipPath>
+  </g><clipPath id="ew10"><rect x="44" y="50" width="372" height="250" rx="10"/></clipPath>
+    <g clip-path="url(#ew10)"><rect x="44" y="50" width="372" height="250" fill="url(#emblemBg)"/>
+    <rect x="44" y="50" width="372" height="250" fill="url(#seigaiha)" opacity="0.25"/>
+    <circle cx="230" cy="175" r="90" fill="#de4a2c" opacity="0.16" filter="url(#glowSoft)"/>
+    <g transform="translate(230 164) scale(3.1)" stroke-linecap="round">
+      <path d="M-30 -22 C-10 -8 10 -8 30 -22 M-28 -22 C-22 0 -26 10 -24 22 M0 -14 C2 4 -2 14 0 28 M28 -22 C22 0 26 12 22 20 M-26 4 C-10 12 10 12 26 4" fill="none" stroke="#5a1f14" stroke-width="5"/>
+      <path d="M-30 -22 C-10 -8 10 -8 30 -22 M-28 -22 C-22 0 -26 10 -24 22 M0 -14 C2 4 -2 14 0 28 M28 -22 C22 0 26 12 22 20 M-26 4 C-10 12 10 12 26 4" fill="none" stroke="#de4a2c" stroke-width="2.4"/>
+      <path d="M-24 22 C-28 30 -20 32 -21 26 Z M0 28 C-4 37 5 37 2 30 Z M22 20 C18 28 27 29 24 22 Z" fill="#de4a2c" stroke="#5a1f14" stroke-width="1"/></g><circle cx="234.31" cy="182.49" r="1.33" fill="#f6dc8e" opacity="0.82"/><circle cx="244.14" cy="70.01" r="1.24" fill="#f6dc8e" opacity="0.6"/><circle cx="222.58" cy="260.88" r="1.1" fill="#f6dc8e" opacity="0.73"/><circle cx="103.82" cy="94.63" r="0.93" fill="#f6dc8e" opacity="0.56"/><circle cx="260.69" cy="81.87" r="1.32" fill="#f6dc8e" opacity="0.59"/><circle cx="358.06" cy="251.35" r="1.52" fill="#f6dc8e" opacity="0.7"/><circle cx="137.62" cy="64.06" r="1.49" fill="#f6dc8e" opacity="0.52"/><circle cx="98.51" cy="235.89" r="1.02" fill="#f6dc8e" opacity="0.67"/><circle cx="358.53" cy="85.8" r="1.62" fill="#f6dc8e" opacity="0.57"/><circle cx="53.45" cy="69.18" r="1.61" fill="#f6dc8e" opacity="0.64"/><path d="M138.68 175.5 L150.52 175.5 M144.6 169.58 L144.6 181.43" stroke="#f6dc8e" stroke-width="0.67" opacity="0.9"/><circle cx="144.6" cy="175.5" r="1.48" fill="#f6dc8e" opacity="0.71"/><circle cx="60.78" cy="161.13" r="1.36" fill="#f6dc8e" opacity="0.59"/><circle cx="217.42" cy="138.23" r="0.66" fill="#f6dc8e" opacity="0.59"/><circle cx="326.52" cy="125.1" r="1.27" fill="#f6dc8e" opacity="0.81"/><circle cx="103.58" cy="79.64" r="1.36" fill="#f6dc8e" opacity="0.43"/><circle cx="181.33" cy="144.4" r="1.72" fill="#f6dc8e" opacity="0.7"/><circle cx="196.85" cy="279.69" r="1.3" fill="#f6dc8e" opacity="0.53"/><circle cx="235.4" cy="52.15" r="1.66" fill="#f6dc8e" opacity="0.58"/><circle cx="89.94" cy="69.94" r="1.49" fill="#f6dc8e" opacity="0.64"/><circle cx="82.45" cy="189.92" r="1.35" fill="#f6dc8e" opacity="0.88"/><circle cx="266.53" cy="200.94" r="1.29" fill="#f6dc8e" opacity="0.41"/><circle cx="286.45" cy="212.7" r="1.79" fill="#f6dc8e" opacity="0.43"/><circle cx="95.15" cy="211.73" r="1.77" fill="#f6dc8e" opacity="0.86"/><path d="M178.53 240.17 L189.61 240.17 M184.07 234.63 L184.07 245.71" stroke="#f6dc8e" stroke-width="0.62" opacity="0.9"/><circle cx="184.07" cy="240.17" r="1.38" fill="#f6dc8e" opacity="0.51"/><circle cx="291.01" cy="173.1" r="1.35" fill="#f6dc8e" opacity="0.75"/><circle cx="161.15" cy="73" r="1.26" fill="#f6dc8e" opacity="0.46"/></g>
+    <rect x="44" y="50" width="372" height="250" rx="10" fill="none" stroke="#d6a94a" stroke-opacity="0.6"/><text x="44" y="327.12" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="3" fill="#de4a2c" data-fit="44 318 200 16">ACTIVE ART</text><text x="416" y="326.36" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11" letter-spacing="1" text-anchor="end" fill="#8c8170" data-fit="196 318 220 16">ISHIYAMA TSUGU · MENDER</text><text x="44" y="363.84" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="34" font-weight="bold" fill="url(#goldText)" data-fit="44 338 372 44">Urushi Bind</text><rect x="44" y="392" width="96" height="26" rx="13" fill="none" fill-opacity="0" stroke="#de4a2c" stroke-width="1.5"/>
+    <rect x="44" y="392" width="96" height="26" rx="13" fill="#de4a2c" opacity="0.12"/>
+    <text x="92" y="407.6" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="10" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#de4a2c" data-fit="52 395 80 20">+25 STRAIN</text><rect x="148" y="392" width="88.60000000000001" height="26" rx="13" fill="none" fill-opacity="0" stroke="#4fb39a" stroke-width="1.5"/>
+    <rect x="148" y="392" width="88.60000000000001" height="26" rx="13" fill="#4fb39a" opacity="0.12"/>
+    <text x="192.3" y="407.73" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="10.5" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#4fb39a" data-fit="156 395 72.6 20">ROOT 2.5s</text><rect x="244.60000000000002" y="392" width="64" height="26" rx="13" fill="none" fill-opacity="0" stroke="#5f78b8" stroke-width="1.5"/>
+    <rect x="244.60000000000002" y="392" width="64" height="26" rx="13" fill="#5f78b8" opacity="0.12"/>
+    <text x="276.6" y="407.86" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#5f78b8" data-fit="252.6 395 48 20">CD 8s</text><rect x="44" y="431.4" width="372" height="1.2" fill="url(#goldEdge)" opacity="0.6"/><text x="44" y="457.4" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#efe3c8" data-fit="44 446 372 104">Lacquer snare: roots the target for 2.5s. +25</text>
+<text x="44" y="478.1" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="15" fill="#efe3c8" data-fit="44 446 372 104">Strain. Opens at Copper tier.</text><rect x="44" y="556" width="372" height="56" rx="8" fill="#000" opacity="0.35"/><text x="56" y="579.93" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" fill="#f3e3b0" data-fit="56 562 348 46">“Raw lacquer cures in damp and dark. So does a</text>
+<text x="56" y="596.83" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" fill="#f3e3b0" data-fit="56 562 348 46">trap.”</text><text x="230" y="633.12" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="1" text-anchor="middle" fill="#a9b8e0" data-fit="44 624 372 18">Unlocks at Copper tier</text>
+</svg>

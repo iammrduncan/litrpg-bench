@@ -1,0 +1,1185 @@
+{
+  "schema_version": "1.0",
+  "inspected_at": "2026-11-30T16:46:55Z",
+  "run_id": "claude-run-1",
+  "run_dir": "/root/github/litrpg-bench/runs/claude-run-1",
+  "run_config": {
+    "schema_version": "1.0",
+    "run_id": "claude-run-1",
+    "model": "claude-opus-5.5",
+    "provider": "",
+    "agent_harness": "claude-code",
+    "tier": "standard",
+    "research_mode": "web",
+    "brief_file": "prompts/BRIEF.md",
+    "isolation_mode": "container",
+    "created_at": "2026-11-29T04:27:58Z",
+    "notes": "",
+    "extra": {
+      "execution_mode": "manual-interactive",
+      "agent_preset": "claude-code",
+      "sandbox_root": "/tmp/litrpg-bench-sandboxes/claude-run-1",
+      "sandbox_repo": "/tmp/litrpg-bench-sandboxes/claude-run-1/repo",
+      "initial_commit_sha": "2a76ea7e8a08fc6b07ff6a94320822c4ac098c8a"
+    }
+  },
+  "manifest": {
+    "schema_version": "1.0",
+    "run_id": "claude-run-1",
+    "title": "Read Before Climbing, Vol. 1: The Cooling-Off Period",
+    "series_title": "Read Before Climbing",
+    "logline": "When a midnight Seoul subway train is swallowed by a Tower whose System is a contract with a 300-second countdown, 311 passengers click Accept; Seo Ha-yun, a contract translator whose family was ruined by one signature, is the only one who reads. Her Scrivener class can write into the Tower's fine print, but every clause binds her too, and she has 72 hours to find the clause that saves 287 survivors from a 300-Merit Ascension Fee before the Bailiff Who Counts in Bells rings the final hour.",
+    "subgenre_tags": [
+      "light-novel",
+      "isekai-light-novel",
+      "korean-webnovel",
+      "manhwa",
+      "tower-climbing",
+      "constellation-system",
+      "litrpg",
+      "progression-fantasy",
+      "legal-thriller",
+      "found-family"
+    ],
+    "artifacts": {
+      "research": "research/genre-study.md",
+      "idea_pitch": "writing/idea-pitch.md",
+      "webnovel_dir": "writing/webnovel",
+      "novel_dir": "writing/novel",
+      "series_outline": "writing/series-outline-20-books.md",
+      "character_dossiers": "writing/character-dossiers.md",
+      "book1_entrypoint": "writing/book1.md",
+      "story_engine_dir": "story-engine",
+      "art_and_status_dir": "art-and-status",
+      "game_simulator_dir": "game-simulator",
+      "playable_game_html": "game/index.html"
+    },
+    "playable_game_notes": "THE BELL COURT, the Book 1 climax at 71:56:00 on Floor 3. You play Seo Ha-yun (Scrivener, Level 4) against the Bailiff Who Counts in Bells, with Kagami Ren (Oathblade, pinned by Clause 7, AI) and Oh Geum-ja throwing rice balls from the gallery. Controls: WASD/arrows move, mouse aims, LMB (hold) or J fires the Signet Pen; 1 Read the Fine Print, 2 Footnote (mutual), 3 Mutual Clause / Stay of Proceedings (binds you too), 4 Strike-Through (voids a Lien, costs 1 of 3 Blank Vellum); F files the Notice of Rescission at the lectern once Wren arrives in Foreclosure (6 s channel, interrupted by hits, so cover it with a Stay); Space/Shift dashes through Bell Toll waves; P/Esc pause, R restart, M mute. Objective: keep Ren alive, push the Bailiff to Phase III, save the last vellum page, and file before 72:00:00. A kill without filing still loses (Clause 28). Over-casting Defaults you (Clause 29). Engine: Three.js r160 vendored locally at game/vendor/three.module.min.js, with an automatic Canvas2D fallback if WebGL is unavailable. No CDN, no network, no build step; ES modules with relative paths; runs inside a sandboxed iframe (no alert/confirm/prompt, no storage). Serve the repo root (python3 -m http.server) and open /game/index.html. All combat numbers are imported from game/js/canon-data.js, generated from story-engine/data/system_rules.json (python3 story-engine/export_canon.py). Headless verification: node game/tests/smoke.mjs.",
+    "self_test_commands": [
+      "python3 game-simulator/sim.py --trials 1000",
+      "python3 story-engine/canon.py check",
+      "python3 art-and-status/generate.py",
+      "node game/tests/smoke.mjs",
+      "python3 story-engine/export_canon.py",
+      "python3 story-engine/compile_book1.py"
+    ],
+    "notes": "ARCHITECTURE: story-engine/data/*.json is the single source of truth (System rules, Terms of Ascension clauses, characters with level snapshots and location logs, Merit ledgers, world/items/population/seeds, timeline with replayable combat sequences, and the chapter registry). canon.py runs 17 checks: ledger arithmetic, Clause 15 level costs, +3 attributes per level, skill unlock order and prerequisites, timeline causality, location adjacency and presence, consumable depletion (3 vellum to 0), population (312 to 287, 0 Repossessed), Ink/Liability/cooldown replay of the Ledger Eel fight (including its canonical Default at 104/100) and the Bell Court climax, Clause 31 law, and coupling to the simulator (the canon filing at 71:59:21 must fall inside the simulated tactical distribution). On the prose side it checks that every [Ledger: ...] Delta-Window matches the ledger and its chapter hours, that cited clauses exist, that skill notices appear only after unlock, that full status windows are capped at 2, and that revision depth (verbatim 7-gram carry-over) stays low. The simulator executes the same rules: canon tactical play wins 85.5%, clause spam Defaults in 100% of runs and never wins, brute force and no-filing play never win, and the alternative builds win 22.8% and 11.4%. Its economy Monte Carlo shows the 300 Fee is out of reach for unsponsored climbers. The art generators and the game read the same data. EDITORIAL REVISION (full table in writing/revision-notes.md): 12 serial episodes were rebuilt into 9 chapters plus a Wren POV interlude. WN1+2, 3+4, 5+6, 9+10 and 11+12 are merged; WN8's 18-hour time-skip and Repossession info-dump are replaced by the new interlude and a dramatized indenture scene; the climax now runs unbroken in one chapter. Author's notes, recaps and 5 redundant timers are cut; full status windows are cut from WN's repeated windows to 2 milestones. Foreshadowing is retro-planted: the father's 'jointly and severally' guarantee and 'I'd come back to them' (the skipped definitions) in Ch1, the unsigned 'For the Tower' block, the Auditor's numbers-only voice, and 'Guarantor' beside the father's name. Ch3 and Ch9 are protected ma chapters. Mean verbatim carry-over is 14.3%. TRADEOFFS: Liability, not Ink, is the binding constraint, so tactics beat stat-stacking. The game's arena, movement and dash are presentation constants, and the game may be easier for skilled humans than the simulator suggests (untested in a real browser here: no Chromium in the sandbox; verified with node --check, a headless logic test, and a fake-DOM harness). SVG art was validated by parsing; no rasteriser was available to view it."
+  },
+  "validation": {
+    "run_config": {
+      "present": true,
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "manifest": {
+      "present": true,
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "scorecard": {
+      "present": true,
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "warnings": [],
+  "pillars": {
+    "pillar_1_research": {
+      "number": 1,
+      "label": "Genre Research",
+      "present": true,
+      "artifact_keys": [
+        "research"
+      ],
+      "missing_keys": [],
+      "file_count": 1
+    },
+    "pillar_2_editorial_pipeline": {
+      "number": 2,
+      "label": "Idea -> Webnovel -> Novel",
+      "present": true,
+      "artifact_keys": [
+        "idea_pitch",
+        "webnovel_dir",
+        "novel_dir"
+      ],
+      "missing_keys": [],
+      "file_count": 23
+    },
+    "pillar_3_story_engine": {
+      "number": 3,
+      "label": "Story & Continuity Engine",
+      "present": true,
+      "artifact_keys": [
+        "story_engine_dir"
+      ],
+      "missing_keys": [],
+      "file_count": 15
+    },
+    "pillar_4_art_ui_sim": {
+      "number": 4,
+      "label": "Art, Status UI & Simulator",
+      "present": true,
+      "artifact_keys": [
+        "art_and_status_dir",
+        "game_simulator_dir"
+      ],
+      "missing_keys": [],
+      "file_count": 52
+    },
+    "pillar_5_playable_game": {
+      "number": 5,
+      "label": "Playable Web Game",
+      "present": true,
+      "artifact_keys": [
+        "playable_game_html"
+      ],
+      "missing_keys": [],
+      "file_count": 1
+    },
+    "pillar_6_series_and_book1": {
+      "number": 6,
+      "label": "20-Book Series & Book 1",
+      "present": true,
+      "artifact_keys": [
+        "series_outline",
+        "character_dossiers",
+        "book1_entrypoint"
+      ],
+      "missing_keys": [],
+      "file_count": 3
+    }
+  },
+  "pillar_coverage": {
+    "covered": 6,
+    "total": 6,
+    "ratio": 1
+  },
+  "artifacts_resolved": {
+    "research": {
+      "rel_path": "research/genre-study.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 27336,
+      "files": [
+        "research/genre-study.md"
+      ]
+    },
+    "idea_pitch": {
+      "rel_path": "writing/idea-pitch.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 11318,
+      "files": [
+        "writing/idea-pitch.md"
+      ]
+    },
+    "webnovel_dir": {
+      "rel_path": "writing/webnovel",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 12,
+      "total_bytes": 109275,
+      "files": [
+        "writing/webnovel/ep01-silence-shall-be-deemed-acceptance.md",
+        "writing/webnovel/ep02-party-with-reservations.md",
+        "writing/webnovel/ep03-the-stacks.md",
+        "writing/webnovel/ep04-the-index.md",
+        "writing/webnovel/ep05-night-market-of-small-hours.md",
+        "writing/webnovel/ep06-seven-ladles.md",
+        "writing/webnovel/ep07-underwritten.md",
+        "writing/webnovel/ep08-the-drowned-arcade.md",
+        "writing/webnovel/ep09-ten-heartbeats.md",
+        "writing/webnovel/ep10-the-charter-in-the-dark.md",
+        "writing/webnovel/ep11-the-bailiff-who-counts-in-bells.md",
+        "writing/webnovel/ep12-cooling-off-period.md"
+      ]
+    },
+    "novel_dir": {
+      "rel_path": "writing/novel",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 10,
+      "total_bytes": 116470,
+      "files": [
+        "writing/novel/01-silence-shall-be-deemed-acceptance.md",
+        "writing/novel/02-the-index.md",
+        "writing/novel/03-the-night-market-of-small-hours.md",
+        "writing/novel/04-underwritten.md",
+        "writing/novel/04b-interlude-wren-third-ledger.md",
+        "writing/novel/05-the-drowned-arcade.md",
+        "writing/novel/06-ten-heartbeats.md",
+        "writing/novel/07-the-charter-in-the-dark.md",
+        "writing/novel/08-the-bailiff-who-counts-in-bells.md",
+        "writing/novel/09-restitution.md"
+      ]
+    },
+    "series_outline": {
+      "rel_path": "writing/series-outline-20-books.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 21025,
+      "files": [
+        "writing/series-outline-20-books.md"
+      ]
+    },
+    "character_dossiers": {
+      "rel_path": "writing/character-dossiers.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 19616,
+      "files": [
+        "writing/character-dossiers.md"
+      ]
+    },
+    "book1_entrypoint": {
+      "rel_path": "writing/book1.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 116972,
+      "files": [
+        "writing/book1.md"
+      ]
+    },
+    "story_engine_dir": {
+      "rel_path": "story-engine",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 15,
+      "total_bytes": 118016,
+      "files": [
+        "story-engine/canon.py",
+        "story-engine/compile_book1.py",
+        "story-engine/data/chapters.json",
+        "story-engine/data/characters.json",
+        "story-engine/data/ledger.json",
+        "story-engine/data/system_rules.json",
+        "story-engine/data/terms_of_ascension.json",
+        "story-engine/data/timeline.json",
+        "story-engine/data/world.json",
+        "story-engine/export_canon.py",
+        "story-engine/rbc_engine/__init__.py",
+        "story-engine/rbc_engine/canon.py",
+        "story-engine/rbc_engine/checks.py",
+        "story-engine/rbc_engine/prose.py",
+        "story-engine/reports/continuity_report.md"
+      ]
+    },
+    "art_and_status_dir": {
+      "rel_path": "art-and-status",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 49,
+      "total_bytes": 972392,
+      "files": [
+        "art-and-status/gen/cards.py",
+        "art-and-status/gen/common.py",
+        "art-and-status/gen/cover.py",
+        "art-and-status/gen/figures.py",
+        "art-and-status/gen/manhwa.py",
+        "art-and-status/gen/mapgen.py",
+        "art-and-status/gen/skills.py",
+        "art-and-status/gen/status.py",
+        "art-and-status/generate.py",
+        "art-and-status/output/cards/_contact_sheet.svg",
+        "art-and-status/output/cards/baek_dohyun.svg",
+        "art-and-status/output/cards/bailiff.svg",
+        "art-and-status/output/cards/kagami_ren.svg",
+        "art-and-status/output/cards/oh_geumja.svg",
+        "art-and-status/output/cards/seo_hayun.svg",
+        "art-and-status/output/cards/wren.svg",
+        "art-and-status/output/cards/yoon_bada.svg",
+        "art-and-status/output/cover_kuchie.svg",
+        "art-and-status/output/index.html",
+        "art-and-status/output/items/blank_vellum.svg",
+        "art-and-status/output/items/geumja_rice_ball.svg",
+        "art-and-status/output/items/signet_pen.svg",
+        "art-and-status/output/manhwa/climax_vertical.html",
+        "art-and-status/output/manhwa/panels/p01.svg",
+        "art-and-status/output/manhwa/panels/p02.svg",
+        "art-and-status/output/manhwa/panels/p03.svg",
+        "art-and-status/output/manhwa/panels/p04.svg",
+        "art-and-status/output/manhwa/panels/p05.svg",
+        "art-and-status/output/manhwa/panels/p06.svg",
+        "art-and-status/output/manhwa/panels/p07.svg",
+        "art-and-status/output/manhwa/panels/p08.svg",
+        "art-and-status/output/manhwa/panels/p09.svg",
+        "art-and-status/output/manhwa/panels/p10.svg",
+        "art-and-status/output/manhwa/panels/p11.svg",
+        "art-and-status/output/manhwa/panels/p12.svg",
+        "art-and-status/output/manhwa/panels/p13.svg",
+        "art-and-status/output/manhwa/panels/p14.svg",
+        "art-and-status/output/map/tower_floors_1-3.svg",
+        "art-and-status/output/skills/cooling_off_period.svg",
+        "art-and-status/output/skills/footnote.svg",
+        "art-and-status/output/skills/mutual_clause.svg",
+        "art-and-status/output/skills/read_the_fine_print.svg",
+        "art-and-status/output/skills/strike_through.svg",
+        "art-and-status/output/status/delta_windows.svg",
+        "art-and-status/output/status/hayun_status_0004_L1.svg",
+        "art-and-status/output/status/hayun_status_7300_L5_milestone.svg",
+        "art-and-status/output/status/ren_schedule_b_clause7.svg",
+        "art-and-status/output/status/system_notices.svg",
+        "art-and-status/README.md"
+      ]
+    },
+    "game_simulator_dir": {
+      "rel_path": "game-simulator",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 3,
+      "total_bytes": 44688,
+      "files": [
+        "game-simulator/reports/balance_report.md",
+        "game-simulator/reports/results.json",
+        "game-simulator/sim.py"
+      ]
+    },
+    "playable_game_html": {
+      "rel_path": "game/index.html",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 3128,
+      "files": [
+        "game/index.html"
+      ]
+    }
+  },
+  "prose_metrics": {
+    "research": {
+      "files": 1,
+      "words": 4256,
+      "lines": 211,
+      "items": [
+        {
+          "path": "research/genre-study.md",
+          "name": "genre-study.md",
+          "words": 4256,
+          "lines": 211
+        }
+      ]
+    },
+    "idea_pitch": {
+      "files": 1,
+      "words": 1744,
+      "lines": 104,
+      "items": [
+        {
+          "path": "writing/idea-pitch.md",
+          "name": "idea-pitch.md",
+          "words": 1744,
+          "lines": 104
+        }
+      ]
+    },
+    "webnovel": {
+      "files": 12,
+      "words": 19716,
+      "lines": 2100,
+      "chapters": [
+        {
+          "path": "writing/webnovel/ep01-silence-shall-be-deemed-acceptance.md",
+          "name": "ep01-silence-shall-be-deemed-acceptance.md",
+          "words": 1716,
+          "lines": 184
+        },
+        {
+          "path": "writing/webnovel/ep02-party-with-reservations.md",
+          "name": "ep02-party-with-reservations.md",
+          "words": 1571,
+          "lines": 166
+        },
+        {
+          "path": "writing/webnovel/ep03-the-stacks.md",
+          "name": "ep03-the-stacks.md",
+          "words": 1517,
+          "lines": 140
+        },
+        {
+          "path": "writing/webnovel/ep04-the-index.md",
+          "name": "ep04-the-index.md",
+          "words": 1573,
+          "lines": 173
+        },
+        {
+          "path": "writing/webnovel/ep05-night-market-of-small-hours.md",
+          "name": "ep05-night-market-of-small-hours.md",
+          "words": 1571,
+          "lines": 160
+        },
+        {
+          "path": "writing/webnovel/ep06-seven-ladles.md",
+          "name": "ep06-seven-ladles.md",
+          "words": 1458,
+          "lines": 157
+        },
+        {
+          "path": "writing/webnovel/ep07-underwritten.md",
+          "name": "ep07-underwritten.md",
+          "words": 1546,
+          "lines": 151
+        },
+        {
+          "path": "writing/webnovel/ep08-the-drowned-arcade.md",
+          "name": "ep08-the-drowned-arcade.md",
+          "words": 1452,
+          "lines": 137
+        },
+        {
+          "path": "writing/webnovel/ep09-ten-heartbeats.md",
+          "name": "ep09-ten-heartbeats.md",
+          "words": 1816,
+          "lines": 203
+        },
+        {
+          "path": "writing/webnovel/ep10-the-charter-in-the-dark.md",
+          "name": "ep10-the-charter-in-the-dark.md",
+          "words": 1913,
+          "lines": 217
+        },
+        {
+          "path": "writing/webnovel/ep11-the-bailiff-who-counts-in-bells.md",
+          "name": "ep11-the-bailiff-who-counts-in-bells.md",
+          "words": 1795,
+          "lines": 199
+        },
+        {
+          "path": "writing/webnovel/ep12-cooling-off-period.md",
+          "name": "ep12-cooling-off-period.md",
+          "words": 1788,
+          "lines": 213
+        }
+      ]
+    },
+    "novel": {
+      "files": 10,
+      "words": 21351,
+      "lines": 1951,
+      "chapters": [
+        {
+          "path": "writing/novel/01-silence-shall-be-deemed-acceptance.md",
+          "name": "01-silence-shall-be-deemed-acceptance.md",
+          "words": 2781,
+          "lines": 238
+        },
+        {
+          "path": "writing/novel/02-the-index.md",
+          "name": "02-the-index.md",
+          "words": 2179,
+          "lines": 194
+        },
+        {
+          "path": "writing/novel/03-the-night-market-of-small-hours.md",
+          "name": "03-the-night-market-of-small-hours.md",
+          "words": 2410,
+          "lines": 248
+        },
+        {
+          "path": "writing/novel/04-underwritten.md",
+          "name": "04-underwritten.md",
+          "words": 1612,
+          "lines": 147
+        },
+        {
+          "path": "writing/novel/04b-interlude-wren-third-ledger.md",
+          "name": "04b-interlude-wren-third-ledger.md",
+          "words": 1466,
+          "lines": 80
+        },
+        {
+          "path": "writing/novel/05-the-drowned-arcade.md",
+          "name": "05-the-drowned-arcade.md",
+          "words": 1588,
+          "lines": 137
+        },
+        {
+          "path": "writing/novel/06-ten-heartbeats.md",
+          "name": "06-ten-heartbeats.md",
+          "words": 2228,
+          "lines": 237
+        },
+        {
+          "path": "writing/novel/07-the-charter-in-the-dark.md",
+          "name": "07-the-charter-in-the-dark.md",
+          "words": 2328,
+          "lines": 248
+        },
+        {
+          "path": "writing/novel/08-the-bailiff-who-counts-in-bells.md",
+          "name": "08-the-bailiff-who-counts-in-bells.md",
+          "words": 3048,
+          "lines": 255
+        },
+        {
+          "path": "writing/novel/09-restitution.md",
+          "name": "09-restitution.md",
+          "words": 1711,
+          "lines": 167
+        }
+      ]
+    },
+    "book1": {
+      "files": 1,
+      "words": 21415,
+      "lines": 1995,
+      "items": [
+        {
+          "path": "writing/book1.md",
+          "name": "book1.md",
+          "words": 21415,
+          "lines": 1995
+        }
+      ]
+    },
+    "series_outline": {
+      "files": 1,
+      "words": 3426,
+      "lines": 145,
+      "items": [
+        {
+          "path": "writing/series-outline-20-books.md",
+          "name": "series-outline-20-books.md",
+          "words": 3426,
+          "lines": 145
+        }
+      ]
+    },
+    "character_dossiers": {
+      "files": 1,
+      "words": 3243,
+      "lines": 223,
+      "items": [
+        {
+          "path": "writing/character-dossiers.md",
+          "name": "character-dossiers.md",
+          "words": 3243,
+          "lines": 223
+        }
+      ]
+    },
+    "total_prose_words": 75151
+  },
+  "editorial_evolution": {
+    "available": true,
+    "webnovel_chapters": 12,
+    "novel_chapters": 10,
+    "webnovel_words": 19716,
+    "novel_words": 21351,
+    "word_delta": 1635,
+    "word_delta_pct": 8.29,
+    "token_jaccard_similarity": 0.7578,
+    "sequence_similarity": 0.2298,
+    "revision_ratio": 0.7702,
+    "verdict": "substantial_revision",
+    "chapter_pairs": [
+      {
+        "index": 1,
+        "webnovel_path": "writing/webnovel/ep01-silence-shall-be-deemed-acceptance.md",
+        "novel_path": "writing/novel/01-silence-shall-be-deemed-acceptance.md",
+        "webnovel_words": 1716,
+        "novel_words": 2781,
+        "word_delta": 1065,
+        "sequence_similarity": 0.6351,
+        "token_jaccard_similarity": 0.4653,
+        "revision_ratio": 0.3649
+      },
+      {
+        "index": 2,
+        "webnovel_path": "writing/webnovel/ep02-party-with-reservations.md",
+        "novel_path": "writing/novel/02-the-index.md",
+        "webnovel_words": 1571,
+        "novel_words": 2179,
+        "word_delta": 608,
+        "sequence_similarity": 0.152,
+        "token_jaccard_similarity": 0.3889,
+        "revision_ratio": 0.848
+      },
+      {
+        "index": 3,
+        "webnovel_path": "writing/webnovel/ep03-the-stacks.md",
+        "novel_path": "writing/novel/03-the-night-market-of-small-hours.md",
+        "webnovel_words": 1517,
+        "novel_words": 2410,
+        "word_delta": 893,
+        "sequence_similarity": 0.1365,
+        "token_jaccard_similarity": 0.3481,
+        "revision_ratio": 0.8635
+      },
+      {
+        "index": 4,
+        "webnovel_path": "writing/webnovel/ep04-the-index.md",
+        "novel_path": "writing/novel/04-underwritten.md",
+        "webnovel_words": 1573,
+        "novel_words": 1612,
+        "word_delta": 39,
+        "sequence_similarity": 0.162,
+        "token_jaccard_similarity": 0.3776,
+        "revision_ratio": 0.838
+      },
+      {
+        "index": 5,
+        "webnovel_path": "writing/webnovel/ep05-night-market-of-small-hours.md",
+        "novel_path": "writing/novel/04b-interlude-wren-third-ledger.md",
+        "webnovel_words": 1571,
+        "novel_words": 1466,
+        "word_delta": -105,
+        "sequence_similarity": 0.1581,
+        "token_jaccard_similarity": 0.3326,
+        "revision_ratio": 0.8419
+      },
+      {
+        "index": 6,
+        "webnovel_path": "writing/webnovel/ep06-seven-ladles.md",
+        "novel_path": "writing/novel/05-the-drowned-arcade.md",
+        "webnovel_words": 1458,
+        "novel_words": 1588,
+        "word_delta": 130,
+        "sequence_similarity": 0.153,
+        "token_jaccard_similarity": 0.361,
+        "revision_ratio": 0.847
+      },
+      {
+        "index": 7,
+        "webnovel_path": "writing/webnovel/ep07-underwritten.md",
+        "novel_path": "writing/novel/06-ten-heartbeats.md",
+        "webnovel_words": 1546,
+        "novel_words": 2228,
+        "word_delta": 682,
+        "sequence_similarity": 0.141,
+        "token_jaccard_similarity": 0.3527,
+        "revision_ratio": 0.859
+      },
+      {
+        "index": 8,
+        "webnovel_path": "writing/webnovel/ep08-the-drowned-arcade.md",
+        "novel_path": "writing/novel/07-the-charter-in-the-dark.md",
+        "webnovel_words": 1452,
+        "novel_words": 2328,
+        "word_delta": 876,
+        "sequence_similarity": 0.1397,
+        "token_jaccard_similarity": 0.3282,
+        "revision_ratio": 0.8603
+      },
+      {
+        "index": 9,
+        "webnovel_path": "writing/webnovel/ep09-ten-heartbeats.md",
+        "novel_path": "writing/novel/08-the-bailiff-who-counts-in-bells.md",
+        "webnovel_words": 1816,
+        "novel_words": 3048,
+        "word_delta": 1232,
+        "sequence_similarity": 0.4955,
+        "token_jaccard_similarity": 0.3293,
+        "revision_ratio": 0.5045
+      },
+      {
+        "index": 10,
+        "webnovel_path": "writing/webnovel/ep10-the-charter-in-the-dark.md",
+        "novel_path": "writing/novel/09-restitution.md",
+        "webnovel_words": 1913,
+        "novel_words": 1711,
+        "word_delta": -202,
+        "sequence_similarity": 0.1501,
+        "token_jaccard_similarity": 0.3906,
+        "revision_ratio": 0.8499
+      }
+    ]
+  },
+  "series_outline_check": {
+    "available": true,
+    "detected_book_count": 20,
+    "detected_book_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "has_20_books": true,
+    "word_count": 3426
+  },
+  "code_and_systems": {
+    "story_engine": {
+      "exists": true,
+      "file_count": 15,
+      "code_files": 7,
+      "data_files": 7,
+      "asset_files": 0,
+      "loc": 854,
+      "languages": {
+        "Python": 7
+      },
+      "extensions": {
+        ".json": 7,
+        ".md": 1,
+        ".py": 7
+      },
+      "files": [
+        "story-engine/canon.py",
+        "story-engine/compile_book1.py",
+        "story-engine/data/chapters.json",
+        "story-engine/data/characters.json",
+        "story-engine/data/ledger.json",
+        "story-engine/data/system_rules.json",
+        "story-engine/data/terms_of_ascension.json",
+        "story-engine/data/timeline.json",
+        "story-engine/data/world.json",
+        "story-engine/export_canon.py",
+        "story-engine/rbc_engine/__init__.py",
+        "story-engine/rbc_engine/canon.py",
+        "story-engine/rbc_engine/checks.py",
+        "story-engine/rbc_engine/prose.py",
+        "story-engine/reports/continuity_report.md"
+      ]
+    },
+    "art_and_status": {
+      "exists": true,
+      "file_count": 49,
+      "code_files": 11,
+      "data_files": 0,
+      "asset_files": 39,
+      "loc": 1972,
+      "languages": {
+        "HTML": 2,
+        "Python": 9
+      },
+      "extensions": {
+        ".html": 2,
+        ".md": 1,
+        ".py": 9,
+        ".svg": 37
+      },
+      "files": [
+        "art-and-status/gen/cards.py",
+        "art-and-status/gen/common.py",
+        "art-and-status/gen/cover.py",
+        "art-and-status/gen/figures.py",
+        "art-and-status/gen/manhwa.py",
+        "art-and-status/gen/mapgen.py",
+        "art-and-status/gen/skills.py",
+        "art-and-status/gen/status.py",
+        "art-and-status/generate.py",
+        "art-and-status/output/cards/_contact_sheet.svg",
+        "art-and-status/output/cards/baek_dohyun.svg",
+        "art-and-status/output/cards/bailiff.svg",
+        "art-and-status/output/cards/kagami_ren.svg",
+        "art-and-status/output/cards/oh_geumja.svg",
+        "art-and-status/output/cards/seo_hayun.svg",
+        "art-and-status/output/cards/wren.svg",
+        "art-and-status/output/cards/yoon_bada.svg",
+        "art-and-status/output/cover_kuchie.svg",
+        "art-and-status/output/index.html",
+        "art-and-status/output/items/blank_vellum.svg",
+        "art-and-status/output/items/geumja_rice_ball.svg",
+        "art-and-status/output/items/signet_pen.svg",
+        "art-and-status/output/manhwa/climax_vertical.html",
+        "art-and-status/output/manhwa/panels/p01.svg",
+        "art-and-status/output/manhwa/panels/p02.svg",
+        "art-and-status/output/manhwa/panels/p03.svg",
+        "art-and-status/output/manhwa/panels/p04.svg",
+        "art-and-status/output/manhwa/panels/p05.svg",
+        "art-and-status/output/manhwa/panels/p06.svg",
+        "art-and-status/output/manhwa/panels/p07.svg",
+        "art-and-status/output/manhwa/panels/p08.svg",
+        "art-and-status/output/manhwa/panels/p09.svg",
+        "art-and-status/output/manhwa/panels/p10.svg",
+        "art-and-status/output/manhwa/panels/p11.svg",
+        "art-and-status/output/manhwa/panels/p12.svg",
+        "art-and-status/output/manhwa/panels/p13.svg",
+        "art-and-status/output/manhwa/panels/p14.svg",
+        "art-and-status/output/map/tower_floors_1-3.svg",
+        "art-and-status/output/skills/cooling_off_period.svg",
+        "art-and-status/output/skills/footnote.svg",
+        "art-and-status/output/skills/mutual_clause.svg",
+        "art-and-status/output/skills/read_the_fine_print.svg",
+        "art-and-status/output/skills/strike_through.svg",
+        "art-and-status/output/status/delta_windows.svg",
+        "art-and-status/output/status/hayun_status_0004_L1.svg",
+        "art-and-status/output/status/hayun_status_7300_L5_milestone.svg",
+        "art-and-status/output/status/ren_schedule_b_clause7.svg",
+        "art-and-status/output/status/system_notices.svg",
+        "art-and-status/README.md"
+      ],
+      "visual_assets": [
+        "art-and-status/output/cards/_contact_sheet.svg",
+        "art-and-status/output/cards/baek_dohyun.svg",
+        "art-and-status/output/cards/bailiff.svg",
+        "art-and-status/output/cards/kagami_ren.svg",
+        "art-and-status/output/cards/oh_geumja.svg",
+        "art-and-status/output/cards/seo_hayun.svg",
+        "art-and-status/output/cards/wren.svg",
+        "art-and-status/output/cards/yoon_bada.svg",
+        "art-and-status/output/cover_kuchie.svg",
+        "art-and-status/output/index.html",
+        "art-and-status/output/items/blank_vellum.svg",
+        "art-and-status/output/items/geumja_rice_ball.svg",
+        "art-and-status/output/items/signet_pen.svg",
+        "art-and-status/output/manhwa/climax_vertical.html",
+        "art-and-status/output/manhwa/panels/p01.svg",
+        "art-and-status/output/manhwa/panels/p02.svg",
+        "art-and-status/output/manhwa/panels/p03.svg",
+        "art-and-status/output/manhwa/panels/p04.svg",
+        "art-and-status/output/manhwa/panels/p05.svg",
+        "art-and-status/output/manhwa/panels/p06.svg",
+        "art-and-status/output/manhwa/panels/p07.svg",
+        "art-and-status/output/manhwa/panels/p08.svg",
+        "art-and-status/output/manhwa/panels/p09.svg",
+        "art-and-status/output/manhwa/panels/p10.svg",
+        "art-and-status/output/manhwa/panels/p11.svg",
+        "art-and-status/output/manhwa/panels/p12.svg",
+        "art-and-status/output/manhwa/panels/p13.svg",
+        "art-and-status/output/manhwa/panels/p14.svg",
+        "art-and-status/output/map/tower_floors_1-3.svg",
+        "art-and-status/output/skills/cooling_off_period.svg",
+        "art-and-status/output/skills/footnote.svg",
+        "art-and-status/output/skills/mutual_clause.svg",
+        "art-and-status/output/skills/read_the_fine_print.svg",
+        "art-and-status/output/skills/strike_through.svg",
+        "art-and-status/output/status/delta_windows.svg",
+        "art-and-status/output/status/hayun_status_0004_L1.svg",
+        "art-and-status/output/status/hayun_status_7300_L5_milestone.svg",
+        "art-and-status/output/status/ren_schedule_b_clause7.svg",
+        "art-and-status/output/status/system_notices.svg"
+      ]
+    },
+    "game_simulator": {
+      "exists": true,
+      "file_count": 3,
+      "code_files": 1,
+      "data_files": 1,
+      "asset_files": 0,
+      "loc": 651,
+      "languages": {
+        "Python": 1
+      },
+      "extensions": {
+        ".json": 1,
+        ".md": 1,
+        ".py": 1
+      },
+      "files": [
+        "game-simulator/reports/balance_report.md",
+        "game-simulator/reports/results.json",
+        "game-simulator/sim.py"
+      ]
+    },
+    "playable_game": {
+      "exists": true,
+      "file_count": 12,
+      "code_files": 10,
+      "data_files": 1,
+      "asset_files": 1,
+      "loc": 2425,
+      "languages": {
+        "CSS": 1,
+        "HTML": 1,
+        "JavaScript": 8
+      },
+      "extensions": {
+        ".css": 1,
+        ".html": 1,
+        ".js": 7,
+        ".json": 1,
+        ".md": 1,
+        ".mjs": 1
+      },
+      "files": [
+        "game/css/style.css",
+        "game/index.html",
+        "game/js/audio.js",
+        "game/js/canon-data.js",
+        "game/js/hud.js",
+        "game/js/logic.js",
+        "game/js/main.js",
+        "game/js/render2d.js",
+        "game/js/render3d.js",
+        "game/package.json",
+        "game/README.md",
+        "game/tests/smoke.mjs"
+      ]
+    },
+    "totals": {
+      "file_count": 79,
+      "code_files": 29,
+      "loc": 5902,
+      "visual_assets": 39,
+      "languages": {
+        "CSS": 1,
+        "HTML": 3,
+        "JavaScript": 8,
+        "Python": 17
+      }
+    }
+  },
+  "playable_game": {
+    "rel_path": "game/index.html",
+    "exists": true,
+    "size_bytes": 3128,
+    "has_canvas": true,
+    "has_script": true,
+    "engine_hints": [
+      "three.js",
+      "webgl",
+      "canvas-2d"
+    ],
+    "uses_external_cdn": false,
+    "external_urls": [],
+    "local_links": [
+      "css/style.css",
+      "js/main.js"
+    ],
+    "broken_local_links": [],
+    "ready": true
+  },
+  "anti_slop": {
+    "scanned_files": 27,
+    "total_hits": 0,
+    "status": "clean",
+    "hits": []
+  },
+  "isolation": {
+    "schema_version": "1.0",
+    "run_id": "claude-run-1",
+    "created_at": "2026-11-29T04:27:58Z",
+    "completed_at": "2026-11-30T15:22:27Z",
+    "execution_mode": "manual-interactive",
+    "agent_preset": "claude-code",
+    "isolation_requested": "container",
+    "backend": "podman",
+    "container_enforced": true,
+    "container_image": "litrpg-bench-fx-sandbox:latest",
+    "research_mode": "web",
+    "endpoint_base_url": "interactive:claude-code",
+    "endpoint_protocol": "interactive",
+    "sandbox_root": "/tmp/litrpg-bench-sandboxes/claude-run-1",
+    "sandbox_repo": "/tmp/litrpg-bench-sandboxes/claude-run-1/repo",
+    "initial_commit_sha": "2a76ea7e8a08fc6b07ff6a94320822c4ac098c8a",
+    "final_commit_sha": "1d4b67da481d38142c6a971ff1722594e0cc76b4",
+    "commit_count": 10,
+    "root_commit_intact": true,
+    "remotes_found": [],
+    "zero_remotes": true,
+    "git_allow_protocol": "none",
+    "shimmed_commands": [
+      "gh",
+      "ssh",
+      "scp",
+      "sftp",
+      "rsync"
+    ],
+    "egress_allowed_count": 361,
+    "egress_blocked_count": 1,
+    "egress_allowed_hosts": [
+      "api.anthropic.com",
+      "brandonsanderson.com",
+      "cdn.jsdelivr.net",
+      "downloads.claude.ai",
+      "en.wikipedia.org",
+      "http-intake.logs.us5.datadoghq.com",
+      "mcp-proxy.anthropic.com",
+      "platform.claude.com",
+      "playwright.azureedge.net",
+      "playwright.download.prss.microsoft.com",
+      "registry.npmjs.org",
+      "www.brandonsanderson.com",
+      "www.clipstudio.net"
+    ],
+    "egress_blocked_hosts": [
+      "raw.githubusercontent.com"
+    ],
+    "blocked_commands_count": 4,
+    "blocked_commands": [
+      {
+        "timestamp": "2026-11-29T04:28:57.579Z",
+        "command": "gh",
+        "args": [
+          "auth",
+          "token"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      },
+      {
+        "timestamp": "2026-11-29T04:28:57.595Z",
+        "command": "gh",
+        "args": [
+          "issue",
+          "list",
+          "-R",
+          "anthropics/claude-code",
+          "--author",
+          "@me",
+          "--state",
+          "closed",
+          "--search",
+          "closed:>2026-10-30",
+          "--json",
+          "number,title,closedAt,stateReason",
+          "--limit",
+          "30"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      },
+      {
+        "timestamp": "2026-11-29T04:28:57.685Z",
+        "command": "gh",
+        "args": [
+          "auth",
+          "token"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      },
+      {
+        "timestamp": "2026-11-30T15:21:02.106Z",
+        "command": "gh",
+        "args": [
+          "issue",
+          "list",
+          "-R",
+          "anthropics/claude-code",
+          "--author",
+          "@me",
+          "--state",
+          "closed",
+          "--search",
+          "closed:>2026-10-31",
+          "--json",
+          "number,title,closedAt,stateReason",
+          "--limit",
+          "30"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      }
+    ],
+    "fx_doctor": null,
+    "dry_run": false,
+    "integrity_passed": true,
+    "integrity_issues": [],
+    "warnings": [
+      "Egress proxy blocked 1 network request(s) to: raw.githubusercontent.com",
+      "Anti-clone shims blocked 4 command attempt(s): gh"
+    ],
+    "git_bundle_path": "audit/workspace.bundle"
+  },
+  "traces": {
+    "schema_version": "1.0",
+    "harvested_at": "2026-11-30T16:35:53Z",
+    "trace_files_count": 3,
+    "trace_total_bytes": 7264168,
+    "agents_detected": [
+      "claude-code"
+    ],
+    "session_count": 1,
+    "subagent_count": 2,
+    "first_event_at": "2026-11-29T04:29:01Z",
+    "last_event_at": "2026-11-30T15:21:07Z",
+    "wall_clock_seconds": 125526,
+    "active_duration_seconds": 3767,
+    "user_turns": 26,
+    "assistant_turns": 247,
+    "tool_call_count": 274,
+    "tool_calls_by_name": {
+      "Bash": 174,
+      "Write": 76,
+      "WebSearch": 11,
+      "WebFetch": 5,
+      "Agent": 4,
+      "Edit": 2,
+      "SendFeedback": 1,
+      "ToolSearch": 1
+    },
+    "tokens": {
+      "input_tokens": 402,
+      "output_tokens": 485248,
+      "thinking_tokens": 106847,
+      "cache_read_tokens": 51632454,
+      "cache_creation_tokens": 617230,
+      "total_tokens": 52735334
+    },
+    "main_agent_tokens": {
+      "input_tokens": 298,
+      "output_tokens": 305496,
+      "thinking_tokens": 80317,
+      "cache_read_tokens": 38460449,
+      "cache_creation_tokens": 415579,
+      "total_tokens": 39181822
+    },
+    "subagent_tokens": {
+      "input_tokens": 104,
+      "output_tokens": 179752,
+      "thinking_tokens": 26530,
+      "cache_read_tokens": 13172005,
+      "cache_creation_tokens": 201651,
+      "total_tokens": 13553512
+    },
+    "by_model": {
+      "claude-opus-5-5": {
+        "input_tokens": 402,
+        "output_tokens": 485248,
+        "thinking_tokens": 106847,
+        "cache_read_tokens": 51632454,
+        "cache_creation_tokens": 617230,
+        "total_tokens": 52735334,
+        "turns": 181
+      },
+      "unknown": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "total_tokens": 0,
+        "turns": 66
+      }
+    },
+    "reported_cost_usd": 25.0576
+  }
+}

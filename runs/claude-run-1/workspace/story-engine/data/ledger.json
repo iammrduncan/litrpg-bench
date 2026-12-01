@@ -1,0 +1,383 @@
+{
+  "_doc": "Canonical Merit ledgers. 'balance' is the running total AFTER the event; the engine recomputes and verifies it. Hours are 'HH:MM' since signature (H00:00 = 00:41 KST, the moment the Terms appeared). kind: bounty | wage | purchase | level | underwriting | transfer | restitution | ex_gratia | fee_pool",
+  "seo_hayun": {
+    "start_balance": 0,
+    "events": [
+      {
+        "id": "hy01",
+        "hour": "01:10",
+        "delta": 12,
+        "balance": 12,
+        "kind": "bounty",
+        "note": "Two Marginalia Mites, shared kills in the Reading Room",
+        "chapter_wn": 2,
+        "chapter_ln": 1
+      },
+      {
+        "id": "hy02",
+        "hour": "03:40",
+        "delta": 18,
+        "balance": 30,
+        "kind": "bounty",
+        "note": "Three mites in the Stacks",
+        "chapter_wn": 2,
+        "chapter_ln": 2
+      },
+      {
+        "id": "hy03",
+        "hour": "07:50",
+        "delta": 60,
+        "balance": 90,
+        "kind": "bounty",
+        "note": "Index Warden participation share",
+        "chapter_wn": 3,
+        "chapter_ln": 2
+      },
+      {
+        "id": "hy04",
+        "hour": "08:05",
+        "delta": -40,
+        "balance": 50,
+        "kind": "level",
+        "level_from": 1,
+        "level_to": 2,
+        "note": "Level 1 -> 2 (cost 40x1)",
+        "chapter_wn": 3,
+        "chapter_ln": 2
+      },
+      {
+        "id": "hy05",
+        "hour": "14:00",
+        "delta": 25,
+        "balance": 75,
+        "kind": "wage",
+        "note": "Translating the Seven Ladles noodle stall's price board for its Floorborn owner",
+        "chapter_wn": 4,
+        "chapter_ln": 3
+      },
+      {
+        "id": "hy06",
+        "hour": "15:30",
+        "delta": -15,
+        "balance": 60,
+        "kind": "purchase",
+        "note": "Dinner for Geum-ja, Ren, Ba-da and herself (she insists on paying)",
+        "chapter_wn": 4,
+        "chapter_ln": 3
+      },
+      {
+        "id": "hy07",
+        "hour": "21:00",
+        "delta": 50,
+        "balance": 110,
+        "kind": "underwriting",
+        "note": "Underwriting bonus from <The Moth Who Reads by Candlelight>",
+        "chapter_wn": 5,
+        "chapter_ln": 4
+      },
+      {
+        "id": "hy08",
+        "hour": "21:10",
+        "delta": -80,
+        "balance": 30,
+        "kind": "level",
+        "level_from": 2,
+        "level_to": 3,
+        "note": "Level 2 -> 3 (cost 40x2); unlocks Mutual Clause",
+        "chapter_wn": 5,
+        "chapter_ln": 4
+      },
+      {
+        "id": "hy09",
+        "hour": "42:00",
+        "delta": 90,
+        "balance": 120,
+        "kind": "bounty",
+        "note": "Six Tallymen in the Drowned Arcade",
+        "chapter_wn": 6,
+        "chapter_ln": 5
+      },
+      {
+        "id": "hy10",
+        "hour": "47:30",
+        "delta": 100,
+        "balance": 220,
+        "kind": "bounty",
+        "note": "Ledger Eel share (400 split four ways)",
+        "chapter_wn": 7,
+        "chapter_ln": 6
+      },
+      {
+        "id": "hy11",
+        "hour": "52:00",
+        "delta": -60,
+        "balance": 160,
+        "kind": "transfer",
+        "to": "oh_geumja",
+        "note": "To Geum-ja's fund for Ba-da's Fee — invoiced, at Ha-yun's insistence, at zero interest",
+        "chapter_wn": 7,
+        "chapter_ln": 6
+      },
+      {
+        "id": "hy12",
+        "hour": "61:00",
+        "delta": -120,
+        "balance": 40,
+        "kind": "level",
+        "level_from": 3,
+        "level_to": 4,
+        "note": "Level 3 -> 4 (cost 40x3) after reading the Charter; unlocks Strike-Through",
+        "chapter_wn": 8,
+        "chapter_ln": 7
+      },
+      {
+        "id": "hy13",
+        "hour": "71:59",
+        "delta": -40,
+        "balance": 0,
+        "kind": "restitution",
+        "note": "Clause 31 restitution: all Merit held is returned to the Tower; vested attributes survive (Clause 19)",
+        "chapter_wn": 10,
+        "chapter_ln": 8
+      },
+      {
+        "id": "hy14",
+        "hour": "72:30",
+        "delta": 200,
+        "balance": 200,
+        "kind": "ex_gratia",
+        "note": "First-clear bounty of the Bell Court (Clause 40: ex gratia, not consideration)",
+        "chapter_wn": 10,
+        "chapter_ln": 9
+      },
+      {
+        "id": "hy15",
+        "hour": "73:00",
+        "delta": -160,
+        "balance": 40,
+        "kind": "level",
+        "level_from": 4,
+        "level_to": 5,
+        "note": "Level 4 -> 5 (cost 40x4)",
+        "chapter_wn": 10,
+        "chapter_ln": 9
+      }
+    ]
+  },
+  "kagami_ren": {
+    "start_balance": 0,
+    "events": [
+      {
+        "id": "kr01",
+        "hour": "01:10",
+        "delta": 30,
+        "balance": 30,
+        "kind": "bounty",
+        "note": "Five mites in the Reading Room"
+      },
+      {
+        "id": "kr02",
+        "hour": "07:50",
+        "delta": 60,
+        "balance": 90,
+        "kind": "bounty",
+        "note": "Index Warden participation share"
+      },
+      {
+        "id": "kr03",
+        "hour": "08:10",
+        "delta": -40,
+        "balance": 50,
+        "kind": "level",
+        "level_from": 1,
+        "level_to": 2
+      },
+      {
+        "id": "kr04",
+        "hour": "15:30",
+        "delta": 0,
+        "balance": 50,
+        "kind": "purchase",
+        "note": "Dinner paid by Ha-yun"
+      },
+      {
+        "id": "kr05",
+        "hour": "20:00",
+        "delta": 45,
+        "balance": 95,
+        "kind": "bounty",
+        "note": "Night patrol of the market edge (three Tallymen)"
+      },
+      {
+        "id": "kr06",
+        "hour": "22:00",
+        "delta": -80,
+        "balance": 15,
+        "kind": "level",
+        "level_from": 2,
+        "level_to": 3
+      },
+      {
+        "id": "kr07",
+        "hour": "42:00",
+        "delta": 105,
+        "balance": 120,
+        "kind": "bounty",
+        "note": "Seven Tallymen"
+      },
+      {
+        "id": "kr08",
+        "hour": "47:30",
+        "delta": 100,
+        "balance": 220,
+        "kind": "bounty",
+        "note": "Ledger Eel share"
+      },
+      {
+        "id": "kr09",
+        "hour": "50:00",
+        "delta": -120,
+        "balance": 100,
+        "kind": "level",
+        "level_from": 3,
+        "level_to": 4
+      },
+      {
+        "id": "kr10",
+        "hour": "71:59",
+        "delta": -100,
+        "balance": 0,
+        "kind": "restitution"
+      },
+      {
+        "id": "kr11",
+        "hour": "72:30",
+        "delta": 200,
+        "balance": 200,
+        "kind": "ex_gratia",
+        "note": "Bell Court first-clear bounty"
+      }
+    ]
+  },
+  "oh_geumja": {
+    "start_balance": 0,
+    "events": [
+      {
+        "id": "gj01",
+        "hour": "07:50",
+        "delta": 30,
+        "balance": 30,
+        "kind": "bounty",
+        "note": "Index Warden participation share (rear line)"
+      },
+      {
+        "id": "gj02",
+        "hour": "14:30",
+        "delta": 70,
+        "balance": 100,
+        "kind": "wage",
+        "note": "Cooking shift at the Seven Ladles"
+      },
+      {
+        "id": "gj03",
+        "hour": "16:00",
+        "delta": -40,
+        "balance": 60,
+        "kind": "level",
+        "level_from": 1,
+        "level_to": 2
+      },
+      {
+        "id": "gj04",
+        "hour": "38:00",
+        "delta": 120,
+        "balance": 180,
+        "kind": "wage",
+        "note": "Two more kitchen shifts; jumeok-bap sold by the dozen"
+      },
+      {
+        "id": "gj05",
+        "hour": "45:00",
+        "delta": -80,
+        "balance": 100,
+        "kind": "level",
+        "level_from": 2,
+        "level_to": 3
+      },
+      {
+        "id": "gj06",
+        "hour": "52:00",
+        "delta": 60,
+        "balance": 160,
+        "kind": "transfer",
+        "from": "seo_hayun",
+        "note": "Ha-yun's invoiced loan toward Ba-da's Fee"
+      },
+      {
+        "id": "gj07",
+        "hour": "69:00",
+        "delta": -20,
+        "balance": 140,
+        "kind": "purchase",
+        "note": "Rice, salt, sesame and laver for six rice balls"
+      },
+      {
+        "id": "gj08",
+        "hour": "71:59",
+        "delta": -140,
+        "balance": 0,
+        "kind": "restitution"
+      },
+      {
+        "id": "gj09",
+        "hour": "72:30",
+        "delta": 200,
+        "balance": 200,
+        "kind": "ex_gratia"
+      }
+    ]
+  },
+  "baek_dohyun": {
+    "start_balance": 0,
+    "events": [
+      {
+        "id": "dh01",
+        "hour": "07:50",
+        "delta": 40,
+        "balance": 40,
+        "kind": "bounty"
+      },
+      {
+        "id": "dh02",
+        "hour": "18:00",
+        "delta": 400,
+        "balance": 440,
+        "kind": "underwriting",
+        "note": "Underwriting bonus from <The Auditor of Burning Accounts>"
+      },
+      {
+        "id": "dh03",
+        "hour": "40:00",
+        "delta": 17860,
+        "balance": 18300,
+        "kind": "fee_pool",
+        "note": "Line Two Mutual: 140 members' pooled Merit and assigned debts (Clause 33) — enough for 61 Fees"
+      },
+      {
+        "id": "dh04",
+        "hour": "71:59",
+        "delta": -18300,
+        "balance": 0,
+        "kind": "restitution",
+        "note": "Every assignment unwound; the pool returns to the Tower"
+      },
+      {
+        "id": "dh05",
+        "hour": "72:30",
+        "delta": 200,
+        "balance": 200,
+        "kind": "ex_gratia"
+      }
+    ]
+  }
+}

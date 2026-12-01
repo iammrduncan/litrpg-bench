@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="460" height="680" viewBox="0 0 460 680">
+<title>Item card — Hearthward-Yobitsugi</title>
+<desc></desc>
+<defs>
+  <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6dc8e"/><stop offset="0.45" stop-color="#d6a94a"/>
+    <stop offset="0.7" stop-color="#8f6420"/><stop offset="1" stop-color="#f6dc8e"/>
+  </linearGradient>
+  <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2c4"/><stop offset="0.5" stop-color="#d6a94a"/><stop offset="1" stop-color="#8f6420"/>
+  </linearGradient>
+  <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8f6420"/><stop offset="0.5" stop-color="#f6dc8e"/><stop offset="1" stop-color="#8f6420"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="glowSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <filter id="blur2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/>
+  </filter>
+  <filter id="paper" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.2  0 0 0 0.22 0"/>
+  </filter>
+  <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#000"/></pattern>
+  <pattern id="dotsFine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.95" fill="#000"/></pattern>
+  <pattern id="dotsGold" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.2" fill="#d6a94a" opacity="0.5"/></pattern>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="1.4"/></pattern>
+  <pattern id="hatchLight" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line x1="0" y1="0" x2="0" y2="7" stroke="#000" stroke-width="0.8"/></pattern>
+  <pattern id="crossHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V7M0 0H7" stroke="#000" stroke-width="1.1"/></pattern>
+  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#ffffff" opacity="0.035"/></pattern>
+  <pattern id="seigaiha" width="48" height="24" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d6a94a" stroke-width="1.6" opacity="0.5">
+      <circle cx="24" cy="24" r="22"/><circle cx="0" cy="12" r="22"/><circle cx="48" cy="12" r="22"/><circle cx="24" cy="24" r="16"/><circle cx="0" cy="12" r="16"/><circle cx="48" cy="12" r="16"/><circle cx="24" cy="24" r="10"/><circle cx="0" cy="12" r="10"/><circle cx="48" cy="12" r="10"/><circle cx="24" cy="24" r="4"/><circle cx="0" cy="12" r="4"/><circle cx="48" cy="12" r="4"/>
+    </g>
+  </pattern>
+  <pattern id="asanoha" width="40" height="69.28" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#d6a94a" stroke-width="1" opacity="0.6">
+      <path d="M0 0 L20 34.64 L40 0 M0 69.28 L20 34.64 L40 69.28 M20 0 V69.28 M0 34.64 H40 M0 0 L40 69.28 M40 0 L0 69.28"/>
+    </g>
+  </pattern>
+  <linearGradient id="lacquerPanel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1c1512" stop-opacity="0.96"/><stop offset="0.55" stop-color="#110d0b" stop-opacity="0.95"/><stop offset="1" stop-color="#0b0807" stop-opacity="0.97"/>
+  </linearGradient>
+  <linearGradient id="copperBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b48a"/><stop offset="0.5" stop-color="#b8693a"/><stop offset="1" stop-color="#6e3416"/></linearGradient>
+  <linearGradient id="bronzeBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d39a"/><stop offset="0.5" stop-color="#a8773a"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
+  <linearGradient id="silverBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#a8b3c2"/><stop offset="1" stop-color="#56606e"/></linearGradient>
+  <linearGradient id="unratedBadge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b847a"/><stop offset="1" stop-color="#3b3630"/></linearGradient>
+  <linearGradient id="barJade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6e5c"/><stop offset="1" stop-color="#8fe3c9"/></linearGradient>
+  <linearGradient id="barVerm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9e2a18"/><stop offset="1" stop-color="#ff7a55"/></linearGradient>
+  <linearGradient id="barGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f6420"/><stop offset="1" stop-color="#f6dc8e"/></linearGradient>
+  <linearGradient id="barIndigo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d3d6a"/><stop offset="1" stop-color="#5f78b8"/></linearGradient>
+  <radialGradient id="emblemBg" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#3a2a1a"/><stop offset="1" stop-color="#0d0a08"/></radialGradient><radialGradient id="bdGrad" cx="0.5" cy="0.35" r="0.85"><stop offset="0" stop-color="#26324f"/><stop offset="0.55" stop-color="#121524"/><stop offset="1" stop-color="#07070b"/></radialGradient></defs>
+
+<rect width="460" height="680" fill="url(#bdGrad)"/>
+    <g id="wf15">
+    <rect x="14" y="14" width="432" height="652" rx="24" fill="none" stroke="#4fb39a" stroke-width="10" opacity="0.275" filter="url(#glowSoft)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="url(#lacquerPanel)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="url(#scan)"/>
+    <rect x="20" y="20" width="420" height="640" rx="18" fill="none" stroke="url(#goldEdge)" stroke-width="2"/>
+    <rect x="29" y="29" width="402" height="622" rx="12" fill="none" stroke="#d6a94a" stroke-width="0.8" opacity="0.45"/>
+    <path d="M68 34 L34 34 L34 68" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="40" cy="40" r="2.4" fill="#f6dc8e"/><path d="M392 34 L426 34 L426 68" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="420" cy="40" r="2.4" fill="#f6dc8e"/><path d="M68 646 L34 646 L34 612" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="40" cy="640" r="2.4" fill="#f6dc8e"/><path d="M392 646 L426 646 L426 612" fill="none" stroke="#f6dc8e" stroke-width="2.4"/>
+    <circle cx="420" cy="640" r="2.4" fill="#f6dc8e"/>
+    <g clip-path="url(#wf15c)" opacity="0.85"><path d="M322 21 L330.55 31.95 L342.54 38.48 L355.16 44.21 L361.83 57.58 L373.74 64.22 L387.25 68.79 L398.04 76.88 L408.58 85.27 L415.47 98.36 L428.43 103.64 L439 112" fill="none" stroke="#2a1410" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/><path d="M361.83 57.58 L364.02 66.72 L362.25 75.54 L358.4 84.19 L356.75 93.02" fill="none" stroke="#2a1410" stroke-width="3.49" stroke-linejoin="round" stroke-linecap="round"/><path d="M322 21 L330.55 31.95 L342.54 38.48 L355.16 44.21 L361.83 57.58 L373.74 64.22 L387.25 68.79 L398.04 76.88 L408.58 85.27 L415.47 98.36 L428.43 103.64 L439 112" fill="none" stroke="url(#goldGrad)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M361.83 57.58 L364.02 66.72 L362.25 75.54 L358.4 84.19 L356.75 93.02" fill="none" stroke="url(#goldGrad)" stroke-width="0.99" stroke-linejoin="round" stroke-linecap="round"/><path d="M322 21 L330.55 31.95 L342.54 38.48 L355.16 44.21 L361.83 57.58 L373.74 64.22 L387.25 68.79 L398.04 76.88 L408.58 85.27 L415.47 98.36 L428.43 103.64 L439 112" fill="none" stroke="#f6dc8e" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/><path d="M361.83 57.58 L364.02 66.72 L362.25 75.54 L358.4 84.19 L356.75 93.02" fill="none" stroke="#f6dc8e" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/></g>
+    <clipPath id="wf15c"><rect x="20" y="20" width="420" height="640" rx="18"/></clipPath>
+  </g><clipPath id="ew16"><rect x="44" y="50" width="372" height="250" rx="10"/></clipPath>
+    <g clip-path="url(#ew16)"><rect x="44" y="50" width="372" height="250" fill="url(#emblemBg)"/>
+    <rect x="44" y="50" width="372" height="250" fill="url(#seigaiha)" opacity="0.25"/>
+    <circle cx="230" cy="175" r="90" fill="#4fb39a" opacity="0.16" filter="url(#glowSoft)"/>
+    <g transform="rotate(-28 230 176)"><g transform="translate(230 200) scale(1.05)"><path d="M-10 -150 L0 -172 L10 -150 L8 -112 L-9 -104 Z" fill="#d7d0c4" fill-opacity="1" stroke="#0e0b0a" stroke-width="2"/><path d="M-9 -104 L8 -112 L10 -64 L-10 -58 Z" fill="#bfe4ee" fill-opacity="0.85" stroke="#0e0b0a" stroke-width="2"/><path d="M-10 -58 L10 -64 L11 -14 L-11 -6 Z" fill="#7c8f86" fill-opacity="1" stroke="#0e0b0a" stroke-width="2"/><path d="M-11 -6 L11 -14 L11 40 L-11 40 Z" fill="#b8c2cc" fill-opacity="1" stroke="#0e0b0a" stroke-width="2"/><path d="M-9 -104 L8 -112 M-10 -58 L10 -64 M-11 -6 L11 -14" stroke="#f6dc8e" stroke-width="3.4" fill="none"/>
+    <path d="M0 -168 V36" stroke="#fff" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M-4 -30 L2 -38 L-2 -46" stroke="#8f6420" stroke-width="1.2" fill="none"/>
+    <rect x="-34" y="40" width="68" height="12" rx="3" fill="#c9a27a" stroke="#0e0b0a" stroke-width="2"/>
+    <path d="M-34 46 H34" stroke="#f6dc8e" stroke-width="2"/>
+    <rect x="-6" y="52" width="12" height="44" fill="#4a2f1d" stroke="#0e0b0a" stroke-width="2"/>
+    <path d="M-6 62 L6 66 M-6 74 L6 78 M-6 86 L6 90" stroke="#de4a2c" stroke-width="2.4"/>
+    <circle cy="102" r="9" fill="#8a5a2b" stroke="#0e0b0a" stroke-width="2"/></g></g><circle cx="230.74" cy="279.37" r="1.43" fill="#f6dc8e" opacity="0.61"/><path d="M207.98 100.57 L213.59 100.57 M210.78 97.77 L210.78 103.37" stroke="#f6dc8e" stroke-width="0.32" opacity="0.9"/><circle cx="210.78" cy="100.57" r="0.7" fill="#f6dc8e" opacity="0.9"/><circle cx="387.02" cy="82.33" r="1.07" fill="#f6dc8e" opacity="0.6"/><circle cx="388.35" cy="122.78" r="1.57" fill="#f6dc8e" opacity="0.45"/><circle cx="188.6" cy="223.85" r="1.22" fill="#f6dc8e" opacity="0.52"/><path d="M166.46 146 L176.23 146 M171.35 141.11 L171.35 150.88" stroke="#f6dc8e" stroke-width="0.55" opacity="0.9"/><circle cx="171.35" cy="146" r="1.22" fill="#f6dc8e" opacity="0.64"/><circle cx="58.32" cy="68.58" r="0.84" fill="#f6dc8e" opacity="0.41"/><circle cx="97.18" cy="241.89" r="1.18" fill="#f6dc8e" opacity="0.7"/><circle cx="339.78" cy="89.46" r="1.13" fill="#f6dc8e" opacity="0.49"/><circle cx="337.77" cy="221.03" r="0.76" fill="#f6dc8e" opacity="0.83"/><circle cx="265.74" cy="53.91" r="1.49" fill="#f6dc8e" opacity="0.69"/><circle cx="341.77" cy="189.04" r="1.07" fill="#f6dc8e" opacity="0.77"/><path d="M85.37 147.13 L92.29 147.13 M88.83 143.67 L88.83 150.59" stroke="#f6dc8e" stroke-width="0.39" opacity="0.9"/><circle cx="88.83" cy="147.13" r="0.86" fill="#f6dc8e" opacity="0.83"/><circle cx="208.15" cy="161.01" r="0.79" fill="#f6dc8e" opacity="0.59"/><circle cx="366.67" cy="282.66" r="0.68" fill="#f6dc8e" opacity="0.52"/><path d="M405.18 288.57 L415.3 288.57 M410.24 283.51 L410.24 293.64" stroke="#f6dc8e" stroke-width="0.57" opacity="0.9"/><circle cx="410.24" cy="288.57" r="1.27" fill="#f6dc8e" opacity="0.47"/><circle cx="164.47" cy="235.12" r="1.65" fill="#f6dc8e" opacity="0.82"/><circle cx="165.4" cy="101.02" r="0.95" fill="#f6dc8e" opacity="0.85"/><circle cx="301.26" cy="243.49" r="1.2" fill="#f6dc8e" opacity="0.49"/><circle cx="140.36" cy="204.64" r="1.02" fill="#f6dc8e" opacity="0.38"/><circle cx="246.42" cy="269.64" r="1.56" fill="#f6dc8e" opacity="0.59"/><circle cx="345.11" cy="273.93" r="1.18" fill="#f6dc8e" opacity="0.5"/><circle cx="63" cy="273.26" r="0.97" fill="#f6dc8e" opacity="0.72"/><circle cx="247.87" cy="120.48" r="1.02" fill="#f6dc8e" opacity="0.67"/><circle cx="214.93" cy="221" r="0.94" fill="#f6dc8e" opacity="0.87"/><circle cx="266.92" cy="82.24" r="0.64" fill="#f6dc8e" opacity="0.8"/><circle cx="221.68" cy="219.28" r="1.41" fill="#f6dc8e" opacity="0.38"/><path d="M232.67 122.33 L242.29 122.33 M237.48 117.53 L237.48 127.14" stroke="#f6dc8e" stroke-width="0.54" opacity="0.9"/><circle cx="237.48" cy="122.33" r="1.2" fill="#f6dc8e" opacity="0.5"/><circle cx="116.97" cy="276.44" r="1.51" fill="#f6dc8e" opacity="0.57"/><circle cx="125.01" cy="141.89" r="1.56" fill="#f6dc8e" opacity="0.47"/></g>
+    <rect x="44" y="50" width="372" height="250" rx="10" fill="none" stroke="#d6a94a" stroke-opacity="0.6"/><text x="44" y="327.12" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="12" font-weight="bold" letter-spacing="2.4" fill="#8fe3c9" data-fit="44 318 300 16">JOINED RELIC · YOBITSUGI</text><text x="416" y="326.36" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="11" text-anchor="end" fill="#8c8170" data-fit="216 318 200 16">Forged · Day 15</text><text x="44" y="360.8" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="30" font-weight="bold" fill="url(#goldText)" data-fit="44 338 372 44">Hearthward-Yobitsugi</text><rect x="44" y="392" width="150" height="26" rx="13" fill="none" fill-opacity="0" stroke="#8fe3c9" stroke-width="1.5"/>
+    <rect x="44" y="392" width="150" height="26" rx="13" fill="#8fe3c9" opacity="0.12"/>
+    <text x="119" y="408.38" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#8fe3c9" data-fit="52 395 134 20">STATE · JOINED</text><rect x="202" y="392" width="120" height="26" rx="13" fill="none" fill-opacity="0" stroke="#f6dc8e" stroke-width="1.5"/>
+    <rect x="202" y="392" width="120" height="26" rx="13" fill="#f6dc8e" opacity="0.12"/>
+    <text x="262" y="408.38" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="1.2" text-anchor="middle" fill="#f6dc8e" data-fit="210 395 104 20">5 VESSELS</text><rect x="44" y="431.4" width="372" height="1.2" fill="url(#goldEdge)" opacity="0.6"/><rect x="44" y="446" width="20" height="20" rx="4" fill="#b8c2cc" stroke="#f6dc8e" stroke-width="1.5"/><text x="74" y="457.64" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="14" font-weight="bold" fill="#efe3c8" data-fit="74 447 270 20">Hearthward</text><text x="416" y="457.88" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" text-anchor="end" fill="#8fe3c9" data-fit="300 448 116 18">the steel</text><rect x="44" y="476" width="20" height="20" rx="4" fill="#c9a27a" stroke="#f6dc8e" stroke-width="1.5"/><text x="74" y="487.64" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="14" font-weight="bold" fill="#efe3c8" data-fit="74 477 270 20">Pell's pack frame</text><text x="416" y="487.88" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" text-anchor="end" fill="#8fe3c9" data-fit="300 478 116 18">the guard</text><rect x="44" y="506" width="20" height="20" rx="4" fill="#bfe4ee" stroke="#f6dc8e" stroke-width="1.5"/><text x="74" y="517.64" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="14" font-weight="bold" fill="#efe3c8" data-fit="74 507 270 20">The Counting Lantern</text><text x="416" y="517.88" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" text-anchor="end" fill="#8fe3c9" data-fit="300 508 116 18">the glass</text><rect x="44" y="536" width="20" height="20" rx="4" fill="#d7d0c4" stroke="#f6dc8e" stroke-width="1.5"/><text x="74" y="547.64" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="14" font-weight="bold" fill="#efe3c8" data-fit="74 537 270 20">Assay</text><text x="416" y="547.88" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" text-anchor="end" fill="#8fe3c9" data-fit="300 538 116 18">the point</text><rect x="44" y="566" width="20" height="20" rx="4" fill="#7c8f86" stroke="#f6dc8e" stroke-width="1.5"/><text x="74" y="577.64" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-size="14" font-weight="bold" fill="#efe3c8" data-fit="74 567 270 20">Shard of Sōken's Last Bowl</text><text x="416" y="577.88" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="13" text-anchor="end" fill="#8fe3c9" data-fit="300 568 116 18">the heart</text><text x="230" y="629.9" font-family="DejaVu Serif, Georgia, 'Times New Roman', serif" font-size="15" text-anchor="middle" fill="#f3e3b0" data-fit="52 606 356 40">“No one’s original. Everyone’s.”</text>
+</svg>

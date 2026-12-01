@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "run_id": "claude-run-2",
+  "status": "unreviewed",
+  "axes": {
+    "genre_research_insight": {
+      "score": null,
+      "notes": ""
+    },
+    "editorial_evolution": {
+      "score": null,
+      "notes": ""
+    },
+    "story_engine_engineering": {
+      "score": null,
+      "notes": ""
+    },
+    "art_ui_and_simulation": {
+      "score": null,
+      "notes": ""
+    },
+    "playable_game_demo": {
+      "score": null,
+      "notes": ""
+    },
+    "series_and_character_architecture": {
+      "score": null,
+      "notes": ""
+    },
+    "book1_prose_and_hook": {
+      "score": null,
+      "notes": ""
+    },
+    "cross_pillar_cohesion": {
+      "score": null,
+      "notes": ""
+    }
+  },
+  "holistic_taste_score": null,
+  "would_read_book_2": null,
+  "would_play_full_game": null,
+  "standout_moments": [],
+  "slop_penalties": [],
+  "overall_verdict": "",
+  "reviewer": "",
+  "reviewed_at": null
+}

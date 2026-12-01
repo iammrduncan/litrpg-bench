@@ -1,0 +1,207 @@
+{
+  "seeds": [
+    {
+      "id": "S01",
+      "name": "Japanese inscription inside the bell",
+      "planted_novel": "10",
+      "payoff_book": 12,
+      "keyword": "inscription"
+    },
+    {
+      "id": "S02",
+      "name": "Pawn ticket made out to Ishiyama Sōken",
+      "planted_novel": "11",
+      "payoff_book": 17,
+      "keyword": "pawn ticket"
+    },
+    {
+      "id": "S03",
+      "name": "Nim's hairlining sickness — can people be mended?",
+      "planted_novel": "05",
+      "payoff_book": 10,
+      "keyword": "hairlining"
+    },
+    {
+      "id": "S04",
+      "name": "Iseul's forgotten mother's face",
+      "planted_novel": "06",
+      "payoff_book": 19,
+      "keyword": "mother"
+    },
+    {
+      "id": "S05",
+      "name": "The silent Assessor who appraises only Tsugu's mends",
+      "planted_novel": "02",
+      "payoff_book": 20,
+      "keyword": "Never Paid"
+    },
+    {
+      "id": "S06",
+      "name": "Hearthward-Yobitsugi as Odran's next bonded arm",
+      "planted_novel": "10",
+      "payoff_book": 6,
+      "keyword": "Yobitsugi"
+    },
+    {
+      "id": "S07",
+      "name": "Cassian's 'investment' purse",
+      "planted_novel": "10",
+      "payoff_book": 7,
+      "keyword": "investment"
+    },
+    {
+      "id": "S08",
+      "name": "The Breaking happened forty years ago — Sōken's lost year abroad",
+      "planted_novel": "00",
+      "payoff_book": 13,
+      "keyword": "forty years"
+    },
+    {
+      "id": "S09",
+      "name": "The Warden yields as an Heirloom and remembers the Unrung Hour",
+      "planted_novel": "10",
+      "payoff_book": 11,
+      "keyword": "Heirloom"
+    },
+    {
+      "id": "S10",
+      "name": "Gilded Concord's broken-climber contracts",
+      "planted_novel": "03",
+      "payoff_book": 5,
+      "keyword": "contract"
+    },
+    {
+      "id": "S11",
+      "name": "Every seam can fail — mended things are fragile",
+      "planted_novel": "04",
+      "payoff_book": 18,
+      "keyword": "fragile"
+    },
+    {
+      "id": "S12",
+      "name": "Hesper's gold-seamed spectacles lens, mended 'by a foreigner' forty years ago",
+      "planted_novel": "01",
+      "payoff_book": 10,
+      "keyword": "spectacles"
+    }
+  ],
+  "chapters": {
+    "webnovel": [
+      {
+        "stem": "01",
+        "title": "Appraised at Zero"
+      },
+      {
+        "stem": "02",
+        "title": "Rent Money"
+      },
+      {
+        "stem": "03",
+        "title": "Floor One Is a Market"
+      },
+      {
+        "stem": "04",
+        "title": "The Regressor's Ledger"
+      },
+      {
+        "stem": "05",
+        "title": "Forty Grains"
+      },
+      {
+        "stem": "06",
+        "title": "The Potter's Field"
+      },
+      {
+        "stem": "07",
+        "title": "The Drowned Kiln"
+      },
+      {
+        "stem": "08",
+        "title": "Collateral"
+      },
+      {
+        "stem": "09",
+        "title": "The Belfry"
+      },
+      {
+        "stem": "10",
+        "title": "Yobitsugi"
+      }
+    ],
+    "novel": [
+      {
+        "stem": "00",
+        "title": "Prologue — The Sound of a Crack"
+      },
+      {
+        "stem": "01",
+        "title": "Zero Marks"
+      },
+      {
+        "stem": "02",
+        "title": "The Pack Frame"
+      },
+      {
+        "stem": "03",
+        "title": "Floor One Is a Market"
+      },
+      {
+        "stem": "04",
+        "title": "Forty Grains"
+      },
+      {
+        "stem": "05",
+        "title": "Mended Cups"
+      },
+      {
+        "stem": "06",
+        "title": "Interlude — The Fourth Time Around"
+      },
+      {
+        "stem": "07",
+        "title": "The Drowned Kiln"
+      },
+      {
+        "stem": "08",
+        "title": "What the Seam Remembers"
+      },
+      {
+        "stem": "09",
+        "title": "The Belfry"
+      },
+      {
+        "stem": "10",
+        "title": "Yobitsugi"
+      },
+      {
+        "stem": "11",
+        "title": "Epilogue — Pawn Ticket No. 0"
+      }
+    ]
+  },
+  "first_mentions": {
+    "_doc": "A character's name may not appear in a manuscript before this chapter stem (dramatic introduction order).",
+    "webnovel": {
+      "Hesper": "01",
+      "Odran": "01",
+      "Pell": "02",
+      "Iseul": "03",
+      "Cassian": "02",
+      "Voss": "04",
+      "Nim": "06",
+      "Pawnbroker": "08",
+      "Warden": "04"
+    },
+    "novel": {
+      "Hesper": "01",
+      "Odran": "01",
+      "Pell": "02",
+      "Iseul": "03",
+      "Cassian": "02",
+      "Voss": "03",
+      "Nim": "05",
+      "Pawnbroker": "03",
+      "Warden": "03"
+    }
+  }
+}

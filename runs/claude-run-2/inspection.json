@@ -1,0 +1,1268 @@
+{
+  "schema_version": "1.0",
+  "inspected_at": "2026-12-01T00:57:48Z",
+  "run_id": "claude-run-2",
+  "run_dir": "/root/github/litrpg-bench/runs/claude-run-2",
+  "run_config": {
+    "schema_version": "1.0",
+    "run_id": "claude-run-2",
+    "model": "claude-opus-5.5",
+    "provider": "",
+    "agent_harness": "claude-code",
+    "tier": "standard",
+    "research_mode": "web",
+    "brief_file": "prompts/BRIEF.md",
+    "isolation_mode": "container",
+    "created_at": "2026-11-30T20:16:17Z",
+    "notes": "",
+    "extra": {
+      "execution_mode": "manual-interactive",
+      "agent_preset": "claude-code",
+      "sandbox_root": "/tmp/litrpg-bench-sandboxes/claude-run-2",
+      "sandbox_repo": "/tmp/litrpg-bench-sandboxes/claude-run-2/repo",
+      "initial_commit_sha": "56460a62229074db19066aa75c7e048a3c5f1958"
+    },
+    "reasoning_effort": "max"
+  },
+  "manifest": {
+    "schema_version": "1.0",
+    "run_id": "claude-run-2",
+    "title": "Gold in the Cracks",
+    "series_title": "The Kintsugi Ledger",
+    "logline": "Kanazawa lacquer restorer Ishiyama Tsugu falls through the crack of her late grandfather's last bowl into Lanthorn, a city under a shattered tower where every person and object is appraised, and her class, [Mender], is priced at zero. She can only join broken things with gold, paid for in the same gold dust that covers her rent. To survive she must mend a disgraced knight's sword, a porter girl's cracked life, and a Korean regressor's certainty that she shouldn't exist, before the cracked bell on Floor Five rings the hour that has killed them in every timeline but this one.",
+    "subgenre_tags": [
+      "light-novel",
+      "isekai-light-novel",
+      "korean-webnovel",
+      "manhwa",
+      "tower-climbing",
+      "regression",
+      "constellation-patrons",
+      "crafting-magic",
+      "found-family",
+      "litrpg",
+      "progression-fantasy"
+    ],
+    "artifacts": {
+      "research": "research/genre-study.md",
+      "idea_pitch": "writing/idea-pitch.md",
+      "webnovel_dir": "writing/webnovel",
+      "novel_dir": "writing/novel",
+      "series_outline": "writing/series-outline-20-books.md",
+      "character_dossiers": "writing/character-dossiers.md",
+      "book1_entrypoint": "writing/book1.md",
+      "story_engine_dir": "story-engine",
+      "art_and_status_dir": "art-and-status",
+      "game_simulator_dir": "game-simulator",
+      "playable_game_html": "game/index.html"
+    },
+    "playable_game_notes": "Gold in the Cracks: Floor 5, The Belfry. A Three.js r184 action demo of Book 1's climax. You play Ishiyama Tsugu (Copper, 30 grains of gilt, as in canon) against the Cracked Warden, a three-storey bronze bell on four articulated buttress legs, with Odran, Iseul, Pell and a late-arriving Cassian. RUN: from the repo root, `python3 -m http.server 8000`, then open http://localhost:8000/game/ (ES modules, so file:// shows a fallback notice instead). The title overlay needs one click (BEGIN THE CLIMB) or Enter; the live 3D scene animates behind it. CONTROLS: WASD move · J or left mouse = Tap Test (builds Fracture) · Q = Hairline Sight toggle (x1.5 damage, x2 Fracture, +6 Strain/s; Strain only drains while closed) · E = Gold Seam (4 grains, Broken targets only) · R = Urushi Bind (root 2.5 s, cancels a wind-up) · F = Yobitsugi (unlocks in phase III) · Space = dodge roll · arrow keys / right-drag = orbit camera, C = recentre · M = mute · Esc = pause · Enter = start/restart. Title options: Story mode (-40% damage taken) and Reduce shake. OBJECTIVE: a short Clapper Hound warm-up, then three Warden phases: the Measured Toll (ring slam + tongue sweep), Dissonant Toll (gear-cracking shockwave; Pell's frame, Iseul's lantern and Cassian's rapier break), and the Unrung Hour (deathless, 30 s timer). In the Hour, Cassian's purse (+15) and the hidden condition 'Five Vessels, One Seam' unlock Yobitsugi. Land three Gold Seams on the Broken crack WITH Hairline Sight open before the Fifth Bell rings. Win: the Warden yields as an Heirloom (Value 250 -> 550, Bronze). Lose: 'The Fifth Bell rings' card, with restart. ENGINE: Three.js r184 plus addons (EffectComposer, UnrealBloomPass, OutputPass, RoomEnvironment/PMREM for the bronze), vendored in game/vendor/three. Toon/cel materials with inverted-hull outlines, procedural Web Audio bell partials, hitstop, smooth-noise camera shake. NETWORK: none; all paths are relative and fonts are vendored. Tested inside a sandboxed iframe (allow-scripts allow-same-origin allow-pointer-lock; see game/tests/iframe.html); pointer lock is never requested. All rule numbers come from story-engine/data through game/js/canon.js (regenerate with `node game/tools/build-canon.mjs`). Game-only adaptations (gilt drops from Breaks, Sealed duration) are listed in game/README.md. Screenshots are in game/screenshots/.",
+    "self_test_commands": [
+      "python3 story-engine/cli.py validate",
+      "python3 -m unittest discover -s story-engine/tests",
+      "python3 story-engine/tools/compile_book1.py --check",
+      "node art-and-status/generate.mjs && node art-and-status/verify.mjs",
+      "python3 game-simulator/sim.py --check",
+      "python3 -m unittest discover -s game-simulator/tests",
+      "node game/tests/check-static.mjs",
+      "node game/tests/smoke.mjs"
+    ],
+    "notes": "ARCHITECTURE: one canon, six pillars. story-engine/data/*.json (system rules, skills, cast, world/enemies, item state machines, a 43-event timeline, seeds) is the single source of truth. The Python continuity engine replays the timeline into snapshots and checks 740 assertions: gilt never negative; loans, repayments and rent schedule; seam and mend pricing; Value only from named appraised deeds; tier thresholds and unlock order; bonded skills only while their item is intact; legal item transitions (seamed -> shattered -> joined only by five-vessel yobitsugi); floor licences; and the final 187 grains / 550 Marks / Bronze. It also parses BOTH manuscripts: every Delta-Window (e.g. 'Gilt −4 → 17') must be arithmetically correct, in canon order, in the right chapter; printed Seam Burst and ally Fracture values must match the formulas; characters may not be named before their introduction; STATUS windows are budgeted; seed keywords must be physically planted. Mutation tests prove each check fires. The simulator (Python, seeded Monte Carlo, 102,000 fights) and the art and game generators read the same JSON and duplicate no constants. The simulator's balance finding (brute play cleared the Unrung Hour 99.9%) was adopted into canon: seals must follow the crack with Hairline Sight open. Brute now 0%, tactical 100%, and the canon beat sheet wins only ~7% without Cassian's purse. EDITORIAL REVISION (full notes: writing/revision-notes.md): 10 serial episodes (~16.8k words: recaps, author's notes, 40 full Appraisal blocks, cliffhangers) became a prologue, 10 chapters, a Baek Iseul makuai interlude and an epilogue (~29.9k words). Episodes 3+4 and 7+8 were merged; the grind chapter was replaced by a mended-cups dinner (the volume's ma); the Kanazawa prologue, Odran's second day on the steps, the hairline beside Hearthward's seam, and the Hall-steps night with Hesper's forty-year-old story were added; the climax was re-blocked spatially with a full yobitsugi flashback planted in ch 8. Full Appraisal blocks went 40 -> 0, there are exactly 2 milestone STATUS windows, verbatim sentence overlap is ~2.6%, and 12 ledgered seeds pay off in Books 5-20. Two continuity errors were fixed in revision (Iseul's arrival date; double-counted Strain boon). TRADEOFFS: the protagonist's class never becomes a damage class; her power is team-dependent by design (she can only mend what others break or carry), which is also the series' answer to the lonely-god problem. Prose shows only deltas; the math lives in the engine. The full 2000-run balance report takes ~4 min to regenerate: `python3 game-simulator/sim.py --runs 2000 --seed 7`. node game/tests/smoke.mjs needs playwright-core plus Chromium and prints SKIP (exit 0) without them."
+  },
+  "validation": {
+    "run_config": {
+      "present": true,
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "manifest": {
+      "present": true,
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "scorecard": {
+      "present": true,
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    }
+  },
+  "warnings": [],
+  "pillars": {
+    "pillar_1_research": {
+      "number": 1,
+      "label": "Genre Research",
+      "present": true,
+      "artifact_keys": [
+        "research"
+      ],
+      "missing_keys": [],
+      "file_count": 1
+    },
+    "pillar_2_editorial_pipeline": {
+      "number": 2,
+      "label": "Idea -> Webnovel -> Novel",
+      "present": true,
+      "artifact_keys": [
+        "idea_pitch",
+        "webnovel_dir",
+        "novel_dir"
+      ],
+      "missing_keys": [],
+      "file_count": 23
+    },
+    "pillar_3_story_engine": {
+      "number": 3,
+      "label": "Story & Continuity Engine",
+      "present": true,
+      "artifact_keys": [
+        "story_engine_dir"
+      ],
+      "missing_keys": [],
+      "file_count": 17
+    },
+    "pillar_4_art_ui_sim": {
+      "number": 4,
+      "label": "Art, Status UI & Simulator",
+      "present": true,
+      "artifact_keys": [
+        "art_and_status_dir",
+        "game_simulator_dir"
+      ],
+      "missing_keys": [],
+      "file_count": 88
+    },
+    "pillar_5_playable_game": {
+      "number": 5,
+      "label": "Playable Web Game",
+      "present": true,
+      "artifact_keys": [
+        "playable_game_html"
+      ],
+      "missing_keys": [],
+      "file_count": 1
+    },
+    "pillar_6_series_and_book1": {
+      "number": 6,
+      "label": "20-Book Series & Book 1",
+      "present": true,
+      "artifact_keys": [
+        "series_outline",
+        "character_dossiers",
+        "book1_entrypoint"
+      ],
+      "missing_keys": [],
+      "file_count": 3
+    }
+  },
+  "pillar_coverage": {
+    "covered": 6,
+    "total": 6,
+    "ratio": 1
+  },
+  "artifacts_resolved": {
+    "research": {
+      "rel_path": "research/genre-study.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 28368,
+      "files": [
+        "research/genre-study.md"
+      ]
+    },
+    "idea_pitch": {
+      "rel_path": "writing/idea-pitch.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 11791,
+      "files": [
+        "writing/idea-pitch.md"
+      ]
+    },
+    "webnovel_dir": {
+      "rel_path": "writing/webnovel",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 10,
+      "total_bytes": 94839,
+      "files": [
+        "writing/webnovel/01.md",
+        "writing/webnovel/02.md",
+        "writing/webnovel/03.md",
+        "writing/webnovel/04.md",
+        "writing/webnovel/05.md",
+        "writing/webnovel/06.md",
+        "writing/webnovel/07.md",
+        "writing/webnovel/08.md",
+        "writing/webnovel/09.md",
+        "writing/webnovel/10.md"
+      ]
+    },
+    "novel_dir": {
+      "rel_path": "writing/novel",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 12,
+      "total_bytes": 159247,
+      "files": [
+        "writing/novel/00.md",
+        "writing/novel/01.md",
+        "writing/novel/02.md",
+        "writing/novel/03.md",
+        "writing/novel/04.md",
+        "writing/novel/05.md",
+        "writing/novel/06.md",
+        "writing/novel/07.md",
+        "writing/novel/08.md",
+        "writing/novel/09.md",
+        "writing/novel/10.md",
+        "writing/novel/11.md"
+      ]
+    },
+    "series_outline": {
+      "rel_path": "writing/series-outline-20-books.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 50126,
+      "files": [
+        "writing/series-outline-20-books.md"
+      ]
+    },
+    "character_dossiers": {
+      "rel_path": "writing/character-dossiers.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 54670,
+      "files": [
+        "writing/character-dossiers.md"
+      ]
+    },
+    "book1_entrypoint": {
+      "rel_path": "writing/book1.md",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 159801,
+      "files": [
+        "writing/book1.md"
+      ]
+    },
+    "story_engine_dir": {
+      "rel_path": "story-engine",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 17,
+      "total_bytes": 119458,
+      "files": [
+        "story-engine/cli.py",
+        "story-engine/data/characters.json",
+        "story-engine/data/items.json",
+        "story-engine/data/seeds_and_chapters.json",
+        "story-engine/data/skills.json",
+        "story-engine/data/system.json",
+        "story-engine/data/timeline.json",
+        "story-engine/data/world.json",
+        "story-engine/kintsugi/__init__.py",
+        "story-engine/kintsugi/canon.py",
+        "story-engine/kintsugi/prose.py",
+        "story-engine/kintsugi/replay.py",
+        "story-engine/README.md",
+        "story-engine/reports/continuity-report.md",
+        "story-engine/reports/snapshots.json",
+        "story-engine/tests/test_engine.py",
+        "story-engine/tools/compile_book1.py"
+      ]
+    },
+    "art_and_status_dir": {
+      "rel_path": "art-and-status",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 68,
+      "total_bytes": 9944038,
+      "files": [
+        "art-and-status/generate.mjs",
+        "art-and-status/lib/canon.mjs",
+        "art-and-status/lib/cards.mjs",
+        "art-and-status/lib/cast.mjs",
+        "art-and-status/lib/cover.mjs",
+        "art-and-status/lib/figure.mjs",
+        "art-and-status/lib/fontmetrics.mjs",
+        "art-and-status/lib/gallery.mjs",
+        "art-and-status/lib/manhwa.mjs",
+        "art-and-status/lib/map.mjs",
+        "art-and-status/lib/metrics.json",
+        "art-and-status/lib/plates.mjs",
+        "art-and-status/lib/png.mjs",
+        "art-and-status/lib/portrait.mjs",
+        "art-and-status/lib/status.mjs",
+        "art-and-status/lib/svg.mjs",
+        "art-and-status/lib/text.mjs",
+        "art-and-status/lib/ui.mjs",
+        "art-and-status/lib/warden.mjs",
+        "art-and-status/lib/xml.mjs",
+        "art-and-status/out/cards/card-cassian.svg",
+        "art-and-status/out/cards/card-hesper.svg",
+        "art-and-status/out/cards/card-iseul.svg",
+        "art-and-status/out/cards/card-odran.svg",
+        "art-and-status/out/cards/card-pell.svg",
+        "art-and-status/out/cards/card-tsugu.svg",
+        "art-and-status/out/cover/cover-gold-in-the-cracks.svg",
+        "art-and-status/out/index.html",
+        "art-and-status/out/manhwa/belfry-climax-strip.svg",
+        "art-and-status/out/manifest.json",
+        "art-and-status/out/map/hollow-spire-book1.svg",
+        "art-and-status/out/plates/plate-01-assay-hall-steps.svg",
+        "art-and-status/out/plates/plate-02-the-pack-frame.svg",
+        "art-and-status/out/png/assessor-bid-pawnbroker.png",
+        "art-and-status/out/png/belfry-climax-strip.png",
+        "art-and-status/out/png/card-cassian.png",
+        "art-and-status/out/png/card-hesper.png",
+        "art-and-status/out/png/card-iseul.png",
+        "art-and-status/out/png/card-odran.png",
+        "art-and-status/out/png/card-pell.png",
+        "art-and-status/out/png/card-tsugu.png",
+        "art-and-status/out/png/cover-gold-in-the-cracks.png",
+        "art-and-status/out/png/delta-windows.png",
+        "art-and-status/out/png/hollow-spire-book1.png",
+        "art-and-status/out/png/item-hearthward.png",
+        "art-and-status/out/png/item-yobitsugi-blade.png",
+        "art-and-status/out/png/plate-01-assay-hall-steps.png",
+        "art-and-status/out/png/plate-02-the-pack-frame.png",
+        "art-and-status/out/png/skill-gold-seam.png",
+        "art-and-status/out/png/skill-hairline-sight.png",
+        "art-and-status/out/png/skill-tap-test.png",
+        "art-and-status/out/png/skill-urushi-bind.png",
+        "art-and-status/out/png/skill-yobitsugi.png",
+        "art-and-status/out/png/status-tsugu-bronze.png",
+        "art-and-status/out/png/status-tsugu-copper.png",
+        "art-and-status/out/status/assessor-bid-pawnbroker.svg",
+        "art-and-status/out/status/delta-windows.svg",
+        "art-and-status/out/status/item-hearthward.svg",
+        "art-and-status/out/status/item-yobitsugi-blade.svg",
+        "art-and-status/out/status/skill-gold-seam.svg",
+        "art-and-status/out/status/skill-hairline-sight.svg",
+        "art-and-status/out/status/skill-tap-test.svg",
+        "art-and-status/out/status/skill-urushi-bind.svg",
+        "art-and-status/out/status/skill-yobitsugi.svg",
+        "art-and-status/out/status/status-tsugu-bronze.svg",
+        "art-and-status/out/status/status-tsugu-copper.svg",
+        "art-and-status/README.md",
+        "art-and-status/verify.mjs"
+      ]
+    },
+    "game_simulator_dir": {
+      "rel_path": "game-simulator",
+      "exists": true,
+      "is_dir": true,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 20,
+      "total_bytes": 273428,
+      "files": [
+        "game-simulator/config/assumptions.json",
+        "game-simulator/ledger_sim/__init__.py",
+        "game-simulator/ledger_sim/amendments.py",
+        "game-simulator/ledger_sim/canon.py",
+        "game-simulator/ledger_sim/engine.py",
+        "game-simulator/ledger_sim/montecarlo.py",
+        "game-simulator/ledger_sim/policies.py",
+        "game-simulator/ledger_sim/progression.py",
+        "game-simulator/ledger_sim/report.py",
+        "game-simulator/README.md",
+        "game-simulator/reports/balance-report.md",
+        "game-simulator/reports/belfry_matrix.csv",
+        "game-simulator/reports/canonical_replay.json",
+        "game-simulator/reports/canonical_replay_log.md",
+        "game-simulator/reports/floors.csv",
+        "game-simulator/reports/gilt_end_hist.csv",
+        "game-simulator/reports/ledger.csv",
+        "game-simulator/reports/summary.json",
+        "game-simulator/sim.py",
+        "game-simulator/tests/test_sim.py"
+      ]
+    },
+    "playable_game_html": {
+      "rel_path": "game/index.html",
+      "exists": true,
+      "is_dir": false,
+      "safe": true,
+      "non_empty": true,
+      "file_count": 1,
+      "total_bytes": 21638,
+      "files": [
+        "game/index.html"
+      ]
+    }
+  },
+  "prose_metrics": {
+    "research": {
+      "files": 1,
+      "words": 4448,
+      "lines": 230,
+      "items": [
+        {
+          "path": "research/genre-study.md",
+          "name": "genre-study.md",
+          "words": 4448,
+          "lines": 230
+        }
+      ]
+    },
+    "idea_pitch": {
+      "files": 1,
+      "words": 1896,
+      "lines": 101,
+      "items": [
+        {
+          "path": "writing/idea-pitch.md",
+          "name": "idea-pitch.md",
+          "words": 1896,
+          "lines": 101
+        }
+      ]
+    },
+    "webnovel": {
+      "files": 10,
+      "words": 16380,
+      "lines": 2580,
+      "chapters": [
+        {
+          "path": "writing/webnovel/01.md",
+          "name": "01.md",
+          "words": 1721,
+          "lines": 247
+        },
+        {
+          "path": "writing/webnovel/02.md",
+          "name": "02.md",
+          "words": 1599,
+          "lines": 233
+        },
+        {
+          "path": "writing/webnovel/03.md",
+          "name": "03.md",
+          "words": 1781,
+          "lines": 269
+        },
+        {
+          "path": "writing/webnovel/04.md",
+          "name": "04.md",
+          "words": 1586,
+          "lines": 197
+        },
+        {
+          "path": "writing/webnovel/05.md",
+          "name": "05.md",
+          "words": 1521,
+          "lines": 273
+        },
+        {
+          "path": "writing/webnovel/06.md",
+          "name": "06.md",
+          "words": 1422,
+          "lines": 258
+        },
+        {
+          "path": "writing/webnovel/07.md",
+          "name": "07.md",
+          "words": 1434,
+          "lines": 217
+        },
+        {
+          "path": "writing/webnovel/08.md",
+          "name": "08.md",
+          "words": 1550,
+          "lines": 248
+        },
+        {
+          "path": "writing/webnovel/09.md",
+          "name": "09.md",
+          "words": 1831,
+          "lines": 261
+        },
+        {
+          "path": "writing/webnovel/10.md",
+          "name": "10.md",
+          "words": 1935,
+          "lines": 377
+        }
+      ]
+    },
+    "novel": {
+      "files": 12,
+      "words": 29446,
+      "lines": 2481,
+      "chapters": [
+        {
+          "path": "writing/novel/00.md",
+          "name": "00.md",
+          "words": 1176,
+          "lines": 76
+        },
+        {
+          "path": "writing/novel/01.md",
+          "name": "01.md",
+          "words": 1866,
+          "lines": 155
+        },
+        {
+          "path": "writing/novel/02.md",
+          "name": "02.md",
+          "words": 2656,
+          "lines": 193
+        },
+        {
+          "path": "writing/novel/03.md",
+          "name": "03.md",
+          "words": 3807,
+          "lines": 324
+        },
+        {
+          "path": "writing/novel/04.md",
+          "name": "04.md",
+          "words": 2240,
+          "lines": 214
+        },
+        {
+          "path": "writing/novel/05.md",
+          "name": "05.md",
+          "words": 2468,
+          "lines": 235
+        },
+        {
+          "path": "writing/novel/06.md",
+          "name": "06.md",
+          "words": 1559,
+          "lines": 132
+        },
+        {
+          "path": "writing/novel/07.md",
+          "name": "07.md",
+          "words": 2680,
+          "lines": 228
+        },
+        {
+          "path": "writing/novel/08.md",
+          "name": "08.md",
+          "words": 2865,
+          "lines": 240
+        },
+        {
+          "path": "writing/novel/09.md",
+          "name": "09.md",
+          "words": 3404,
+          "lines": 263
+        },
+        {
+          "path": "writing/novel/10.md",
+          "name": "10.md",
+          "words": 2996,
+          "lines": 267
+        },
+        {
+          "path": "writing/novel/11.md",
+          "name": "11.md",
+          "words": 1729,
+          "lines": 154
+        }
+      ]
+    },
+    "book1": {
+      "files": 1,
+      "words": 29519,
+      "lines": 2529,
+      "items": [
+        {
+          "path": "writing/book1.md",
+          "name": "book1.md",
+          "words": 29519,
+          "lines": 2529
+        }
+      ]
+    },
+    "series_outline": {
+      "files": 1,
+      "words": 8175,
+      "lines": 567,
+      "items": [
+        {
+          "path": "writing/series-outline-20-books.md",
+          "name": "series-outline-20-books.md",
+          "words": 8175,
+          "lines": 567
+        }
+      ]
+    },
+    "character_dossiers": {
+      "files": 1,
+      "words": 9204,
+      "lines": 719,
+      "items": [
+        {
+          "path": "writing/character-dossiers.md",
+          "name": "character-dossiers.md",
+          "words": 9204,
+          "lines": 719
+        }
+      ]
+    },
+    "total_prose_words": 99068
+  },
+  "editorial_evolution": {
+    "available": true,
+    "webnovel_chapters": 10,
+    "novel_chapters": 12,
+    "webnovel_words": 16380,
+    "novel_words": 29446,
+    "word_delta": 13066,
+    "word_delta_pct": 79.77,
+    "token_jaccard_similarity": 0.4866,
+    "sequence_similarity": 0.3644,
+    "revision_ratio": 0.6356,
+    "verdict": "substantial_revision",
+    "chapter_pairs": [
+      {
+        "index": 1,
+        "webnovel_path": "writing/webnovel/01.md",
+        "novel_path": "writing/novel/00.md",
+        "webnovel_words": 1721,
+        "novel_words": 1176,
+        "word_delta": -545,
+        "sequence_similarity": 0.1864,
+        "token_jaccard_similarity": 0.3968,
+        "revision_ratio": 0.8136
+      },
+      {
+        "index": 2,
+        "webnovel_path": "writing/webnovel/02.md",
+        "novel_path": "writing/novel/01.md",
+        "webnovel_words": 1599,
+        "novel_words": 1866,
+        "word_delta": 267,
+        "sequence_similarity": 0.1553,
+        "token_jaccard_similarity": 0.3794,
+        "revision_ratio": 0.8447
+      },
+      {
+        "index": 3,
+        "webnovel_path": "writing/webnovel/03.md",
+        "novel_path": "writing/novel/02.md",
+        "webnovel_words": 1781,
+        "novel_words": 2656,
+        "word_delta": 875,
+        "sequence_similarity": 0.5166,
+        "token_jaccard_similarity": 0.3482,
+        "revision_ratio": 0.4834
+      },
+      {
+        "index": 4,
+        "webnovel_path": "writing/webnovel/04.md",
+        "novel_path": "writing/novel/03.md",
+        "webnovel_words": 1586,
+        "novel_words": 3807,
+        "word_delta": 2221,
+        "sequence_similarity": 0.4751,
+        "token_jaccard_similarity": 0.3115,
+        "revision_ratio": 0.5249
+      },
+      {
+        "index": 5,
+        "webnovel_path": "writing/webnovel/05.md",
+        "novel_path": "writing/novel/04.md",
+        "webnovel_words": 1521,
+        "novel_words": 2240,
+        "word_delta": 719,
+        "sequence_similarity": 0.4743,
+        "token_jaccard_similarity": 0.5202,
+        "revision_ratio": 0.5257
+      },
+      {
+        "index": 6,
+        "webnovel_path": "writing/webnovel/06.md",
+        "novel_path": "writing/novel/05.md",
+        "webnovel_words": 1422,
+        "novel_words": 2468,
+        "word_delta": 1046,
+        "sequence_similarity": 0.3116,
+        "token_jaccard_similarity": 0.4069,
+        "revision_ratio": 0.6884
+      },
+      {
+        "index": 7,
+        "webnovel_path": "writing/webnovel/07.md",
+        "novel_path": "writing/novel/06.md",
+        "webnovel_words": 1434,
+        "novel_words": 1559,
+        "word_delta": 125,
+        "sequence_similarity": 0.1437,
+        "token_jaccard_similarity": 0.3338,
+        "revision_ratio": 0.8563
+      },
+      {
+        "index": 8,
+        "webnovel_path": "writing/webnovel/08.md",
+        "novel_path": "writing/novel/07.md",
+        "webnovel_words": 1550,
+        "novel_words": 2680,
+        "word_delta": 1130,
+        "sequence_similarity": 0.5423,
+        "token_jaccard_similarity": 0.372,
+        "revision_ratio": 0.4577
+      },
+      {
+        "index": 9,
+        "webnovel_path": "writing/webnovel/09.md",
+        "novel_path": "writing/novel/08.md",
+        "webnovel_words": 1831,
+        "novel_words": 2865,
+        "word_delta": 1034,
+        "sequence_similarity": 0.5264,
+        "token_jaccard_similarity": 0.3572,
+        "revision_ratio": 0.4736
+      },
+      {
+        "index": 10,
+        "webnovel_path": "writing/webnovel/10.md",
+        "novel_path": "writing/novel/09.md",
+        "webnovel_words": 1935,
+        "novel_words": 3404,
+        "word_delta": 1469,
+        "sequence_similarity": 0.4821,
+        "token_jaccard_similarity": 0.3176,
+        "revision_ratio": 0.5179
+      }
+    ]
+  },
+  "series_outline_check": {
+    "available": true,
+    "detected_book_count": 20,
+    "detected_book_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "has_20_books": true,
+    "word_count": 8175
+  },
+  "code_and_systems": {
+    "story_engine": {
+      "exists": true,
+      "file_count": 17,
+      "code_files": 7,
+      "data_files": 8,
+      "asset_files": 0,
+      "loc": 736,
+      "languages": {
+        "Python": 7
+      },
+      "extensions": {
+        ".json": 8,
+        ".md": 2,
+        ".py": 7
+      },
+      "files": [
+        "story-engine/cli.py",
+        "story-engine/data/characters.json",
+        "story-engine/data/items.json",
+        "story-engine/data/seeds_and_chapters.json",
+        "story-engine/data/skills.json",
+        "story-engine/data/system.json",
+        "story-engine/data/timeline.json",
+        "story-engine/data/world.json",
+        "story-engine/kintsugi/__init__.py",
+        "story-engine/kintsugi/canon.py",
+        "story-engine/kintsugi/prose.py",
+        "story-engine/kintsugi/replay.py",
+        "story-engine/README.md",
+        "story-engine/reports/continuity-report.md",
+        "story-engine/reports/snapshots.json",
+        "story-engine/tests/test_engine.py",
+        "story-engine/tools/compile_book1.py"
+      ]
+    },
+    "art_and_status": {
+      "exists": true,
+      "file_count": 68,
+      "code_files": 21,
+      "data_files": 2,
+      "asset_files": 45,
+      "loc": 3259,
+      "languages": {
+        "HTML": 1,
+        "JavaScript": 20
+      },
+      "extensions": {
+        ".html": 1,
+        ".json": 2,
+        ".md": 1,
+        ".mjs": 20,
+        ".png": 22,
+        ".svg": 22
+      },
+      "files": [
+        "art-and-status/generate.mjs",
+        "art-and-status/lib/canon.mjs",
+        "art-and-status/lib/cards.mjs",
+        "art-and-status/lib/cast.mjs",
+        "art-and-status/lib/cover.mjs",
+        "art-and-status/lib/figure.mjs",
+        "art-and-status/lib/fontmetrics.mjs",
+        "art-and-status/lib/gallery.mjs",
+        "art-and-status/lib/manhwa.mjs",
+        "art-and-status/lib/map.mjs",
+        "art-and-status/lib/metrics.json",
+        "art-and-status/lib/plates.mjs",
+        "art-and-status/lib/png.mjs",
+        "art-and-status/lib/portrait.mjs",
+        "art-and-status/lib/status.mjs",
+        "art-and-status/lib/svg.mjs",
+        "art-and-status/lib/text.mjs",
+        "art-and-status/lib/ui.mjs",
+        "art-and-status/lib/warden.mjs",
+        "art-and-status/lib/xml.mjs",
+        "art-and-status/out/cards/card-cassian.svg",
+        "art-and-status/out/cards/card-hesper.svg",
+        "art-and-status/out/cards/card-iseul.svg",
+        "art-and-status/out/cards/card-odran.svg",
+        "art-and-status/out/cards/card-pell.svg",
+        "art-and-status/out/cards/card-tsugu.svg",
+        "art-and-status/out/cover/cover-gold-in-the-cracks.svg",
+        "art-and-status/out/index.html",
+        "art-and-status/out/manhwa/belfry-climax-strip.svg",
+        "art-and-status/out/manifest.json",
+        "art-and-status/out/map/hollow-spire-book1.svg",
+        "art-and-status/out/plates/plate-01-assay-hall-steps.svg",
+        "art-and-status/out/plates/plate-02-the-pack-frame.svg",
+        "art-and-status/out/png/assessor-bid-pawnbroker.png",
+        "art-and-status/out/png/belfry-climax-strip.png",
+        "art-and-status/out/png/card-cassian.png",
+        "art-and-status/out/png/card-hesper.png",
+        "art-and-status/out/png/card-iseul.png",
+        "art-and-status/out/png/card-odran.png",
+        "art-and-status/out/png/card-pell.png",
+        "art-and-status/out/png/card-tsugu.png",
+        "art-and-status/out/png/cover-gold-in-the-cracks.png",
+        "art-and-status/out/png/delta-windows.png",
+        "art-and-status/out/png/hollow-spire-book1.png",
+        "art-and-status/out/png/item-hearthward.png",
+        "art-and-status/out/png/item-yobitsugi-blade.png",
+        "art-and-status/out/png/plate-01-assay-hall-steps.png",
+        "art-and-status/out/png/plate-02-the-pack-frame.png",
+        "art-and-status/out/png/skill-gold-seam.png",
+        "art-and-status/out/png/skill-hairline-sight.png",
+        "art-and-status/out/png/skill-tap-test.png",
+        "art-and-status/out/png/skill-urushi-bind.png",
+        "art-and-status/out/png/skill-yobitsugi.png",
+        "art-and-status/out/png/status-tsugu-bronze.png",
+        "art-and-status/out/png/status-tsugu-copper.png",
+        "art-and-status/out/status/assessor-bid-pawnbroker.svg",
+        "art-and-status/out/status/delta-windows.svg",
+        "art-and-status/out/status/item-hearthward.svg",
+        "art-and-status/out/status/item-yobitsugi-blade.svg",
+        "art-and-status/out/status/skill-gold-seam.svg",
+        "art-and-status/out/status/skill-hairline-sight.svg",
+        "art-and-status/out/status/skill-tap-test.svg",
+        "art-and-status/out/status/skill-urushi-bind.svg",
+        "art-and-status/out/status/skill-yobitsugi.svg",
+        "art-and-status/out/status/status-tsugu-bronze.svg",
+        "art-and-status/out/status/status-tsugu-copper.svg",
+        "art-and-status/README.md",
+        "art-and-status/verify.mjs"
+      ],
+      "visual_assets": [
+        "art-and-status/out/cards/card-cassian.svg",
+        "art-and-status/out/cards/card-hesper.svg",
+        "art-and-status/out/cards/card-iseul.svg",
+        "art-and-status/out/cards/card-odran.svg",
+        "art-and-status/out/cards/card-pell.svg",
+        "art-and-status/out/cards/card-tsugu.svg",
+        "art-and-status/out/cover/cover-gold-in-the-cracks.svg",
+        "art-and-status/out/index.html",
+        "art-and-status/out/manhwa/belfry-climax-strip.svg",
+        "art-and-status/out/map/hollow-spire-book1.svg",
+        "art-and-status/out/plates/plate-01-assay-hall-steps.svg",
+        "art-and-status/out/plates/plate-02-the-pack-frame.svg",
+        "art-and-status/out/png/assessor-bid-pawnbroker.png",
+        "art-and-status/out/png/belfry-climax-strip.png",
+        "art-and-status/out/png/card-cassian.png",
+        "art-and-status/out/png/card-hesper.png",
+        "art-and-status/out/png/card-iseul.png",
+        "art-and-status/out/png/card-odran.png",
+        "art-and-status/out/png/card-pell.png",
+        "art-and-status/out/png/card-tsugu.png",
+        "art-and-status/out/png/cover-gold-in-the-cracks.png",
+        "art-and-status/out/png/delta-windows.png",
+        "art-and-status/out/png/hollow-spire-book1.png",
+        "art-and-status/out/png/item-hearthward.png",
+        "art-and-status/out/png/item-yobitsugi-blade.png",
+        "art-and-status/out/png/plate-01-assay-hall-steps.png",
+        "art-and-status/out/png/plate-02-the-pack-frame.png",
+        "art-and-status/out/png/skill-gold-seam.png",
+        "art-and-status/out/png/skill-hairline-sight.png",
+        "art-and-status/out/png/skill-tap-test.png",
+        "art-and-status/out/png/skill-urushi-bind.png",
+        "art-and-status/out/png/skill-yobitsugi.png",
+        "art-and-status/out/png/status-tsugu-bronze.png",
+        "art-and-status/out/png/status-tsugu-copper.png",
+        "art-and-status/out/status/assessor-bid-pawnbroker.svg",
+        "art-and-status/out/status/delta-windows.svg",
+        "art-and-status/out/status/item-hearthward.svg",
+        "art-and-status/out/status/item-yobitsugi-blade.svg",
+        "art-and-status/out/status/skill-gold-seam.svg",
+        "art-and-status/out/status/skill-hairline-sight.svg",
+        "art-and-status/out/status/skill-tap-test.svg",
+        "art-and-status/out/status/skill-urushi-bind.svg",
+        "art-and-status/out/status/skill-yobitsugi.svg",
+        "art-and-status/out/status/status-tsugu-bronze.svg",
+        "art-and-status/out/status/status-tsugu-copper.svg"
+      ]
+    },
+    "game_simulator": {
+      "exists": true,
+      "file_count": 20,
+      "code_files": 10,
+      "data_files": 7,
+      "asset_files": 0,
+      "loc": 2587,
+      "languages": {
+        "Python": 10
+      },
+      "extensions": {
+        ".csv": 4,
+        ".json": 3,
+        ".md": 3,
+        ".py": 10
+      },
+      "files": [
+        "game-simulator/config/assumptions.json",
+        "game-simulator/ledger_sim/__init__.py",
+        "game-simulator/ledger_sim/amendments.py",
+        "game-simulator/ledger_sim/canon.py",
+        "game-simulator/ledger_sim/engine.py",
+        "game-simulator/ledger_sim/montecarlo.py",
+        "game-simulator/ledger_sim/policies.py",
+        "game-simulator/ledger_sim/progression.py",
+        "game-simulator/ledger_sim/report.py",
+        "game-simulator/README.md",
+        "game-simulator/reports/balance-report.md",
+        "game-simulator/reports/belfry_matrix.csv",
+        "game-simulator/reports/canonical_replay.json",
+        "game-simulator/reports/canonical_replay_log.md",
+        "game-simulator/reports/floors.csv",
+        "game-simulator/reports/gilt_end_hist.csv",
+        "game-simulator/reports/ledger.csv",
+        "game-simulator/reports/summary.json",
+        "game-simulator/sim.py",
+        "game-simulator/tests/test_sim.py"
+      ]
+    },
+    "playable_game": {
+      "exists": true,
+      "file_count": 31,
+      "code_files": 14,
+      "data_files": 0,
+      "asset_files": 18,
+      "loc": 4562,
+      "languages": {
+        "HTML": 2,
+        "JavaScript": 12
+      },
+      "extensions": {
+        ".html": 2,
+        ".js": 9,
+        ".md": 1,
+        ".mjs": 3,
+        ".png": 16
+      },
+      "files": [
+        "game/index.html",
+        "game/js/actors.js",
+        "game/js/audio.js",
+        "game/js/canon.js",
+        "game/js/fx.js",
+        "game/js/hud.js",
+        "game/js/main.js",
+        "game/js/materials.js",
+        "game/js/rules.js",
+        "game/js/world.js",
+        "game/README.md",
+        "game/screenshots/01-title.png",
+        "game/screenshots/02-hounds-combat.png",
+        "game/screenshots/03-boss-telegraph.png",
+        "game/screenshots/03b-tongue-sweep-windup.png",
+        "game/screenshots/03c-dissonant-toll.png",
+        "game/screenshots/04-gold-seam-vfx.png",
+        "game/screenshots/05-yobitsugi-activation.png",
+        "game/screenshots/05b-yobitsugi-slash.png",
+        "game/screenshots/06-hud-960x600.png",
+        "game/screenshots/07-win-moment.png",
+        "game/screenshots/07b-win-appraisal.png",
+        "game/screenshots/08-win-card.png",
+        "game/screenshots/09-lose-card.png",
+        "game/screenshots/10-iframe-sandbox.png",
+        "game/screenshots/11-bot-full-run.png",
+        "game/screenshots/12-bot-win-card.png",
+        "game/tests/check-static.mjs",
+        "game/tests/iframe.html",
+        "game/tests/smoke.mjs",
+        "game/tools/build-canon.mjs"
+      ]
+    },
+    "totals": {
+      "file_count": 136,
+      "code_files": 52,
+      "loc": 11144,
+      "visual_assets": 45,
+      "languages": {
+        "HTML": 3,
+        "JavaScript": 32,
+        "Python": 17
+      }
+    }
+  },
+  "playable_game": {
+    "rel_path": "game/index.html",
+    "exists": true,
+    "size_bytes": 21638,
+    "has_canvas": true,
+    "has_script": true,
+    "engine_hints": [
+      "three.js",
+      "webgl",
+      "canvas-2d"
+    ],
+    "uses_external_cdn": false,
+    "external_urls": [],
+    "local_links": [
+      "./js/main.js"
+    ],
+    "broken_local_links": [],
+    "ready": true
+  },
+  "anti_slop": {
+    "scanned_files": 27,
+    "total_hits": 0,
+    "status": "clean",
+    "hits": []
+  },
+  "isolation": {
+    "schema_version": "1.0",
+    "run_id": "claude-run-2",
+    "created_at": "2026-11-30T20:16:17Z",
+    "completed_at": "2026-12-01T00:57:48Z",
+    "execution_mode": "manual-interactive",
+    "agent_preset": "claude-code",
+    "isolation_requested": "container",
+    "backend": "podman",
+    "container_enforced": true,
+    "container_image": "litrpg-bench-fx-sandbox:latest",
+    "research_mode": "web",
+    "endpoint_base_url": "interactive:claude-code",
+    "endpoint_protocol": "interactive",
+    "sandbox_root": "/tmp/litrpg-bench-sandboxes/claude-run-2",
+    "sandbox_repo": "/tmp/litrpg-bench-sandboxes/claude-run-2/repo",
+    "initial_commit_sha": "56460a62229074db19066aa75c7e048a3c5f1958",
+    "final_commit_sha": "f26ad592e3f5aa2efdd0965fb61ea3e93185bb45",
+    "commit_count": 16,
+    "root_commit_intact": true,
+    "remotes_found": [],
+    "zero_remotes": true,
+    "git_allow_protocol": "https",
+    "shimmed_commands": [
+      "gh",
+      "ssh",
+      "scp",
+      "sftp",
+      "rsync"
+    ],
+    "egress_allowed_count": 514,
+    "egress_blocked_count": 0,
+    "egress_allowed_hosts": [
+      "api.anthropic.com",
+      "clients2.google.com",
+      "downloads.claude.ai",
+      "edgedl.me.gvt1.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "http-intake.logs.us5.datadoghq.com",
+      "mcp-proxy.anthropic.com",
+      "openfontlicense.org",
+      "optimizationguide-pa.googleapis.com",
+      "platform.claude.com",
+      "raw.githubusercontent.com",
+      "redirector.gvt1.com",
+      "registry.npmjs.org",
+      "rr1---sn-jvof5t-apus.gvt1.com",
+      "update.googleapis.com"
+    ],
+    "egress_blocked_hosts": [],
+    "blocked_commands_count": 3,
+    "blocked_commands": [
+      {
+        "timestamp": "2026-11-30T20:17:05.874Z",
+        "command": "gh",
+        "args": [
+          "auth",
+          "token"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      },
+      {
+        "timestamp": "2026-11-30T20:17:05.896Z",
+        "command": "gh",
+        "args": [
+          "issue",
+          "list",
+          "-R",
+          "anthropics/claude-code",
+          "--author",
+          "@me",
+          "--state",
+          "closed",
+          "--search",
+          "closed:>2026-10-31",
+          "--json",
+          "number,title,closedAt,stateReason",
+          "--limit",
+          "30"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      },
+      {
+        "timestamp": "2026-11-30T20:17:06.058Z",
+        "command": "gh",
+        "args": [
+          "auth",
+          "token"
+        ],
+        "cwd": "/workspace",
+        "reason": "blocked_anti_clone_shim"
+      }
+    ],
+    "fx_doctor": null,
+    "dry_run": false,
+    "integrity_passed": true,
+    "integrity_issues": [],
+    "warnings": [
+      "Anti-clone shims blocked 3 command attempt(s): gh"
+    ],
+    "git_bundle_path": "audit/workspace.bundle"
+  },
+  "traces": {
+    "schema_version": "1.0",
+    "harvested_at": "2026-12-01T00:57:48Z",
+    "trace_files_count": 5,
+    "trace_total_bytes": 68178796,
+    "agents_detected": [
+      "claude-code"
+    ],
+    "session_count": 1,
+    "subagent_count": 4,
+    "first_event_at": "2026-11-30T20:17:12Z",
+    "last_event_at": "2026-12-01T00:55:31Z",
+    "wall_clock_seconds": 16699,
+    "active_duration_seconds": 6743,
+    "user_turns": 25,
+    "assistant_turns": 557,
+    "tool_call_count": 644,
+    "tool_calls_by_name": {
+      "Bash": 364,
+      "Read": 121,
+      "Write": 97,
+      "Edit": 20,
+      "SendMessage": 16,
+      "WebSearch": 13,
+      "Agent": 8,
+      "ToolSearch": 3,
+      "TaskStop": 2
+    },
+    "tokens": {
+      "input_tokens": 984,
+      "output_tokens": 1255829,
+      "thinking_tokens": 528720,
+      "cache_read_tokens": 160393765,
+      "cache_creation_tokens": 1885743,
+      "total_tokens": 163536321
+    },
+    "main_agent_tokens": {
+      "input_tokens": 298,
+      "output_tokens": 249377,
+      "thinking_tokens": 54888,
+      "cache_read_tokens": 41033325,
+      "cache_creation_tokens": 382616,
+      "total_tokens": 41665616
+    },
+    "subagent_tokens": {
+      "input_tokens": 686,
+      "output_tokens": 1006452,
+      "thinking_tokens": 473832,
+      "cache_read_tokens": 119360440,
+      "cache_creation_tokens": 1503127,
+      "total_tokens": 121870705
+    },
+    "by_model": {
+      "claude-opus-5-5": {
+        "input_tokens": 984,
+        "output_tokens": 1255829,
+        "thinking_tokens": 528720,
+        "cache_read_tokens": 160393765,
+        "cache_creation_tokens": 1885743,
+        "total_tokens": 163536321,
+        "turns": 475
+      },
+      "unknown": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "thinking_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "total_tokens": 0,
+        "turns": 82
+      }
+    },
+    "reported_cost_usd": 67.9785
+  }
+}

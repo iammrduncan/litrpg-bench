@@ -1,0 +1,388 @@
+{
+  "_doc": "Canonical System rules for READ BEFORE CLIMBING, Book 1. Single source of truth for the continuity engine, the combat simulator (game-simulator/) and the playable game (game/js/canon-data.js is generated from this file by story-engine/export_canon.py). All rates are per second; all durations are seconds.",
+  "version": "1.0.0",
+  "attributes": [
+    "might",
+    "grace",
+    "wit",
+    "resolve"
+  ],
+  "attribute_points_per_level": 3,
+  "derived": {
+    "max_hp": "60 + 10*might + 5*resolve",
+    "max_ink": "50 + 10*wit",
+    "ink_regen": "1 + 0.25*wit",
+    "liability_decay": "1 + 0.2*resolve",
+    "scrivener_basic_power": "4 + 2*might + grace",
+    "oathblade_basic_power": "8 + 2*might + grace"
+  },
+  "level_cost": {
+    "_doc": "Merit spent to advance FROM level n to n+1 is 40*n (Clause 15).",
+    "per_level_multiplier": 40
+  },
+  "ascension_fee": 300,
+  "settlement_hour": 72,
+  "cooling_off_hours": 72,
+  "damage": {
+    "_doc": "dmg = max(1, round(power * mult * variance * 100/(100+armor))). variance ~ U(0.9,1.1). mult multiplies Footnote, Disclosed, Insolvent etc.",
+    "armor_constant": 100,
+    "variance_min": 0.9,
+    "variance_max": 1.1,
+    "min_damage": 1
+  },
+  "liability": {
+    "cap": 100,
+    "default": {
+      "_doc": "When Liability >= cap the Scrivener Defaults (Clause 29).",
+      "void_active_clauses": true,
+      "stun_seconds": 3.0,
+      "ink_regen_frozen_seconds": 6.0,
+      "liability_after_default": 50
+    }
+  },
+  "skills": {
+    "signet_pen": {
+      "name": "Signet Pen",
+      "owner_class": "scrivener",
+      "kind": "basic",
+      "ink": 0,
+      "liability": 0,
+      "cooldown": 1.0,
+      "power_formula": "scrivener_basic_power",
+      "unlock_level": 1
+    },
+    "read_the_fine_print": {
+      "name": "Read the Fine Print",
+      "owner_class": "scrivener",
+      "kind": "clause",
+      "ink": 10,
+      "liability": 0,
+      "cooldown": 4.0,
+      "effect": {
+        "type": "disclosed",
+        "duration": 10.0,
+        "damage_taken_mult": 1.1
+      },
+      "mutual": false,
+      "unlock_level": 1,
+      "_text": "Reveals one hidden clause of a target. A Disclosed target takes +10% damage from all sources."
+    },
+    "footnote": {
+      "name": "Footnote",
+      "owner_class": "scrivener",
+      "kind": "clause",
+      "ink": 20,
+      "liability": 20,
+      "cooldown": 6.0,
+      "effect": {
+        "type": "footnote",
+        "duration": 8.0,
+        "next_hit_taken_mult": 1.5
+      },
+      "mutual": true,
+      "mutual_effect": {
+        "type": "footnote_self",
+        "duration": 8.0,
+        "next_hit_taken_mult": 1.5
+      },
+      "unlock_level": 1,
+      "_text": "*The party so noted shall take half again the damage of the next blow received.* Applies to caster as well."
+    },
+    "mutual_clause": {
+      "name": "Mutual Clause (Stay of Proceedings)",
+      "owner_class": "scrivener",
+      "kind": "clause",
+      "ink": 45,
+      "liability": 35,
+      "cooldown": 12.0,
+      "effect": {
+        "type": "stay",
+        "duration": 5.0,
+        "target_cannot_strike": true
+      },
+      "mutual": true,
+      "mutual_effect": {
+        "type": "stay_self",
+        "duration": 5.0,
+        "caster_cannot_strike": true
+      },
+      "unlock_level": 3,
+      "_text": "Neither party may strike for five seconds. Third parties are not bound."
+    },
+    "strike_through": {
+      "name": "Strike-Through",
+      "owner_class": "scrivener",
+      "kind": "clause",
+      "ink": 70,
+      "liability": 45,
+      "cooldown": 30.0,
+      "consumes_item": "blank_vellum",
+      "effect": {
+        "type": "void_mechanic",
+        "targets": [
+          "lien",
+          "collateral"
+        ],
+        "interrupts_cast": true
+      },
+      "mutual": false,
+      "unlock_level": 4,
+      "prerequisites": [
+        "read_the_fine_print",
+        "charter_read"
+      ],
+      "_text": "Voids one active written mechanic of the target. Requires a page of Blank Vellum."
+    },
+    "cooling_off_period": {
+      "name": "Cooling-Off Period",
+      "owner_class": "scrivener",
+      "kind": "unique",
+      "ink": 0,
+      "liability": 0,
+      "cooldown": 0,
+      "uses": 1,
+      "channel_seconds": 6.0,
+      "consumes_item": "blank_vellum",
+      "requires_cosigner": "registrar",
+      "requires_before_hour": 72,
+      "effect": {
+        "type": "rescind",
+        "clause": 27,
+        "restitution": true,
+        "boss_state": "insolvent"
+      },
+      "unlock_level": 4,
+      "prerequisites": [
+        "charter_read"
+      ],
+      "_text": "Clause 31. Written notice of rescission, witnessed by a Registrar, within seventy-two hours of signature. The parties are restored to their prior positions."
+    },
+    "vow_edge": {
+      "name": "Vow Edge",
+      "owner_class": "oathblade",
+      "kind": "basic",
+      "cooldown": 1.2,
+      "power_formula": "oathblade_basic_power",
+      "engagement_bonus_per_stack": 0.05,
+      "engagement_max_stacks": 10,
+      "unlock_level": 1
+    },
+    "unbroken_line": {
+      "name": "Unbroken Line",
+      "owner_class": "oathblade",
+      "kind": "guard",
+      "cooldown": 12.0,
+      "effect": {
+        "type": "guard",
+        "duration": 4.0,
+        "damage_taken_mult": 0.5
+      },
+      "unlock_level": 2
+    },
+    "rice_ball": {
+      "name": "Meal Ticket: Rice Ball",
+      "owner_class": "hearth_warden",
+      "kind": "heal",
+      "cooldown": 10.0,
+      "heal": 70,
+      "consumes_item": "geumja_rice_ball",
+      "unlock_level": 1,
+      "ai_threshold": 0.45
+    },
+    "lantern_reveal": {
+      "name": "Wick of Small Hours",
+      "owner_class": "lamplighter",
+      "kind": "utility",
+      "_text": "Lamplighter light makes light-sensitive Tower ink legible.",
+      "unlock_level": 1
+    },
+    "assign_debt": {
+      "name": "Assignment",
+      "owner_class": "broker",
+      "kind": "utility",
+      "_text": "Transfers Merit or debt between consenting climbers (Clause 33).",
+      "unlock_level": 1
+    },
+    "notarial_seal": {
+      "name": "Notarial Seal",
+      "owner_class": "registrar",
+      "kind": "utility",
+      "_text": "Witnesses a filing. Floorborn use of the seal against Tower interest is Breach.",
+      "unlock_level": 1
+    }
+  },
+  "enemies": {
+    "marginalia_mite": {
+      "name": "Marginalia Mite",
+      "floor": 1,
+      "hp": 30,
+      "armor": 0,
+      "attack": {
+        "power": 6,
+        "interval": 1.5
+      },
+      "merit_bounty": 6
+    },
+    "index_warden": {
+      "name": "The Index Warden",
+      "floor": 1,
+      "hp": 900,
+      "armor": 30,
+      "attack": {
+        "power": 14,
+        "interval": 2.2
+      },
+      "hidden_clause": "Catalogue drawers open for 3 seconds after each Recall; the open drawer is the Warden's only unarmoured surface.",
+      "merit_bounty_total": 1200
+    },
+    "tallyman": {
+      "name": "Tallyman",
+      "floor": 2,
+      "hp": 70,
+      "armor": 20,
+      "attack": {
+        "power": 9,
+        "interval": 1.8
+      },
+      "merit_bounty": 15
+    },
+    "ledger_eel": {
+      "name": "The Ledger Eel",
+      "floor": 2,
+      "hp": 1200,
+      "armor": 35,
+      "attack": {
+        "power": 30,
+        "interval": 2.0
+      },
+      "hidden_clause": "Each coil it wraps is a column it must total; it cannot strike while totalling.",
+      "merit_bounty_total": 400
+    },
+    "bailiff": {
+      "name": "The Bailiff Who Counts in Bells",
+      "floor": 3,
+      "hp": 7500,
+      "armor": 40,
+      "fight_clock": {
+        "start_hour": "71:56:00",
+        "duration_seconds": 240,
+        "loss_on_expiry": "Settlement executes: all unpaid climbers Repossessed."
+      },
+      "attacks": {
+        "gavel": {
+          "power": 15,
+          "interval": 2.6,
+          "target": "engaged"
+        },
+        "bell_toll": {
+          "power": 16,
+          "interval": 12.0,
+          "target": "all",
+          "dodge_window": 1.2
+        }
+      },
+      "phases": [
+        {
+          "id": "summons",
+          "name": "Summons",
+          "hp_above": 0.6,
+          "mods": {}
+        },
+        {
+          "id": "lien",
+          "name": "Lien",
+          "hp_above": 0.25,
+          "mods": {
+            "lien": {
+              "interval": 16.0,
+              "duration": 8.0,
+              "dot": 4,
+              "armor_bonus": 60,
+              "_text": "Chains root the target (no dodging) and drain HP; they do not silence. Bailiff gains armor while any Lien holds."
+            }
+          }
+        },
+        {
+          "id": "foreclosure",
+          "name": "Foreclosure",
+          "hp_above": 0.0,
+          "mods": {
+            "gavel_interval_mult": 0.75,
+            "gavel_power_mult": 1.25,
+            "collateral_armor": 40,
+            "registrar_arrives_after": 30.0
+          }
+        }
+      ],
+      "insolvent": {
+        "armor": 0,
+        "damage_taken_mult": 1.5,
+        "removes": [
+          "foreclosure",
+          "collateral",
+          "lien"
+        ],
+        "stops_clock": true
+      },
+      "hidden_clause": "The Bailiff may collect only on a valid instrument. Should the instrument be rescinded, the Bailiff is without authority (Insolvent)."
+    }
+  },
+  "party_book1_climax": {
+    "seo_hayun": {
+      "class": "scrivener",
+      "level": 4,
+      "attributes": {
+        "might": 3,
+        "grace": 5,
+        "wit": 13,
+        "resolve": 7
+      },
+      "armor": 10
+    },
+    "kagami_ren": {
+      "class": "oathblade",
+      "level": 4,
+      "attributes": {
+        "might": 10,
+        "grace": 7,
+        "wit": 1,
+        "resolve": 9
+      },
+      "armor": 60
+    },
+    "oh_geumja": {
+      "class": "hearth_warden",
+      "level": 3,
+      "attributes": {
+        "might": 3,
+        "grace": 4,
+        "wit": 7,
+        "resolve": 9
+      },
+      "armor": 0
+    },
+    "meal_ticket_max_hp_mult": 1.1
+  },
+  "class_traits": {
+    "scrivener": {
+      "armor": 10,
+      "_text": "Cardigan, wool coat and Tower-issue cuffs. Barely armour."
+    },
+    "oathblade": {
+      "armor": 60,
+      "_text": "Oathblade's Bearing: a vow worn as plate. The class grants armour so that its no-retreat clause is survivable — usually."
+    },
+    "hearth_warden": {
+      "armor": 0
+    },
+    "lamplighter": {
+      "armor": 0
+    },
+    "broker": {
+      "armor": 15
+    },
+    "registrar": {
+      "armor": 0
+    }
+  }
+}

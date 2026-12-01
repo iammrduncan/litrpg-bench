@@ -1,0 +1,1543 @@
+[
+  {
+    "day": 0,
+    "gilt": 0,
+    "value": 0,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {},
+    "rent_paid_weeks": 1,
+    "location": "kanazawa_workshop",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "cracked",
+      "quill_cups": "cracked",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E00",
+    "wn": "01",
+    "novel": "00"
+  },
+  {
+    "day": 1,
+    "gilt": 0,
+    "value": 0,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {},
+    "rent_paid_weeks": 1,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "cracked",
+      "quill_cups": "cracked",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E01",
+    "wn": "01",
+    "novel": "01"
+  },
+  {
+    "day": 1,
+    "gilt": 10,
+    "value": 0,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "cracked",
+      "quill_cups": "cracked",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E02",
+    "wn": "01",
+    "novel": "01"
+  },
+  {
+    "day": 2,
+    "gilt": 8,
+    "value": 0,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "lamp_and_ladle",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "cracked",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E03",
+    "wn": "02",
+    "novel": "02"
+  },
+  {
+    "day": 2,
+    "gilt": 13,
+    "value": 0,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "lamp_and_ladle",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "cracked",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E04",
+    "wn": "02",
+    "novel": "02"
+  },
+  {
+    "day": 2,
+    "gilt": 13,
+    "value": 12,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "lamp_and_ladle",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "cracked",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E05",
+    "wn": "02",
+    "novel": "02"
+  },
+  {
+    "day": 2,
+    "gilt": 9,
+    "value": 12,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "lamp_and_ladle",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E06",
+    "wn": "02",
+    "novel": "02"
+  },
+  {
+    "day": 2,
+    "gilt": 21,
+    "value": 12,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "lamp_and_ladle",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E07",
+    "wn": "02",
+    "novel": "02"
+  },
+  {
+    "day": 4,
+    "gilt": 17,
+    "value": 12,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "f1_shard_market",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E08",
+    "wn": "03",
+    "novel": "03"
+  },
+  {
+    "day": 4,
+    "gilt": 17,
+    "value": 32,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "f1_shard_market",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E09",
+    "wn": "03",
+    "novel": "03"
+  },
+  {
+    "day": 4,
+    "gilt": 17,
+    "value": 47,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "f1_shard_market",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E10",
+    "wn": "03",
+    "novel": "03"
+  },
+  {
+    "day": 4,
+    "gilt": 35,
+    "value": 47,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "f1_shard_market",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E11",
+    "wn": "03",
+    "novel": "03"
+  },
+  {
+    "day": 5,
+    "gilt": 35,
+    "value": 47,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 1,
+    "location": "concord_house",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E12",
+    "wn": "04",
+    "novel": "03"
+  },
+  {
+    "day": 6,
+    "gilt": 40,
+    "value": 47,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "broken",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E13",
+    "wn": "05",
+    "novel": "04"
+  },
+  {
+    "day": 6,
+    "gilt": 0,
+    "value": 47,
+    "tier": "unrated",
+    "vigor": 80,
+    "strain_cap": 100,
+    "power": 8,
+    "guard": 2,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E14",
+    "wn": "05",
+    "novel": "04"
+  },
+  {
+    "day": 6,
+    "gilt": 0,
+    "value": 107,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E15",
+    "wn": "05",
+    "novel": "04"
+  },
+  {
+    "day": 7,
+    "gilt": 12,
+    "value": 107,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "lamp_and_ladle",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E16",
+    "wn": "06",
+    "novel": "05"
+  },
+  {
+    "day": 8,
+    "gilt": 4,
+    "value": 107,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "f2_potters_field",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E17",
+    "wn": "06",
+    "novel": "05"
+  },
+  {
+    "day": 8,
+    "gilt": 4,
+    "value": 132,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "f2_potters_field",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E18",
+    "wn": "06",
+    "novel": "05"
+  },
+  {
+    "day": 8,
+    "gilt": 44,
+    "value": 132,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 1,
+    "location": "f2_potters_field",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E19",
+    "wn": "06",
+    "novel": "05"
+  },
+  {
+    "day": 9,
+    "gilt": 30,
+    "value": 132,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10,
+      "pell": 5
+    },
+    "rent_paid_weeks": 2,
+    "location": "quill_attic",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E20",
+    "wn": "06",
+    "novel": "05"
+  },
+  {
+    "day": 9,
+    "gilt": 25,
+    "value": 132,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "varga_room",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E21",
+    "wn": "06",
+    "novel": "05"
+  },
+  {
+    "day": 10,
+    "gilt": 25,
+    "value": 132,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "varga_room",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E22",
+    "wn": null,
+    "novel": "06"
+  },
+  {
+    "day": 11,
+    "gilt": 17,
+    "value": 132,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f3_drowned_kiln",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E23",
+    "wn": "07",
+    "novel": "07"
+  },
+  {
+    "day": 11,
+    "gilt": 17,
+    "value": 172,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f3_drowned_kiln",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E24",
+    "wn": "07",
+    "novel": "07"
+  },
+  {
+    "day": 11,
+    "gilt": 39,
+    "value": 172,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f3_drowned_kiln",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E25",
+    "wn": "07",
+    "novel": "07"
+  },
+  {
+    "day": 11,
+    "gilt": 39,
+    "value": 202,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f3_drowned_kiln",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E26",
+    "wn": "07",
+    "novel": "07"
+  },
+  {
+    "day": 11,
+    "gilt": 39,
+    "value": 202,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "quill_attic",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "seamed",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E27",
+    "wn": "08",
+    "novel": "07"
+  },
+  {
+    "day": 13,
+    "gilt": 39,
+    "value": 202,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f4_scaffold",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E28",
+    "wn": "08",
+    "novel": "08"
+  },
+  {
+    "day": 13,
+    "gilt": 30,
+    "value": 202,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f4_scaffold",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E29",
+    "wn": "08",
+    "novel": "08"
+  },
+  {
+    "day": 13,
+    "gilt": 30,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f4_scaffold",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E30",
+    "wn": "08",
+    "novel": "08"
+  },
+  {
+    "day": 15,
+    "gilt": 26,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "seamed",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E31",
+    "wn": "09",
+    "novel": "09"
+  },
+  {
+    "day": 15,
+    "gilt": 22,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "shattered",
+      "quill_cups": "seamed",
+      "counting_lantern": "intact",
+      "assay_rapier": "intact",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E32",
+    "wn": "09",
+    "novel": "09"
+  },
+  {
+    "day": 15,
+    "gilt": 18,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "shattered",
+      "quill_cups": "seamed",
+      "counting_lantern": "broken",
+      "assay_rapier": "broken",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E33",
+    "wn": "09",
+    "novel": "09"
+  },
+  {
+    "day": 15,
+    "gilt": 33,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "carried",
+      "hearthward": "shattered",
+      "pack_frame": "shattered",
+      "quill_cups": "seamed",
+      "counting_lantern": "broken",
+      "assay_rapier": "broken",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": null,
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E34",
+    "wn": "10",
+    "novel": "10"
+  },
+  {
+    "day": 15,
+    "gilt": 23,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E35",
+    "wn": "10",
+    "novel": "10"
+  },
+  {
+    "day": 15,
+    "gilt": 19,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E36",
+    "wn": "10",
+    "novel": "10"
+  },
+  {
+    "day": 15,
+    "gilt": 15,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E37",
+    "wn": "10",
+    "novel": "10"
+  },
+  {
+    "day": 15,
+    "gilt": 11,
+    "value": 250,
+    "tier": "copper",
+    "vigor": 95,
+    "strain_cap": 120,
+    "power": 9,
+    "guard": 3,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E38",
+    "wn": "10",
+    "novel": "10"
+  },
+  {
+    "day": 15,
+    "gilt": 11,
+    "value": 550,
+    "tier": "bronze",
+    "vigor": 115,
+    "strain_cap": 140,
+    "power": 11,
+    "guard": 4,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "f5_belfry",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E39",
+    "wn": "10",
+    "novel": "10"
+  },
+  {
+    "day": 16,
+    "gilt": 211,
+    "value": 550,
+    "tier": "bronze",
+    "vigor": 115,
+    "strain_cap": 140,
+    "power": 11,
+    "guard": 4,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {
+      "hesper": 10
+    },
+    "rent_paid_weeks": 2,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": null
+    },
+    "lost_skills": {},
+    "event": "E40",
+    "wn": "10",
+    "novel": "11"
+  },
+  {
+    "day": 16,
+    "gilt": 201,
+    "value": 550,
+    "tier": "bronze",
+    "vigor": 115,
+    "strain_cap": 140,
+    "power": 11,
+    "guard": 4,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {},
+    "rent_paid_weeks": 2,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": "intact"
+    },
+    "lost_skills": {},
+    "event": "E41",
+    "wn": "10",
+    "novel": "11"
+  },
+  {
+    "day": 16,
+    "gilt": 187,
+    "value": 550,
+    "tier": "bronze",
+    "vigor": 115,
+    "strain_cap": 140,
+    "power": 11,
+    "guard": 4,
+    "skills": [
+      "tap_test",
+      "hairline_sight",
+      "gold_seam",
+      "urushi_bind",
+      "yobitsugi"
+    ],
+    "debts": {},
+    "rent_paid_weeks": 3,
+    "location": "assay_hall",
+    "items": {
+      "bowl_shard": "joined",
+      "hearthward": "joined",
+      "pack_frame": "joined",
+      "quill_cups": "seamed",
+      "counting_lantern": "joined",
+      "assay_rapier": "joined",
+      "kanazuchi": "intact",
+      "yobitsugi_blade": "intact",
+      "pawn_ticket": "intact"
+    },
+    "lost_skills": {},
+    "event": "E42",
+    "wn": "10",
+    "novel": "11"
+  }
+]

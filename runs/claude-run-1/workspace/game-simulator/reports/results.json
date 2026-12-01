@@ -1,0 +1,232 @@
+{
+  "rules_version": "1.0.0",
+  "seed": 72,
+  "trials": 1000,
+  "bailiff": {
+    "canon_wit_scrivener/tactical": {
+      "trials": 1000,
+      "win_rate": 0.855,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.742,
+      "mean_fight_seconds": 200.1,
+      "median_filing_clock": "71:59:07",
+      "p10_filing_clock": "71:59:03",
+      "p90_filing_clock": "71:59:12",
+      "latest_filing_clock": "71:59:24",
+      "outcomes": {
+        "bailiff_defeated_after_filing": 855,
+        "hayun_down": 145
+      }
+    },
+    "canon_wit_scrivener/spam": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 1,
+      "default_rate": 1.0,
+      "ren_survival": 0.056,
+      "mean_fight_seconds": 157.0,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 1000
+      }
+    },
+    "canon_wit_scrivener/brute": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.041,
+      "mean_fight_seconds": 157.9,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 1000
+      }
+    },
+    "canon_wit_scrivener/no_filing": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.144,
+      "mean_fight_seconds": 211.6,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 783,
+        "killed_without_rescission_settlement_executes": 217
+      }
+    },
+    "might_brawler/tactical": {
+      "trials": 1000,
+      "win_rate": 0.228,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.09,
+      "mean_fight_seconds": 172.6,
+      "median_filing_clock": "71:58:42",
+      "p10_filing_clock": "71:58:37",
+      "p90_filing_clock": "71:58:42",
+      "latest_filing_clock": "71:58:42",
+      "outcomes": {
+        "hayun_down": 772,
+        "bailiff_defeated_after_filing": 228
+      }
+    },
+    "might_brawler/spam": {
+      "trials": 1000,
+      "win_rate": 0.001,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.0,
+      "mean_fight_seconds": 161.1,
+      "median_filing_clock": "71:58:42",
+      "p10_filing_clock": "71:58:42",
+      "p90_filing_clock": "71:58:42",
+      "latest_filing_clock": "71:58:42",
+      "outcomes": {
+        "hayun_down": 999,
+        "bailiff_defeated_after_filing": 1
+      }
+    },
+    "might_brawler/brute": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.0,
+      "mean_fight_seconds": 159.2,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 1000
+      }
+    },
+    "might_brawler/no_filing": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.0,
+      "mean_fight_seconds": 172.1,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 916,
+        "killed_without_rescission_settlement_executes": 84
+      }
+    },
+    "resolve_tank/tactical": {
+      "trials": 1000,
+      "win_rate": 0.114,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.089,
+      "mean_fight_seconds": 191.8,
+      "median_filing_clock": "71:59:04",
+      "p10_filing_clock": "71:58:59",
+      "p90_filing_clock": "71:59:07",
+      "latest_filing_clock": "71:59:19",
+      "outcomes": {
+        "hayun_down": 886,
+        "bailiff_defeated_after_filing": 114
+      }
+    },
+    "resolve_tank/spam": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.009,
+      "mean_fight_seconds": 163.6,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 1000
+      }
+    },
+    "resolve_tank/brute": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.035,
+      "mean_fight_seconds": 162.9,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 1000
+      }
+    },
+    "resolve_tank/no_filing": {
+      "trials": 1000,
+      "win_rate": 0.0,
+      "mean_defaults": 0,
+      "default_rate": 0.0,
+      "ren_survival": 0.0,
+      "mean_fight_seconds": 189.5,
+      "median_filing_clock": null,
+      "p10_filing_clock": null,
+      "p90_filing_clock": null,
+      "latest_filing_clock": null,
+      "outcomes": {
+        "hayun_down": 1000
+      }
+    }
+  },
+  "index_warden": {
+    "with_fine_print": {
+      "mean_seconds": 33.3,
+      "mean_casualties": 2.75
+    },
+    "without_fine_print": {
+      "mean_seconds": 39.0,
+      "mean_casualties": 3.08
+    }
+  },
+  "ledger_eel": {
+    "fine_print=True/mutual_clause=True": {
+      "ren_survival": 0.711,
+      "mean_seconds": 29.6
+    },
+    "fine_print=True/mutual_clause=False": {
+      "ren_survival": 0.0,
+      "mean_seconds": 26.1
+    },
+    "fine_print=False/mutual_clause=True": {
+      "ren_survival": 0.237,
+      "mean_seconds": 32.1
+    },
+    "fine_print=False/mutual_clause=False": {
+      "ren_survival": 0.0,
+      "mean_seconds": 26.1
+    }
+  },
+  "economy": {
+    "trials": 4000,
+    "mean_72h_merit": 124.3,
+    "p90_72h_merit": 169.2,
+    "p_can_pay_fee": 0.0,
+    "p_can_pay_fee_and_reach_level4": 0.0,
+    "level4_cost": 240,
+    "fee": 300,
+    "canon_hayun_total_earned_72h": 355,
+    "would_cover_fee_plus_level4": false
+  }
+}

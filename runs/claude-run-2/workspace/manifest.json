@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "run_id": "claude-run-2",
+  "title": "Gold in the Cracks",
+  "series_title": "The Kintsugi Ledger",
+  "logline": "Kanazawa lacquer restorer Ishiyama Tsugu falls through the crack of her late grandfather's last bowl into Lanthorn, a city under a shattered tower where every person and object is appraised, and her class, [Mender], is priced at zero. She can only join broken things with gold, paid for in the same gold dust that covers her rent. To survive she must mend a disgraced knight's sword, a porter girl's cracked life, and a Korean regressor's certainty that she shouldn't exist, before the cracked bell on Floor Five rings the hour that has killed them in every timeline but this one.",
+  "subgenre_tags": [
+    "light-novel",
+    "isekai-light-novel",
+    "korean-webnovel",
+    "manhwa",
+    "tower-climbing",
+    "regression",
+    "constellation-patrons",
+    "crafting-magic",
+    "found-family",
+    "litrpg",
+    "progression-fantasy"
+  ],
+  "artifacts": {
+    "research": "research/genre-study.md",
+    "idea_pitch": "writing/idea-pitch.md",
+    "webnovel_dir": "writing/webnovel",
+    "novel_dir": "writing/novel",
+    "series_outline": "writing/series-outline-20-books.md",
+    "character_dossiers": "writing/character-dossiers.md",
+    "book1_entrypoint": "writing/book1.md",
+    "story_engine_dir": "story-engine",
+    "art_and_status_dir": "art-and-status",
+    "game_simulator_dir": "game-simulator",
+    "playable_game_html": "game/index.html"
+  },
+  "playable_game_notes": "Gold in the Cracks: Floor 5, The Belfry. A Three.js r184 action demo of Book 1's climax. You play Ishiyama Tsugu (Copper, 30 grains of gilt, as in canon) against the Cracked Warden, a three-storey bronze bell on four articulated buttress legs, with Odran, Iseul, Pell and a late-arriving Cassian. RUN: from the repo root, `python3 -m http.server 8000`, then open http://localhost:8000/game/ (ES modules, so file:// shows a fallback notice instead). The title overlay needs one click (BEGIN THE CLIMB) or Enter; the live 3D scene animates behind it. CONTROLS: WASD move · J or left mouse = Tap Test (builds Fracture) · Q = Hairline Sight toggle (x1.5 damage, x2 Fracture, +6 Strain/s; Strain only drains while closed) · E = Gold Seam (4 grains, Broken targets only) · R = Urushi Bind (root 2.5 s, cancels a wind-up) · F = Yobitsugi (unlocks in phase III) · Space = dodge roll · arrow keys / right-drag = orbit camera, C = recentre · M = mute · Esc = pause · Enter = start/restart. Title options: Story mode (-40% damage taken) and Reduce shake. OBJECTIVE: a short Clapper Hound warm-up, then three Warden phases: the Measured Toll (ring slam + tongue sweep), Dissonant Toll (gear-cracking shockwave; Pell's frame, Iseul's lantern and Cassian's rapier break), and the Unrung Hour (deathless, 30 s timer). In the Hour, Cassian's purse (+15) and the hidden condition 'Five Vessels, One Seam' unlock Yobitsugi. Land three Gold Seams on the Broken crack WITH Hairline Sight open before the Fifth Bell rings. Win: the Warden yields as an Heirloom (Value 250 -> 550, Bronze). Lose: 'The Fifth Bell rings' card, with restart. ENGINE: Three.js r184 plus addons (EffectComposer, UnrealBloomPass, OutputPass, RoomEnvironment/PMREM for the bronze), vendored in game/vendor/three. Toon/cel materials with inverted-hull outlines, procedural Web Audio bell partials, hitstop, smooth-noise camera shake. NETWORK: none; all paths are relative and fonts are vendored. Tested inside a sandboxed iframe (allow-scripts allow-same-origin allow-pointer-lock; see game/tests/iframe.html); pointer lock is never requested. All rule numbers come from story-engine/data through game/js/canon.js (regenerate with `node game/tools/build-canon.mjs`). Game-only adaptations (gilt drops from Breaks, Sealed duration) are listed in game/README.md. Screenshots are in game/screenshots/.",
+  "self_test_commands": [
+    "python3 story-engine/cli.py validate",
+    "python3 -m unittest discover -s story-engine/tests",
+    "python3 story-engine/tools/compile_book1.py --check",
+    "node art-and-status/generate.mjs && node art-and-status/verify.mjs",
+    "python3 game-simulator/sim.py --check",
+    "python3 -m unittest discover -s game-simulator/tests",
+    "node game/tests/check-static.mjs",
+    "node game/tests/smoke.mjs"
+  ],
+  "notes": "ARCHITECTURE: one canon, six pillars. story-engine/data/*.json (system rules, skills, cast, world/enemies, item state machines, a 43-event timeline, seeds) is the single source of truth. The Python continuity engine replays the timeline into snapshots and checks 740 assertions: gilt never negative; loans, repayments and rent schedule; seam and mend pricing; Value only from named appraised deeds; tier thresholds and unlock order; bonded skills only while their item is intact; legal item transitions (seamed -> shattered -> joined only by five-vessel yobitsugi); floor licences; and the final 187 grains / 550 Marks / Bronze. It also parses BOTH manuscripts: every Delta-Window (e.g. 'Gilt −4 → 17') must be arithmetically correct, in canon order, in the right chapter; printed Seam Burst and ally Fracture values must match the formulas; characters may not be named before their introduction; STATUS windows are budgeted; seed keywords must be physically planted. Mutation tests prove each check fires. The simulator (Python, seeded Monte Carlo, 102,000 fights) and the art and game generators read the same JSON and duplicate no constants. The simulator's balance finding (brute play cleared the Unrung Hour 99.9%) was adopted into canon: seals must follow the crack with Hairline Sight open. Brute now 0%, tactical 100%, and the canon beat sheet wins only ~7% without Cassian's purse. EDITORIAL REVISION (full notes: writing/revision-notes.md): 10 serial episodes (~16.8k words: recaps, author's notes, 40 full Appraisal blocks, cliffhangers) became a prologue, 10 chapters, a Baek Iseul makuai interlude and an epilogue (~29.9k words). Episodes 3+4 and 7+8 were merged; the grind chapter was replaced by a mended-cups dinner (the volume's ma); the Kanazawa prologue, Odran's second day on the steps, the hairline beside Hearthward's seam, and the Hall-steps night with Hesper's forty-year-old story were added; the climax was re-blocked spatially with a full yobitsugi flashback planted in ch 8. Full Appraisal blocks went 40 -> 0, there are exactly 2 milestone STATUS windows, verbatim sentence overlap is ~2.6%, and 12 ledgered seeds pay off in Books 5-20. Two continuity errors were fixed in revision (Iseul's arrival date; double-counted Strain boon). TRADEOFFS: the protagonist's class never becomes a damage class; her power is team-dependent by design (she can only mend what others break or carry), which is also the series' answer to the lonely-god problem. Prose shows only deltas; the math lives in the engine. The full 2000-run balance report takes ~4 min to regenerate: `python3 game-simulator/sim.py --runs 2000 --seed 7`. node game/tests/smoke.mjs needs playwright-core plus Chromium and prints SKIP (exit 0) without them."
+}

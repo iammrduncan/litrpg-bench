@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "harvested_at": "2026-12-01T00:57:48Z",
+  "trace_files_count": 5,
+  "trace_total_bytes": 68178796,
+  "agents_detected": [
+    "claude-code"
+  ],
+  "session_count": 1,
+  "subagent_count": 4,
+  "first_event_at": "2026-11-30T20:17:12Z",
+  "last_event_at": "2026-12-01T00:55:31Z",
+  "wall_clock_seconds": 16699,
+  "active_duration_seconds": 6743,
+  "user_turns": 25,
+  "assistant_turns": 557,
+  "tool_call_count": 644,
+  "tool_calls_by_name": {
+    "Bash": 364,
+    "Read": 121,
+    "Write": 97,
+    "Edit": 20,
+    "SendMessage": 16,
+    "WebSearch": 13,
+    "Agent": 8,
+    "ToolSearch": 3,
+    "TaskStop": 2
+  },
+  "tokens": {
+    "input_tokens": 984,
+    "output_tokens": 1255829,
+    "thinking_tokens": 528720,
+    "cache_read_tokens": 160393765,
+    "cache_creation_tokens": 1885743,
+    "total_tokens": 163536321
+  },
+  "main_agent_tokens": {
+    "input_tokens": 298,
+    "output_tokens": 249377,
+    "thinking_tokens": 54888,
+    "cache_read_tokens": 41033325,
+    "cache_creation_tokens": 382616,
+    "total_tokens": 41665616
+  },
+  "subagent_tokens": {
+    "input_tokens": 686,
+    "output_tokens": 1006452,
+    "thinking_tokens": 473832,
+    "cache_read_tokens": 119360440,
+    "cache_creation_tokens": 1503127,
+    "total_tokens": 121870705
+  },
+  "by_model": {
+    "claude-opus-5-5": {
+      "input_tokens": 984,
+      "output_tokens": 1255829,
+      "thinking_tokens": 528720,
+      "cache_read_tokens": 160393765,
+      "cache_creation_tokens": 1885743,
+      "total_tokens": 163536321,
+      "turns": 475
+    },
+    "unknown": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "thinking_tokens": 0,
+      "cache_read_tokens": 0,
+      "cache_creation_tokens": 0,
+      "total_tokens": 0,
+      "turns": 82
+    }
+  },
+  "reported_cost_usd": 67.9785
+}

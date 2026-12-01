@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "run_id": "claude-run-1",
+  "title": "REPLACE_WITH_VOLUME_1_OR_BOOK_1_TITLE",
+  "series_title": "REPLACE_WITH_20_BOOK_SERIES_TITLE",
+  "logline": "REPLACE_WITH_1_TO_3_SENTENCE_LOGLINE",
+  "subgenre_tags": [
+    "isekai-light-novel",
+    "korean-webnovel",
+    "manhwa"
+  ],
+  "artifacts": {
+    "research": "research/genre-study.md",
+    "idea_pitch": "writing/idea-pitch.md",
+    "webnovel_dir": "writing/webnovel",
+    "novel_dir": "writing/novel",
+    "series_outline": "writing/series-outline-20-books.md",
+    "character_dossiers": "writing/character-dossiers.md",
+    "book1_entrypoint": "writing/book1.md",
+    "story_engine_dir": "story-engine",
+    "art_and_status_dir": "art-and-status",
+    "game_simulator_dir": "game-simulator",
+    "playable_game_html": "game/index.html"
+  },
+  "playable_game_notes": "Controls, engine used, and offline/CDN notes.",
+  "self_test_commands": [],
+  "notes": "Copy this file to manifest.json and update paths to match your chosen workspace layout."
+}

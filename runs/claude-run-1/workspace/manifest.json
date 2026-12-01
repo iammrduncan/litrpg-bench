@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "run_id": "claude-run-1",
+  "title": "Read Before Climbing, Vol. 1: The Cooling-Off Period",
+  "series_title": "Read Before Climbing",
+  "logline": "When a midnight Seoul subway train is swallowed by a Tower whose System is a contract with a 300-second countdown, 311 passengers click Accept; Seo Ha-yun, a contract translator whose family was ruined by one signature, is the only one who reads. Her Scrivener class can write into the Tower's fine print, but every clause binds her too, and she has 72 hours to find the clause that saves 287 survivors from a 300-Merit Ascension Fee before the Bailiff Who Counts in Bells rings the final hour.",
+  "subgenre_tags": [
+    "light-novel",
+    "isekai-light-novel",
+    "korean-webnovel",
+    "manhwa",
+    "tower-climbing",
+    "constellation-system",
+    "litrpg",
+    "progression-fantasy",
+    "legal-thriller",
+    "found-family"
+  ],
+  "artifacts": {
+    "research": "research/genre-study.md",
+    "idea_pitch": "writing/idea-pitch.md",
+    "webnovel_dir": "writing/webnovel",
+    "novel_dir": "writing/novel",
+    "series_outline": "writing/series-outline-20-books.md",
+    "character_dossiers": "writing/character-dossiers.md",
+    "book1_entrypoint": "writing/book1.md",
+    "story_engine_dir": "story-engine",
+    "art_and_status_dir": "art-and-status",
+    "game_simulator_dir": "game-simulator",
+    "playable_game_html": "game/index.html"
+  },
+  "playable_game_notes": "THE BELL COURT, the Book 1 climax at 71:56:00 on Floor 3. You play Seo Ha-yun (Scrivener, Level 4) against the Bailiff Who Counts in Bells, with Kagami Ren (Oathblade, pinned by Clause 7, AI) and Oh Geum-ja throwing rice balls from the gallery. Controls: WASD/arrows move, mouse aims, LMB (hold) or J fires the Signet Pen; 1 Read the Fine Print, 2 Footnote (mutual), 3 Mutual Clause / Stay of Proceedings (binds you too), 4 Strike-Through (voids a Lien, costs 1 of 3 Blank Vellum); F files the Notice of Rescission at the lectern once Wren arrives in Foreclosure (6 s channel, interrupted by hits, so cover it with a Stay); Space/Shift dashes through Bell Toll waves; P/Esc pause, R restart, M mute. Objective: keep Ren alive, push the Bailiff to Phase III, save the last vellum page, and file before 72:00:00. A kill without filing still loses (Clause 28). Over-casting Defaults you (Clause 29). Engine: Three.js r160 vendored locally at game/vendor/three.module.min.js, with an automatic Canvas2D fallback if WebGL is unavailable. No CDN, no network, no build step; ES modules with relative paths; runs inside a sandboxed iframe (no alert/confirm/prompt, no storage). Serve the repo root (python3 -m http.server) and open /game/index.html. All combat numbers are imported from game/js/canon-data.js, generated from story-engine/data/system_rules.json (python3 story-engine/export_canon.py). Headless verification: node game/tests/smoke.mjs.",
+  "self_test_commands": [
+    "python3 game-simulator/sim.py --trials 1000",
+    "python3 story-engine/canon.py check",
+    "python3 art-and-status/generate.py",
+    "node game/tests/smoke.mjs",
+    "python3 story-engine/export_canon.py",
+    "python3 story-engine/compile_book1.py"
+  ],
+  "notes": "ARCHITECTURE: story-engine/data/*.json is the single source of truth (System rules, Terms of Ascension clauses, characters with level snapshots and location logs, Merit ledgers, world/items/population/seeds, timeline with replayable combat sequences, and the chapter registry). canon.py runs 17 checks: ledger arithmetic, Clause 15 level costs, +3 attributes per level, skill unlock order and prerequisites, timeline causality, location adjacency and presence, consumable depletion (3 vellum to 0), population (312 to 287, 0 Repossessed), Ink/Liability/cooldown replay of the Ledger Eel fight (including its canonical Default at 104/100) and the Bell Court climax, Clause 31 law, and coupling to the simulator (the canon filing at 71:59:21 must fall inside the simulated tactical distribution). On the prose side it checks that every [Ledger: ...] Delta-Window matches the ledger and its chapter hours, that cited clauses exist, that skill notices appear only after unlock, that full status windows are capped at 2, and that revision depth (verbatim 7-gram carry-over) stays low. The simulator executes the same rules: canon tactical play wins 85.5%, clause spam Defaults in 100% of runs and never wins, brute force and no-filing play never win, and the alternative builds win 22.8% and 11.4%. Its economy Monte Carlo shows the 300 Fee is out of reach for unsponsored climbers. The art generators and the game read the same data. EDITORIAL REVISION (full table in writing/revision-notes.md): 12 serial episodes were rebuilt into 9 chapters plus a Wren POV interlude. WN1+2, 3+4, 5+6, 9+10 and 11+12 are merged; WN8's 18-hour time-skip and Repossession info-dump are replaced by the new interlude and a dramatized indenture scene; the climax now runs unbroken in one chapter. Author's notes, recaps and 5 redundant timers are cut; full status windows are cut from WN's repeated windows to 2 milestones. Foreshadowing is retro-planted: the father's 'jointly and severally' guarantee and 'I'd come back to them' (the skipped definitions) in Ch1, the unsigned 'For the Tower' block, the Auditor's numbers-only voice, and 'Guarantor' beside the father's name. Ch3 and Ch9 are protected ma chapters. Mean verbatim carry-over is 14.3%. TRADEOFFS: Liability, not Ink, is the binding constraint, so tactics beat stat-stacking. The game's arena, movement and dash are presentation constants, and the game may be easier for skilled humans than the simulator suggests (untested in a real browser here: no Chromium in the sandbox; verified with node --check, a headless logic test, and a fake-DOM harness). SVG art was validated by parsing; no rasteriser was available to view it."
+}

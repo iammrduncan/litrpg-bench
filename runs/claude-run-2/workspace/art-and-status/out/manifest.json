@@ -1,0 +1,122 @@
+{
+  "generated_by": "art-and-status/generate.mjs",
+  "canon_source": "story-engine/data",
+  "artifacts": [
+    {
+      "file": "status/status-tsugu-copper.svg",
+      "kind": "status-window",
+      "title": "Status — Copper (Day 6)"
+    },
+    {
+      "file": "status/status-tsugu-bronze.svg",
+      "kind": "status-window",
+      "title": "Status — Bronze (Day 15)"
+    },
+    {
+      "file": "status/delta-windows.svg",
+      "kind": "delta-window",
+      "title": "Delta-Windows (Book 1 ledger)"
+    },
+    {
+      "file": "status/assessor-bid-pawnbroker.svg",
+      "kind": "assessor-bid",
+      "title": "Assessor bid — The Pawnbroker"
+    },
+    {
+      "file": "status/skill-tap-test.svg",
+      "kind": "skill-card",
+      "title": "Skill — Tap Test"
+    },
+    {
+      "file": "status/skill-hairline-sight.svg",
+      "kind": "skill-card",
+      "title": "Skill — Hairline Sight"
+    },
+    {
+      "file": "status/skill-gold-seam.svg",
+      "kind": "skill-card",
+      "title": "Skill — Gold Seam"
+    },
+    {
+      "file": "status/skill-urushi-bind.svg",
+      "kind": "skill-card",
+      "title": "Skill — Urushi Bind"
+    },
+    {
+      "file": "status/skill-yobitsugi.svg",
+      "kind": "skill-card",
+      "title": "Skill — Yobitsugi — Borrowed Shards"
+    },
+    {
+      "file": "status/item-hearthward.svg",
+      "kind": "item-card",
+      "title": "Relic — Hearthward"
+    },
+    {
+      "file": "status/item-yobitsugi-blade.svg",
+      "kind": "item-card",
+      "title": "Relic — Hearthward-Yobitsugi"
+    },
+    {
+      "file": "cards/card-tsugu.svg",
+      "kind": "character-card",
+      "title": "Ishiyama Tsugu — character card"
+    },
+    {
+      "file": "cards/card-pell.svg",
+      "kind": "character-card",
+      "title": "Pell Varga — character card"
+    },
+    {
+      "file": "cards/card-odran.svg",
+      "kind": "character-card",
+      "title": "Odran Kesh — character card"
+    },
+    {
+      "file": "cards/card-iseul.svg",
+      "kind": "character-card",
+      "title": "Baek Iseul — character card"
+    },
+    {
+      "file": "cards/card-cassian.svg",
+      "kind": "character-card",
+      "title": "Cassian Reyl — character card"
+    },
+    {
+      "file": "cards/card-hesper.svg",
+      "kind": "character-card",
+      "title": "Hesper Quill — character card"
+    },
+    {
+      "file": "cover/cover-gold-in-the-cracks.svg",
+      "kind": "cover",
+      "title": "Cover — Gold in the Cracks (Vol. 1)"
+    },
+    {
+      "file": "map/hollow-spire-book1.svg",
+      "kind": "map",
+      "title": "Map — The Hollow Spire, Book 1 ascent"
+    },
+    {
+      "file": "manhwa/belfry-climax-strip.svg",
+      "kind": "manhwa",
+      "title": "Manhwa — The Belfry climax (vertical scroll)",
+      "minPanels": 8
+    },
+    {
+      "file": "plates/plate-01-assay-hall-steps.svg",
+      "kind": "plate",
+      "title": "Insert plate — Ch. 1 “Zero Marks”"
+    },
+    {
+      "file": "plates/plate-02-the-pack-frame.svg",
+      "kind": "plate",
+      "title": "Insert plate — Ch. 2 “The Pack Frame”"
+    },
+    {
+      "file": "index.html",
+      "kind": "gallery",
+      "title": "Gallery"
+    }
+  ]
+}

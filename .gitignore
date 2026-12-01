@@ -6,10 +6,14 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# Benchmark outputs & generated gallery
-runs/
+# Benchmark transient/heavy artifacts & generated gallery
+# Recorded runs under runs/ ARE tracked; raw multi-MB traces & duplicate git bundles stay local.
+runs/**/audit/agent-traces/
+runs/**/audit/workspace.bundle
+runs/**/audit/fx-transcript.log
 site/
 *.log
+!runs/**/audit/git-commits.log
 
 # Python (candidate artifacts if any)
 __pycache__/

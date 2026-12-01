@@ -1,0 +1,36 @@
+key,group,amendment,build,policy,options,runs,win_rate,ci95_lo,ci95_hi,losses_unrung_hour,losses_tsugu_down,losses_timeout,ttk_mean,p3_time_mean,gilt_start,gilt_end_p10_win,gilt_end_p50_win,gilt_end_p90_win,gilt_spent_mean,tremors_mean,tsugu_dmg_mean,breaks_mean,seals_dist,yobitsugi_rate,strain_cap,power,seam_cost
+belfry/steady_hands/tactical,belfry,,steady_hands,tactical,{},2000,1.0000,0.9981,1.0000,0,0,0,55.13,8.22,30,19.0,19.0,19.0,25.34,0.00,26.10,6.00,3:2000,0.9335,120.0,9.0,4
+belfry/steady_hands/brute,belfry,,steady_hands,brute,{},2000,0.0000,0.0000,0.0019,1977,23,0,—,—,30,—,—,—,42.84,0.00,33.65,5.80,0:2000,0.0875,120.0,9.0,4
+belfry/steady_hands/miser,belfry,,steady_hands,miser,{},2000,0.8595,0.8436,0.8740,0,281,0,60.19,11.57,30,23.0,33.0,33.0,13.04,0.00,63.18,5.74,0:175 / 1:6 / 2:100 / 3:1719,0.2315,120.0,9.0,4
+belfry/steady_hands/reckless,belfry,,steady_hands,reckless,{},2000,0.7970,0.7788,0.8141,317,89,0,64.62,21.12,30,9.0,13.0,13.0,33.75,12.82,49.23,5.52,0:1 / 1:29 / 2:376 / 3:1594,0.1015,120.0,9.0,4
+belfry/heavy_mallet/tactical,belfry,,heavy_mallet,tactical,{},2000,1.0000,0.9981,1.0000,0,0,0,45.41,9.98,30,19.0,29.0,29.0,19.09,0.00,24.96,5.00,3:2000,0.3090,100.0,11.0,4
+belfry/heavy_mallet/brute,belfry,,heavy_mallet,brute,{},2000,0.0000,0.0000,0.0019,2000,0,0,—,—,30,—,—,—,40.00,0.00,19.95,5.00,0:2000,0.0000,100.0,11.0,4
+belfry/heavy_mallet/miser,belfry,,heavy_mallet,miser,{},2000,0.9795,0.9723,0.9849,0,41,0,49.31,11.50,30,23.0,23.0,23.0,21.77,0.00,39.71,5.79,0:22 / 2:19 / 3:1959,0.9945,100.0,11.0,4
+belfry/heavy_mallet/reckless,belfry,,heavy_mallet,reckless,{},2000,0.5945,0.5728,0.6158,810,1,0,51.06,17.71,30,13.0,13.0,13.0,33.79,11.09,25.99,4.83,1:9 / 2:802 / 3:1189,0.0000,100.0,11.0,4
+belfry/gilt_sense/tactical,belfry,,gilt_sense,tactical,{},2000,0.9975,0.9942,0.9989,0,5,0,57.53,12.14,30,23.0,33.0,33.0,16.36,0.00,30.43,6.00,2:5 / 3:1995,0.4365,100.0,9.0,3
+belfry/gilt_sense/brute,belfry,,gilt_sense,brute,{},2000,0.0000,0.0000,0.0019,1983,17,0,—,—,30,—,—,—,33.15,0.00,33.56,5.79,0:2000,0.0925,100.0,9.0,3
+belfry/gilt_sense/miser,belfry,,gilt_sense,miser,{},2000,0.8370,0.8202,0.8525,0,326,0,59.53,10.90,30,26.0,36.0,36.0,11.35,0.00,65.25,5.70,0:206 / 1:2 / 2:118 / 3:1674,0.3455,100.0,9.0,3
+belfry/gilt_sense/reckless,belfry,,gilt_sense,reckless,{},2000,0.8295,0.8124,0.8453,303,38,0,59.16,18.84,30,18.0,18.0,18.0,27.59,12.23,45.76,5.25,0:1 / 1:235 / 2:105 / 3:1659,0.0005,100.0,9.0,3
+belfry/canon_script,canon,,steady_hands,canon_script,{},2000,1.0000,0.9981,1.0000,0,0,0,50.78,9.98,30,11.0,11.0,11.0,32.94,0.00,22.59,5.52,3:2000,0.9245,120.0,9.0,4
+cf/no_purse/canon_script,cf,,steady_hands,canon_script,"{""purse"": false}",2000,0.0710,0.0605,0.0831,1847,11,0,52.40,10.84,30,10.0,10.0,10.0,29.29,1.74,36.67,6.88,2:1858 / 3:142,0.9290,120.0,9.0,4
+cf/no_purse/tactical,cf,,steady_hands,tactical,"{""purse"": false}",2000,1.0000,0.9981,1.0000,0,0,0,55.12,8.22,30,4.0,4.0,4.0,25.33,0.00,26.34,6.00,3:2000,0.9330,120.0,9.0,4
+cf/no_yobitsugi/tactical,cf,,steady_hands,tactical,"{""yobitsugi"": false}",2000,1.0000,0.9981,1.0000,0,0,0,57.91,11.05,30,29.0,29.0,29.0,16.00,0.00,32.02,6.00,3:2000,0.0000,120.0,9.0,4
+cf/no_yobitsugi/canon_script,cf,,steady_hands,canon_script,"{""yobitsugi"": false}",2000,0.9990,0.9964,0.9997,0,2,0,54.79,14.27,30,21.0,21.0,25.0,23.15,0.00,30.87,5.77,2:2 / 3:1998,0.0000,120.0,9.0,4
+sens/decay_always/tactical,sens,,steady_hands,tactical,"{""decay_mode"": ""always""}",2000,0.9995,0.9972,0.9999,0,1,0,52.10,7.73,30,19.0,19.0,19.0,25.91,0.00,24.24,6.00,2:1 / 3:1999,0.9915,120.0,9.0,4
+sens/decay_always/brute,sens,,steady_hands,brute,"{""decay_mode"": ""always""}",2000,0.0000,0.0000,0.0019,1977,23,0,—,—,30,—,—,—,42.80,0.00,34.46,5.79,0:2000,0.0865,120.0,9.0,4
+sens/decay_always/miser,sens,,steady_hands,miser,"{""decay_mode"": ""always""}",2000,0.8655,0.8498,0.8798,0,269,0,58.26,12.59,30,33.0,33.0,33.0,11.05,0.00,60.40,5.75,0:158 / 2:111 / 3:1731,0.0225,120.0,9.0,4
+sens/decay_always/reckless,sens,,steady_hands,reckless,"{""decay_mode"": ""always""}",2000,1.0000,0.9981,1.0000,0,0,0,46.55,19.50,30,1.0,5.0,9.0,40.29,1.45,26.69,5.22,3:2000,0.0000,120.0,9.0,4
+sens/no_ally_fracture/tactical,sens,,steady_hands,tactical,"{""ally_fracture_scale"": 0.0}",2000,0.9885,0.9828,0.9923,0,23,0,57.24,9.11,30,19.0,19.0,19.0,25.77,0.00,44.02,4.98,0:11 / 2:12 / 3:1977,0.9865,120.0,9.0,4
+sens/no_ally_fracture/brute,sens,,steady_hands,brute,"{""ally_fracture_scale"": 0.0}",2000,0.0000,0.0000,0.0019,1668,332,0,—,—,30,—,—,—,27.40,0.00,63.60,3.83,0:2000,0.0000,120.0,9.0,4
+amend/pre_amendment/steady_hands/tactical,amend,pre_amendment,steady_hands,tactical,{},2000,1.0000,0.9981,1.0000,0,0,0,55.00,8.06,30,19.0,19.0,19.0,25.41,0.00,26.25,6.00,3:2000,0.9415,120.0,9.0,4
+amend/pre_amendment/steady_hands/brute,amend,pre_amendment,steady_hands,brute,{},2000,0.9985,0.9956,0.9995,0,3,0,52.65,17.16,30,9.0,9.0,9.0,36.48,0.00,26.13,4.92,0:1 / 2:2 / 3:1997,0.0825,120.0,9.0,4
+amend/pre_amendment/steady_hands/miser,amend,pre_amendment,steady_hands,miser,{},2000,0.8485,0.8321,0.8635,0,303,0,59.98,11.37,30,23.0,33.0,33.0,12.83,0.00,63.10,5.72,0:188 / 1:1 / 2:114 / 3:1697,0.2190,120.0,9.0,4
+amend/pre_amendment/steady_hands/reckless,amend,pre_amendment,steady_hands,reckless,{},2000,0.9885,0.9828,0.9923,0,23,0,59.74,16.45,30,3.0,13.0,17.0,31.75,11.43,42.12,5.09,1:8 / 2:15 / 3:1977,0.1025,120.0,9.0,4
+amend/pre_amendment/heavy_mallet/brute,amend,pre_amendment,heavy_mallet,brute,{},2000,1.0000,0.9981,1.0000,0,0,0,42.15,12.72,30,13.0,13.0,13.0,32.00,0.00,14.04,4.00,3:2000,0.0000,100.0,11.0,4
+amend/pre_amendment/canon_script,amend,pre_amendment,steady_hands,canon_script,{},2000,1.0000,0.9981,1.0000,0,0,0,50.44,9.63,30,11.0,11.0,11.0,33.10,0.00,22.46,5.51,3:2000,0.9360,120.0,9.0,4
+amend/short_hour_instead/steady_hands/tactical,amend,short_hour_instead,steady_hands,tactical,{},2000,1.0000,0.9981,1.0000,0,0,0,55.03,8.14,30,19.0,19.0,19.0,25.25,0.00,25.99,6.00,3:2000,0.9250,120.0,9.0,4
+amend/short_hour_instead/steady_hands/brute,amend,short_hour_instead,steady_hands,brute,{},2000,0.9965,0.9928,0.9983,0,7,0,52.53,17.04,30,9.0,9.0,9.0,36.55,0.00,25.72,4.90,0:1 / 2:6 / 3:1993,0.0950,120.0,9.0,4
+amend/short_hour_instead/steady_hands/miser,amend,short_hour_instead,steady_hands,miser,{},2000,0.8475,0.8311,0.8626,0,305,0,59.95,11.35,30,23.0,33.0,33.0,12.84,0.00,63.17,5.72,0:188 / 2:117 / 3:1695,0.2205,120.0,9.0,4
+amend/short_hour_instead/steady_hands/reckless,amend,short_hour_instead,steady_hands,reckless,{},2000,0.8475,0.8311,0.8626,280,25,0,58.54,15.28,30,3.0,13.0,17.0,31.30,11.45,40.69,4.99,0:1 / 1:14 / 2:290 / 3:1695,0.1165,120.0,9.0,4
+amend/short_hour_instead/heavy_mallet/brute,amend,short_hour_instead,heavy_mallet,brute,{},2000,1.0000,0.9981,1.0000,0,0,0,42.17,12.74,30,13.0,13.0,13.0,32.00,0.00,14.23,4.00,3:2000,0.0000,100.0,11.0,4
+amend/short_hour_instead/canon_script,amend,short_hour_instead,steady_hands,canon_script,{},2000,1.0000,0.9981,1.0000,0,0,0,50.27,9.50,30,11.0,11.0,11.0,33.00,0.00,21.44,5.48,3:2000,0.9285,120.0,9.0,4

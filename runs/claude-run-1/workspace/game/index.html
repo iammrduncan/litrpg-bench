@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Read Before Climbing — The Bell Court</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage" aria-label="The Bell Court"></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<!-- HUD (built by js/hud.js) -->
+<div id="hud" hidden></div>
+
+<!-- Title card -->
+<section id="title" class="card-screen">
+  <div class="contract">
+    <div class="contract-head">TERMS OF ASCENSION · FLOOR THREE · THE BELL COURT</div>
+    <h1>READ BEFORE CLIMBING</h1>
+    <h2>Volume 1 — <em>The Cooling-Off Period</em></h2>
+    <p class="lede">Hour <b>71:56:00</b>. In four minutes the Bailiff Who Counts in Bells will ring the seventy-second hour and collect a 300-Merit Ascension Fee from 287 people who cannot pay.</p>
+    <p class="lede">You are <b>Seo Ha-yun</b>, Scrivener — the only climber who read the Terms. Your pen is bad. Your clauses are good. Every clause binds you too.</p>
+    <ol class="clauses">
+      <li><span>§ Objective</span> Keep Ren alive, break the Bailiff to <b>Foreclosure</b>, wait for the Registrar, then <b>file the notice of rescission at the lectern</b> before <b>72:00:00</b>. Then finish it.</li>
+      <li><span>§ Controls</span> <kbd>WASD</kbd> move · <kbd>Mouse</kbd> aim · <kbd>LMB</kbd>/<kbd>J</kbd> Signet Pen · <kbd>1</kbd> Read the Fine Print · <kbd>2</kbd> Footnote · <kbd>3</kbd> Stay of Proceedings · <kbd>4</kbd> Strike-Through · <kbd>F</kbd> File · <kbd>Space</kbd> dash · <kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>M</kbd> mute · <kbd>R</kbd> restart</li>
+      <li><span>§ Fine print</span> Bell Tolls fill the whole court: <b>dash through the wave</b> as it reaches you, or hold it with a Stay. Three pages of vellum. <b>The last one is the filing.</b></li>
+    </ol>
+    <button id="startBtn" class="seal-btn" type="button">Sign with reservations <small>(Enter)</small></button>
+    <div id="engineNote" class="fine"></div>
+  </div>
+</section>
+
+<!-- Dialogue -->
+<section id="dialogue" class="dialogue" hidden>
+  <div class="speaker" id="dlgSpeaker"></div>
+  <div class="line" id="dlgLine"></div>
+  <div class="hint">click / Enter ▸</div>
+</section>
+
+<!-- Pause -->
+<section id="pause" class="card-screen" hidden>
+  <div class="contract small">
+    <div class="contract-head">RECESS</div>
+    <h2>The court is in recess.</h2>
+    <p class="fine">P / Esc to resume · R to restart · M to toggle sound</p>
+  </div>
+</section>
+
+<!-- End -->
+<section id="end" class="card-screen" hidden>
+  <div class="contract">
+    <div class="contract-head" id="endHead">SETTLEMENT</div>
+    <h1 id="endTitle"></h1>
+    <p class="lede" id="endLine"></p>
+    <div id="endDelta"></div>
+    <div id="endStats" class="fine"></div>
+    <button id="restartBtn" class="seal-btn" type="button">Climb again <small>(R)</small></button>
+  </div>
+</section>
+
+<noscript><p style="color:#F3E9D2;padding:2em">This game needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

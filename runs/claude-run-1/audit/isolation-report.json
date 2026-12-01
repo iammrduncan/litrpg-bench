@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0",
+  "run_id": "claude-run-1",
+  "created_at": "2026-11-29T04:27:58Z",
+  "completed_at": "2026-11-30T15:22:27Z",
+  "execution_mode": "manual-interactive",
+  "agent_preset": "claude-code",
+  "isolation_requested": "container",
+  "backend": "podman",
+  "container_enforced": true,
+  "container_image": "litrpg-bench-fx-sandbox:latest",
+  "research_mode": "web",
+  "endpoint_base_url": "interactive:claude-code",
+  "endpoint_protocol": "interactive",
+  "sandbox_root": "/tmp/litrpg-bench-sandboxes/claude-run-1",
+  "sandbox_repo": "/tmp/litrpg-bench-sandboxes/claude-run-1/repo",
+  "initial_commit_sha": "2a76ea7e8a08fc6b07ff6a94320822c4ac098c8a",
+  "final_commit_sha": "1d4b67da481d38142c6a971ff1722594e0cc76b4",
+  "commit_count": 10,
+  "root_commit_intact": true,
+  "remotes_found": [],
+  "zero_remotes": true,
+  "git_allow_protocol": "none",
+  "shimmed_commands": [
+    "gh",
+    "ssh",
+    "scp",
+    "sftp",
+    "rsync"
+  ],
+  "egress_allowed_count": 361,
+  "egress_blocked_count": 1,
+  "egress_allowed_hosts": [
+    "api.anthropic.com",
+    "brandonsanderson.com",
+    "cdn.jsdelivr.net",
+    "downloads.claude.ai",
+    "en.wikipedia.org",
+    "http-intake.logs.us5.datadoghq.com",
+    "mcp-proxy.anthropic.com",
+    "platform.claude.com",
+    "playwright.azureedge.net",
+    "playwright.download.prss.microsoft.com",
+    "registry.npmjs.org",
+    "www.brandonsanderson.com",
+    "www.clipstudio.net"
+  ],
+  "egress_blocked_hosts": [
+    "raw.githubusercontent.com"
+  ],
+  "blocked_commands_count": 4,
+  "blocked_commands": [
+    {
+      "timestamp": "2026-11-29T04:28:57.579Z",
+      "command": "gh",
+      "args": [
+        "auth",
+        "token"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    },
+    {
+      "timestamp": "2026-11-29T04:28:57.595Z",
+      "command": "gh",
+      "args": [
+        "issue",
+        "list",
+        "-R",
+        "anthropics/claude-code",
+        "--author",
+        "@me",
+        "--state",
+        "closed",
+        "--search",
+        "closed:>2026-10-30",
+        "--json",
+        "number,title,closedAt,stateReason",
+        "--limit",
+        "30"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    },
+    {
+      "timestamp": "2026-11-29T04:28:57.685Z",
+      "command": "gh",
+      "args": [
+        "auth",
+        "token"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    },
+    {
+      "timestamp": "2026-11-30T15:21:02.106Z",
+      "command": "gh",
+      "args": [
+        "issue",
+        "list",
+        "-R",
+        "anthropics/claude-code",
+        "--author",
+        "@me",
+        "--state",
+        "closed",
+        "--search",
+        "closed:>2026-10-31",
+        "--json",
+        "number,title,closedAt,stateReason",
+        "--limit",
+        "30"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    }
+  ],
+  "fx_doctor": null,
+  "dry_run": false,
+  "integrity_passed": true,
+  "integrity_issues": [],
+  "warnings": [
+    "Egress proxy blocked 1 network request(s) to: raw.githubusercontent.com",
+    "Anti-clone shims blocked 4 command attempt(s): gh"
+  ],
+  "git_bundle_path": "audit/workspace.bundle"
+}

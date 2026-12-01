@@ -1,0 +1,164 @@
+{
+  "_doc": "SIMULATOR-SIDE ASSUMPTIONS ONLY. These are staging and agent-behaviour parameters that Book 1 canon does not specify: how fast an ally swings, how a dodge succeeds, how many Sherds stood in the Shard Market. Every canon constant (HP, armor, fracture caps, attack damage/telegraph/interval, skill costs, cooldowns, strain rules, tier stats, multipliers, boon effects, the ledger) is read from story-engine/data at runtime and is NEVER duplicated here.",
+  "dt": 0.1,
+  "timeout_seconds": 300,
+  "wave_breather_seconds": 2.0,
+  "dodge": {
+    "_doc": "P(dodge) = min(max, base + per_second_of_warning * warning) * shape_mult. warning = canon telegraph (+ Counting Lantern bonus when marked). Every targeted member spends recovery_seconds stepping out, hit or not.",
+    "base": 0.15,
+    "per_second_of_warning": 0.5,
+    "max": 0.92,
+    "shape_mult": {
+      "single": 1.0,
+      "arc": 1.0,
+      "ring": 1.0,
+      "shockwave": 0.6,
+      "howl": 0.6
+    },
+    "recovery_seconds": 0.4
+  },
+  "arc_hit_chance": 0.5,
+  "mob_telegraph_seconds": 0.7,
+  "unsealable_patterns": {
+    "_doc": "Patterns a Gold Seam cannot remove. 'toll_slam' is the bell's own voice (only the Unrung Hour's three seals silence it); 'strike' is a mob's only limb (Sealed still applies its damage reduction).",
+    "ids": [
+      "toll_slam",
+      "strike"
+    ]
+  },
+  "allies": {
+    "_doc": "Canon supplies vigor/power/guard (characters.json) and, where the manuscripts print them, the strike itself (skills.json: odran_strike, cassian_thrust — fracture, power_mult, Hairline, broken-tip power). Only swing timing, Iseul's fracture, Pell's body and Cassian's arrival cue are staging assumptions here.",
+    "odran": {
+      "attack_interval": 1.6,
+      "strike_skill": "odran_strike",
+      "melee": true,
+      "combatant": true
+    },
+    "iseul": {
+      "attack_interval": 1.1,
+      "fracture_per_hit": 5,
+      "melee": true,
+      "combatant": true
+    },
+    "cassian": {
+      "attack_interval": 0.9,
+      "strike_skill": "cassian_thrust",
+      "melee": true,
+      "combatant": true,
+      "arrives_when_boss_hp_frac_below": 0.45
+    },
+    "pell": {
+      "vigor": 70,
+      "guard": 0,
+      "power": 0,
+      "melee": false,
+      "combatant": false
+    }
+  },
+  "equipment": {
+    "_doc": "Equipment integrity against equipment_fracture (Dissonant Toll, Toll Hound howl). Equipment fracture is sound, not steel: it lands on every targeted member's carried gear whether or not they dodge the blow. Items in canon state 'seamed' are fragile and shatter on ANY equipment fracture (items.json: a second break shatters it).",
+    "counting_lantern": {
+      "integrity": 35
+    },
+    "assay_rapier": {
+      "integrity": 35
+    }
+  },
+  "extra_patterns": {
+    "_doc": "World.json describes the Toll Hound's howl ('applies Fracture to equipment') without numbers; this is the staging.",
+    "toll_hound": [
+      {
+        "id": "howl",
+        "damage": 0,
+        "telegraph": 1.0,
+        "interval": 6.0,
+        "shape": "howl",
+        "equipment_fracture": 20
+      }
+    ]
+  },
+  "mob_policy": {
+    "_doc": "Pell's half-purse rule: the tactical player never spends more than this fraction of the purse they walked in with on one floor.",
+    "seam_budget_fraction_of_entry_purse": 0.5
+  },
+  "encounters": {
+    "f1_shard_market": {
+      "label": "F1 · The Shard Market (WN ch.3 / LN ch.3)",
+      "waves": [
+        [
+          "sherd",
+          "sherd"
+        ],
+        [
+          "sherd",
+          "sherd"
+        ]
+      ]
+    },
+    "f2_potters_field": {
+      "label": "F2 · The Potter's Field (WN ch.6 / LN ch.5)",
+      "waves": [
+        [
+          "sherd",
+          "sherd",
+          "kiln_moth",
+          "kiln_moth"
+        ],
+        [
+          "sherd",
+          "sherd",
+          "sherd",
+          "kiln_moth"
+        ]
+      ]
+    },
+    "f3_drowned_kiln": {
+      "label": "F3 · The Drowned Kiln (WN ch.7 / LN ch.7)",
+      "waves": [
+        [
+          "clapper_hound",
+          "clapper_hound",
+          "clapper_hound"
+        ],
+        [
+          "clapper_hound",
+          "clapper_hound",
+          "clapper_hound",
+          "clapper_hound"
+        ]
+      ]
+    },
+    "f4_scaffold": {
+      "label": "F4 · The Scaffold of Hours (WN ch.8 / LN ch.8)",
+      "waves": [
+        [
+          "clapper_hound",
+          "clapper_hound",
+          "clapper_hound"
+        ],
+        [
+          "toll_hound",
+          "clapper_hound",
+          "clapper_hound",
+          "clapper_hound"
+        ]
+      ]
+    },
+    "f5_belfry": {
+      "label": "F5 · The Belfry — The Cracked Warden (WN ch.9-10 / LN ch.9-10)",
+      "waves": [
+        [
+          "cracked_warden"
+        ]
+      ]
+    },
+    "_doc": "Staging per floor (how many of which canon enemy stood where). Enemy stats are canon (world.json); only the head-count and wave order are assumptions, drawn from the chapter beats."
+  },
+  "vessels": {
+    "_doc": "Yobitsugi's 'five broken things' are read literally from canon: the party's broken/shattered gear plus the carried shard of Soken's bowl (items in VESSEL_STATES). Pell's Heavy Pack shards are salvage (income), not vessels."
+  },
+  "phase_opens_with_signature_attack": {
+    "_doc": "A boss phase named for one of its attacks opens with it (p2 'Dissonant Toll' → dissonant_toll sounds as the phase begins). Staging choice; canon names the phase but not its opening beat.",
+    "enabled": true
+  }
+}

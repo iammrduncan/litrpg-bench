@@ -1,0 +1,906 @@
+{
+ "_doc": "Canonical chronology. hour = 'HH:MM' or 'HH:MM:SS' since the Effective Date (00:00 = 00:41 KST, Train 2290 between Euljiro 1-ga and Euljiro 3-ga). 'after' lists causal prerequisites that must be strictly earlier. 'clauses' must exist in terms_of_ascension.json. combat_sequences are replayed by the engine against system_rules.json.",
+ "events": [
+  {
+   "id": "E001",
+   "hour": "00:00",
+   "loc": "reading_room",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada",
+    "baek_dohyun",
+    "han_gyeongsu"
+   ],
+   "desc": "Train 2290 is taken. The Terms of Ascension appear to 312 passengers.",
+   "clauses": [
+    3
+   ]
+  },
+  {
+   "id": "E002",
+   "hour": "00:01",
+   "loc": "reading_room",
+   "who": [
+    "kagami_ren"
+   ],
+   "desc": "Ren accepts in under a second. First to Accept.",
+   "after": [
+    "E001"
+   ],
+   "clauses": [
+    3
+   ]
+  },
+  {
+   "id": "E003",
+   "hour": "00:04",
+   "loc": "reading_room",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "Ha-yun enters a reservation at 00:04:58. Class: Scrivener. She skipped Clause 1 (Definitions) to make the window.",
+   "after": [
+    "E001"
+   ],
+   "clauses": [
+    4,
+    19,
+    29
+   ]
+  },
+  {
+   "id": "E004",
+   "hour": "00:20",
+   "loc": "reading_room",
+   "who": [
+    "kagami_ren",
+    "seo_hayun"
+   ],
+   "desc": "First Marginalia Mite swarm. Four die.",
+   "after": [
+    "E003"
+   ]
+  },
+  {
+   "id": "E005",
+   "hour": "00:25",
+   "loc": "reading_room",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "First Read the Fine Print: mites cannot cross a ruled line.",
+   "after": [
+    "E004"
+   ]
+  },
+  {
+   "id": "E006",
+   "hour": "01:05",
+   "loc": "reading_room",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "First Footnote; Ren's cut lands on the footnoted mite; she takes the next bite at half again.",
+   "after": [
+    "E005"
+   ]
+  },
+  {
+   "id": "E007",
+   "hour": "03:40",
+   "loc": "the_stacks",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada"
+   ],
+   "desc": "The Stacks. The four become a party.",
+   "after": [
+    "E006"
+   ]
+  },
+  {
+   "id": "E008",
+   "hour": "07:20",
+   "loc": "the_index",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada",
+    "baek_dohyun",
+    "han_gyeongsu"
+   ],
+   "desc": "The Index Warden.",
+   "after": [
+    "E007"
+   ]
+  },
+  {
+   "id": "E009",
+   "hour": "07:40",
+   "loc": "the_index",
+   "who": [
+    "han_gyeongsu"
+   ],
+   "desc": "Han Gyeong-su holds the drawer open; dies.",
+   "after": [
+    "E008"
+   ]
+  },
+  {
+   "id": "E010",
+   "hour": "07:50",
+   "loc": "the_index",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "Index Warden cleared using the open-drawer clause.",
+   "after": [
+    "E009"
+   ]
+  },
+  {
+   "id": "E011",
+   "hour": "08:05",
+   "loc": "the_index",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "Ha-yun advances to Level 2.",
+   "after": [
+    "E010"
+   ],
+   "clauses": [
+    15
+   ]
+  },
+  {
+   "id": "E012",
+   "hour": "09:00",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada"
+   ],
+   "desc": "Arrival at the Night Market of Small Hours.",
+   "after": [
+    "E011"
+   ]
+  },
+  {
+   "id": "E013",
+   "hour": "12:00",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "The Notice of Settlement is posted: the 300-Merit Ascension Fee.",
+   "after": [
+    "E012"
+   ],
+   "clauses": [
+    22,
+    27,
+    28
+   ]
+  },
+  {
+   "id": "E014",
+   "hour": "13:30",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun",
+    "wren"
+   ],
+   "desc": "Ha-yun meets Wren at the Notary Booth; three pages of Blank Vellum issued.",
+   "after": [
+    "E012"
+   ]
+  },
+  {
+   "id": "E015",
+   "hour": "14:00",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "Ha-yun translates the Seven Ladles' price board.",
+   "after": [
+    "E012"
+   ]
+  },
+  {
+   "id": "E016",
+   "hour": "15:30",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada"
+   ],
+   "desc": "Noodles at the Seven Ladles. Ha-yun pays.",
+   "after": [
+    "E015"
+   ]
+  },
+  {
+   "id": "E017",
+   "hour": "18:00",
+   "loc": "night_market",
+   "who": [
+    "baek_dohyun"
+   ],
+   "desc": "Line Two Mutual founded; the Auditor underwrites Do-hyun.",
+   "after": [
+    "E013"
+   ],
+   "clauses": [
+    33
+   ]
+  },
+  {
+   "id": "E018",
+   "hour": "21:00",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun",
+    "moth"
+   ],
+   "desc": "The Moth underwrites Ha-yun.",
+   "after": [
+    "E016"
+   ]
+  },
+  {
+   "id": "E019",
+   "hour": "21:10",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "Level 3: Mutual Clause.",
+   "after": [
+    "E018"
+   ],
+   "clauses": [
+    15
+   ]
+  },
+  {
+   "id": "E020",
+   "hour": "30:00",
+   "loc": "night_market",
+   "who": [
+    "wren"
+   ],
+   "desc": "Interlude: Wren files the day's Repossession register and reads her grandmother's name in it.",
+   "after": [
+    "E014"
+   ]
+  },
+  {
+   "id": "E021",
+   "hour": "40:30",
+   "loc": "night_market",
+   "who": [
+    "yoon_bada",
+    "baek_dohyun"
+   ],
+   "desc": "Ba-da assigns his future to Line Two Mutual in exchange for his Fee.",
+   "after": [
+    "E017"
+   ],
+   "clauses": [
+    33
+   ]
+  },
+  {
+   "id": "E022",
+   "hour": "41:00",
+   "loc": "drowned_arcade",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "Into the Drowned Arcade.",
+   "after": [
+    "E019"
+   ]
+  },
+  {
+   "id": "E023",
+   "hour": "42:20",
+   "loc": "drowned_arcade",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "First Mutual Clause, on a Tallyman: she and it stand frozen while Ren cuts.",
+   "after": [
+    "E022",
+    "E019"
+   ]
+  },
+  {
+   "id": "E024",
+   "hour": "47:29",
+   "loc": "drowned_arcade",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "The Ledger Eel. Clause 7 pins Ren. Ha-yun Defaults (Clause 29), then reads Ren's Schedule B while stunned.",
+   "after": [
+    "E023"
+   ],
+   "clauses": [
+    7,
+    29
+   ]
+  },
+  {
+   "id": "E025",
+   "hour": "47:30",
+   "loc": "drowned_arcade",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "Ren stops striking for ten heartbeats, is disengaged, steps out of the coil; the Eel is killed in a totalling window under Stay of Proceedings.",
+   "after": [
+    "E024"
+   ]
+  },
+  {
+   "id": "E026",
+   "hour": "47:40",
+   "loc": "drowned_arcade",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "Ha-yun reads Ren's Schedule B in full and finds Clause 31.",
+   "after": [
+    "E025"
+   ],
+   "clauses": [
+    7,
+    31
+   ]
+  },
+  {
+   "id": "E027",
+   "hour": "48:30",
+   "loc": "drowned_arcade",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "Ren refuses to rescind his class.",
+   "after": [
+    "E026"
+   ],
+   "clauses": [
+    31
+   ]
+  },
+  {
+   "id": "E028",
+   "hour": "52:00",
+   "loc": "night_market",
+   "who": [
+    "seo_hayun",
+    "oh_geumja"
+   ],
+   "desc": "Ha-yun's invoiced loan to Geum-ja.",
+   "after": [
+    "E027"
+   ]
+  },
+  {
+   "id": "E029",
+   "hour": "58:00",
+   "loc": "antechamber_of_filings",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada",
+    "wren",
+    "baek_dohyun"
+   ],
+   "desc": "Floor 3 opens. The Antechamber of Filings.",
+   "after": [
+    "E028"
+   ]
+  },
+  {
+   "id": "E030",
+   "hour": "60:00",
+   "loc": "antechamber_of_filings",
+   "who": [
+    "seo_hayun",
+    "yoon_bada"
+   ],
+   "desc": "Ba-da's lantern shows the Charter: 'the Climbers, jointly and severally.' Her father's name.",
+   "after": [
+    "E029"
+   ],
+   "clauses": [
+    1,
+    31
+   ]
+  },
+  {
+   "id": "E031",
+   "hour": "60:40",
+   "loc": "antechamber_of_filings",
+   "who": [
+    "seo_hayun",
+    "moth"
+   ],
+   "desc": "The Moth underlines Clause 0.",
+   "after": [
+    "E030"
+   ],
+   "clauses": [
+    0
+   ]
+  },
+  {
+   "id": "E032",
+   "hour": "61:00",
+   "loc": "antechamber_of_filings",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "Level 4: Strike-Through.",
+   "after": [
+    "E030"
+   ],
+   "clauses": [
+    15
+   ]
+  },
+  {
+   "id": "E033",
+   "hour": "63:00",
+   "loc": "antechamber_of_filings",
+   "who": [
+    "seo_hayun",
+    "wren"
+   ],
+   "desc": "Wren refuses to witness.",
+   "after": [
+    "E030"
+   ],
+   "clauses": [
+    31
+   ]
+  },
+  {
+   "id": "E034",
+   "hour": "69:00",
+   "loc": "antechamber_of_filings",
+   "who": [
+    "oh_geumja"
+   ],
+   "desc": "Six rice balls.",
+   "after": [
+    "E029"
+   ]
+  },
+  {
+   "id": "E035",
+   "hour": "71:00",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "yoon_bada",
+    "baek_dohyun"
+   ],
+   "desc": "The seventy-first bell. 287 climbers in the gallery.",
+   "after": [
+    "E034",
+    "E033",
+    "E032"
+   ],
+   "clauses": [
+    28
+   ]
+  },
+  {
+   "id": "E036",
+   "hour": "71:56:00",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "bailiff"
+   ],
+   "desc": "The Bailiff descends. The fight begins.",
+   "after": [
+    "E035"
+   ]
+  },
+  {
+   "id": "E037",
+   "hour": "71:57:14",
+   "loc": "bell_court",
+   "who": [
+    "bailiff"
+   ],
+   "desc": "Phase 2: Lien.",
+   "after": [
+    "E036"
+   ]
+  },
+  {
+   "id": "E038",
+   "hour": "71:57:24",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "oh_geumja"
+   ],
+   "desc": "Strike-Through #1 voids the Lien on Geum-ja.",
+   "after": [
+    "E037"
+   ]
+  },
+  {
+   "id": "E039",
+   "hour": "71:58:28",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "kagami_ren"
+   ],
+   "desc": "Strike-Through #2 voids the Lien on Ren. One page left.",
+   "after": [
+    "E038"
+   ]
+  },
+  {
+   "id": "E040",
+   "hour": "71:58:41",
+   "loc": "bell_court",
+   "who": [
+    "bailiff"
+   ],
+   "desc": "Phase 3: Foreclosure.",
+   "after": [
+    "E039"
+   ]
+  },
+  {
+   "id": "E041",
+   "hour": "71:59:11",
+   "loc": "bell_court",
+   "who": [
+    "wren",
+    "seo_hayun"
+   ],
+   "desc": "Wren comes down from the gallery.",
+   "after": [
+    "E040",
+    "E033"
+   ]
+  },
+  {
+   "id": "E042",
+   "hour": "71:59:13",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "First filing attempt, uncovered; a Bell Toll throws her off the lectern.",
+   "after": [
+    "E041"
+   ]
+  },
+  {
+   "id": "E043",
+   "hour": "71:59:15",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "bailiff"
+   ],
+   "desc": "Stay of Proceedings on the Bailiff; she writes for six seconds.",
+   "after": [
+    "E042"
+   ]
+  },
+  {
+   "id": "E044",
+   "hour": "71:59:21",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "wren",
+    "bailiff"
+   ],
+   "desc": "Notice of rescission of Clause 27, for the Climbers jointly and severally, filed and witnessed. Restitution. The Bailiff is Insolvent.",
+   "after": [
+    "E043"
+   ],
+   "clauses": [
+    1,
+    27,
+    31,
+    19
+   ]
+  },
+  {
+   "id": "E045",
+   "hour": "71:59:47",
+   "loc": "bell_court",
+   "who": [
+    "kagami_ren",
+    "seo_hayun",
+    "bailiff"
+   ],
+   "desc": "The Bailiff falls.",
+   "after": [
+    "E044"
+   ]
+  },
+  {
+   "id": "E046",
+   "hour": "72:00:00",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "The seventy-second bell does not ring.",
+   "after": [
+    "E045"
+   ],
+   "clauses": [
+    28
+   ]
+  },
+  {
+   "id": "E047",
+   "hour": "72:30",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun",
+    "kagami_ren",
+    "oh_geumja",
+    "baek_dohyun"
+   ],
+   "desc": "First-clear bounty.",
+   "after": [
+    "E046"
+   ],
+   "clauses": [
+    40
+   ]
+  },
+  {
+   "id": "E048",
+   "hour": "73:00",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "Level 5. Full status.",
+   "after": [
+    "E047"
+   ],
+   "clauses": [
+    15
+   ]
+  },
+  {
+   "id": "E049",
+   "hour": "73:10",
+   "loc": "bell_court",
+   "who": [
+    "seo_hayun"
+   ],
+   "desc": "TERMS OF ASCENSION — Floors Four through Six. Now with an arbitration clause.",
+   "after": [
+    "E048"
+   ]
+  }
+ ],
+ "combat_sequences": [
+  {
+   "id": "bell_court_climax",
+   "actor": "seo_hayun",
+   "start_hour": "71:56:00",
+   "level_snapshot_hour": "61:00",
+   "initial": {
+    "ink": "max",
+    "liability": 0
+   },
+   "_doc": "t = seconds from start_hour. The engine replays Ink regen / Liability decay between casts and asserts affordability, cooldowns, vellum, and no unplanned Default. 'expect' asserts a narrative fact about the gauge state at that moment.",
+   "actions": [
+    {
+     "t": 2,
+     "skill": "read_the_fine_print",
+     "target": "bailiff"
+    },
+    {
+     "t": 9,
+     "skill": "footnote",
+     "target": "bailiff"
+    },
+    {
+     "t": 21,
+     "skill": "mutual_clause",
+     "target": "bailiff"
+    },
+    {
+     "t": 33,
+     "skill": "read_the_fine_print",
+     "target": "bailiff"
+    },
+    {
+     "t": 44,
+     "skill": "footnote",
+     "target": "bailiff"
+    },
+    {
+     "t": 60,
+     "skill": "mutual_clause",
+     "target": "bailiff"
+    },
+    {
+     "t": 84,
+     "skill": "strike_through",
+     "target": "lien:oh_geumja",
+     "event": "E038"
+    },
+    {
+     "t": 98,
+     "skill": "mutual_clause",
+     "target": "bailiff"
+    },
+    {
+     "t": 112,
+     "skill": "read_the_fine_print",
+     "target": "bailiff"
+    },
+    {
+     "t": 124,
+     "skill": "mutual_clause",
+     "target": "bailiff"
+    },
+    {
+     "t": 148,
+     "skill": "strike_through",
+     "target": "lien:kagami_ren",
+     "event": "E039"
+    },
+    {
+     "t": 160,
+     "skill": "read_the_fine_print",
+     "target": "bailiff"
+    },
+    {
+     "t": 171,
+     "skill": "mutual_clause",
+     "target": "bailiff"
+    },
+    {
+     "t": 177,
+     "skill": "footnote",
+     "target": "bailiff"
+    },
+    {
+     "t": 183,
+     "skill": "mutual_clause",
+     "target": "bailiff"
+    },
+    {
+     "t": 193,
+     "skill": "attempt_filing_uncovered",
+     "event": "E042",
+     "expect": {
+      "cooldown_active": "mutual_clause",
+      "_why": "Wren is here but Stay of Proceedings has two seconds of cooldown left; she writes uncovered and a Bell Toll throws her off the lectern."
+     }
+    },
+    {
+     "t": 195,
+     "skill": "mutual_clause",
+     "target": "bailiff",
+     "event": "E043"
+    },
+    {
+     "t": 195,
+     "skill": "cooling_off_period",
+     "target": "clause:27",
+     "channel_until": 201,
+     "event": "E044"
+    }
+   ]
+  },
+  {
+   "id": "ledger_eel",
+   "actor": "seo_hayun",
+   "start_hour": "47:29:00",
+   "level_snapshot_hour": "21:10",
+   "initial": {
+    "ink": "max",
+    "liability": 0
+   },
+   "actions": [
+    {
+     "t": 1,
+     "skill": "read_the_fine_print",
+     "target": "ledger_eel"
+    },
+    {
+     "t": 2,
+     "skill": "footnote",
+     "target": "ledger_eel"
+    },
+    {
+     "t": 8,
+     "skill": "footnote",
+     "target": "ledger_eel"
+    },
+    {
+     "t": 9,
+     "skill": "mutual_clause",
+     "target": "ledger_eel"
+    },
+    {
+     "t": 14,
+     "skill": "footnote",
+     "target": "ledger_eel"
+    },
+    {
+     "t": 20,
+     "skill": "footnote",
+     "target": "ledger_eel",
+     "expect": {
+      "liability_at_least": 50,
+      "_why": "'close enough to Default to smell it'"
+     }
+    },
+    {
+     "t": 21,
+     "skill": "mutual_clause",
+     "target": "ledger_eel",
+     "expect": {
+      "default": true,
+      "_why": "Ch. Ten Heartbeats: she over-argues and Defaults; every clause voids; Ren is exposed."
+     }
+    },
+    {
+     "t": 25,
+     "skill": "read_the_fine_print",
+     "target": "contract:kagami_ren",
+     "expect": {
+      "_why": "Stunned 3s, Ink garnished — but Read costs no Liability. She reads Ren's Schedule B: 'within ten heartbeats'."
+     }
+    },
+    {
+     "t": 33,
+     "skill": "mutual_clause",
+     "target": "ledger_eel",
+     "expect": {
+      "_why": "After Ren disengages (ten heartbeats without exchange) and re-engages in the totalling window, the Stay covers the kill."
+     }
+    }
+   ]
+  }
+ ]
+}

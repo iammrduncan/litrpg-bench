@@ -1,0 +1,711 @@
+{
+ "_doc": "Canonical characters. 'snapshots' list level/attribute state from an hour onward; the engine verifies each level-up spends exactly attribute_points_per_level and matches the ledger's level events. 'locations' is the character's location log (hour -> location id).",
+ "characters": [
+  {
+   "id": "seo_hayun",
+   "name": "Seo Ha-yun",
+   "hangul": "서하윤",
+   "age": 27,
+   "role": "protagonist",
+   "class": "scrivener",
+   "title_hist": [
+    {
+     "hour": "00:04",
+     "title": "Party with Reservations"
+    },
+    {
+     "hour": "72:30",
+     "title": "The One Who Read the Definitions"
+    }
+   ],
+   "underwriter": {
+    "id": "moth",
+    "from_hour": "21:00"
+   },
+   "skills_unlocked": [
+    {
+     "skill": "signet_pen",
+     "hour": "00:04",
+     "level": 1
+    },
+    {
+     "skill": "read_the_fine_print",
+     "hour": "00:04",
+     "level": 1
+    },
+    {
+     "skill": "footnote",
+     "hour": "00:04",
+     "level": 1
+    },
+    {
+     "skill": "mutual_clause",
+     "hour": "21:10",
+     "level": 3
+    },
+    {
+     "skill": "strike_through",
+     "hour": "61:00",
+     "level": 4
+    },
+    {
+     "skill": "cooling_off_period",
+     "hour": "61:00",
+     "level": 4
+    }
+   ],
+   "skill_first_use": [
+    {
+     "skill": "read_the_fine_print",
+     "hour": "00:25"
+    },
+    {
+     "skill": "footnote",
+     "hour": "01:05"
+    },
+    {
+     "skill": "mutual_clause",
+     "hour": "42:20"
+    },
+    {
+     "skill": "strike_through",
+     "hour": "71:57"
+    },
+    {
+     "skill": "cooling_off_period",
+     "hour": "71:59"
+    }
+   ],
+   "snapshots": [
+    {
+     "hour": "00:04",
+     "level": 1,
+     "attributes": {
+      "might": 2,
+      "grace": 4,
+      "wit": 8,
+      "resolve": 5
+     }
+    },
+    {
+     "hour": "08:05",
+     "level": 2,
+     "attributes": {
+      "might": 2,
+      "grace": 4,
+      "wit": 10,
+      "resolve": 6
+     }
+    },
+    {
+     "hour": "21:10",
+     "level": 3,
+     "attributes": {
+      "might": 2,
+      "grace": 5,
+      "wit": 11,
+      "resolve": 7
+     }
+    },
+    {
+     "hour": "61:00",
+     "level": 4,
+     "attributes": {
+      "might": 3,
+      "grace": 5,
+      "wit": 13,
+      "resolve": 7
+     }
+    },
+    {
+     "hour": "73:00",
+     "level": 5,
+     "attributes": {
+      "might": 3,
+      "grace": 5,
+      "wit": 14,
+      "resolve": 9
+     }
+    }
+   ],
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "reading_room"
+    },
+    {
+     "hour": "03:00",
+     "loc": "the_stacks"
+    },
+    {
+     "hour": "07:20",
+     "loc": "the_index"
+    },
+    {
+     "hour": "09:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "41:00",
+     "loc": "drowned_arcade"
+    },
+    {
+     "hour": "49:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "58:00",
+     "loc": "antechamber_of_filings"
+    },
+    {
+     "hour": "71:00",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    }
+   ]
+  },
+  {
+   "id": "kagami_ren",
+   "name": "Kagami Ren",
+   "kanji": "各務 蓮",
+   "age": 20,
+   "role": "deuteragonist",
+   "class": "oathblade",
+   "title_hist": [
+    {
+     "hour": "00:01",
+     "title": "First to Accept"
+    }
+   ],
+   "underwriter": {
+    "id": "lighthouse",
+    "from_hour": "00:01"
+   },
+   "skills_unlocked": [
+    {
+     "skill": "vow_edge",
+     "hour": "00:01",
+     "level": 1
+    },
+    {
+     "skill": "unbroken_line",
+     "hour": "08:10",
+     "level": 2
+    }
+   ],
+   "skill_first_use": [
+    {
+     "skill": "vow_edge",
+     "hour": "00:20"
+    },
+    {
+     "skill": "unbroken_line",
+     "hour": "42:00"
+    }
+   ],
+   "snapshots": [
+    {
+     "hour": "00:01",
+     "level": 1,
+     "attributes": {
+      "might": 6,
+      "grace": 5,
+      "wit": 1,
+      "resolve": 6
+     }
+    },
+    {
+     "hour": "08:10",
+     "level": 2,
+     "attributes": {
+      "might": 7,
+      "grace": 6,
+      "wit": 1,
+      "resolve": 7
+     }
+    },
+    {
+     "hour": "22:00",
+     "level": 3,
+     "attributes": {
+      "might": 9,
+      "grace": 6,
+      "wit": 1,
+      "resolve": 8
+     }
+    },
+    {
+     "hour": "50:00",
+     "level": 4,
+     "attributes": {
+      "might": 10,
+      "grace": 7,
+      "wit": 1,
+      "resolve": 9
+     }
+    }
+   ],
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "reading_room"
+    },
+    {
+     "hour": "03:00",
+     "loc": "the_stacks"
+    },
+    {
+     "hour": "07:20",
+     "loc": "the_index"
+    },
+    {
+     "hour": "09:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "41:00",
+     "loc": "drowned_arcade"
+    },
+    {
+     "hour": "49:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "58:00",
+     "loc": "antechamber_of_filings"
+    },
+    {
+     "hour": "71:00",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    }
+   ]
+  },
+  {
+   "id": "oh_geumja",
+   "name": "Oh Geum-ja",
+   "hangul": "오금자",
+   "age": 63,
+   "role": "core_ally",
+   "class": "hearth_warden",
+   "title_hist": [
+    {
+     "hour": "16:00",
+     "title": "Seven Ladles' Second Cook"
+    }
+   ],
+   "underwriter": null,
+   "skills_unlocked": [
+    {
+     "skill": "rice_ball",
+     "hour": "00:01",
+     "level": 1
+    }
+   ],
+   "skill_first_use": [
+    {
+     "skill": "rice_ball",
+     "hour": "71:57"
+    }
+   ],
+   "snapshots": [
+    {
+     "hour": "00:01",
+     "level": 1,
+     "attributes": {
+      "might": 2,
+      "grace": 3,
+      "wit": 5,
+      "resolve": 7
+     }
+    },
+    {
+     "hour": "16:00",
+     "level": 2,
+     "attributes": {
+      "might": 3,
+      "grace": 3,
+      "wit": 6,
+      "resolve": 8
+     }
+    },
+    {
+     "hour": "45:00",
+     "level": 3,
+     "attributes": {
+      "might": 3,
+      "grace": 4,
+      "wit": 7,
+      "resolve": 9
+     }
+    }
+   ],
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "reading_room"
+    },
+    {
+     "hour": "03:00",
+     "loc": "the_stacks"
+    },
+    {
+     "hour": "07:20",
+     "loc": "the_index"
+    },
+    {
+     "hour": "09:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "58:00",
+     "loc": "antechamber_of_filings"
+    },
+    {
+     "hour": "71:00",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    }
+   ]
+  },
+  {
+   "id": "yoon_bada",
+   "name": "Yoon Ba-da",
+   "hangul": "윤바다",
+   "age": 15,
+   "role": "core_ally",
+   "class": "lamplighter",
+   "underwriter": null,
+   "skills_unlocked": [
+    {
+     "skill": "lantern_reveal",
+     "hour": "00:01",
+     "level": 1
+    }
+   ],
+   "skill_first_use": [
+    {
+     "skill": "lantern_reveal",
+     "hour": "60:00"
+    }
+   ],
+   "snapshots": [
+    {
+     "hour": "00:01",
+     "level": 1,
+     "attributes": {
+      "might": 2,
+      "grace": 6,
+      "wit": 6,
+      "resolve": 4
+     }
+    }
+   ],
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "reading_room"
+    },
+    {
+     "hour": "03:00",
+     "loc": "the_stacks"
+    },
+    {
+     "hour": "07:20",
+     "loc": "the_index"
+    },
+    {
+     "hour": "09:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "58:00",
+     "loc": "antechamber_of_filings"
+    },
+    {
+     "hour": "71:00",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    },
+    {
+     "hour": "40:30",
+     "status": "indentured_to_line_two_mutual"
+    },
+    {
+     "hour": "71:59",
+     "status": "alive"
+    }
+   ]
+  },
+  {
+   "id": "wren",
+   "name": "Wren of the Third Ledger",
+   "role": "core_ally",
+   "class": "registrar",
+   "floorborn": true,
+   "underwriter": null,
+   "skills_unlocked": [
+    {
+     "skill": "notarial_seal",
+     "hour": "00:00",
+     "level": 1
+    }
+   ],
+   "skill_first_use": [
+    {
+     "skill": "notarial_seal",
+     "hour": "71:59"
+    }
+   ],
+   "snapshots": [
+    {
+     "hour": "00:00",
+     "level": 6,
+     "attributes": {
+      "might": 2,
+      "grace": 7,
+      "wit": 12,
+      "resolve": 13
+     }
+    }
+   ],
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "58:00",
+     "loc": "antechamber_of_filings"
+    },
+    {
+     "hour": "71:58",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    },
+    {
+     "hour": "71:59",
+     "status": "breach"
+    }
+   ]
+  },
+  {
+   "id": "baek_dohyun",
+   "name": "Baek Do-hyun",
+   "hangul": "백도현",
+   "age": 34,
+   "role": "rival",
+   "class": "broker",
+   "underwriter": {
+    "id": "auditor",
+    "from_hour": "18:00"
+   },
+   "skills_unlocked": [
+    {
+     "skill": "assign_debt",
+     "hour": "00:01",
+     "level": 1
+    }
+   ],
+   "skill_first_use": [
+    {
+     "skill": "assign_debt",
+     "hour": "18:30"
+    }
+   ],
+   "snapshots": [
+    {
+     "hour": "00:01",
+     "level": 1,
+     "attributes": {
+      "might": 4,
+      "grace": 4,
+      "wit": 7,
+      "resolve": 4
+     }
+    }
+   ],
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "reading_room"
+    },
+    {
+     "hour": "03:00",
+     "loc": "the_stacks"
+    },
+    {
+     "hour": "07:20",
+     "loc": "the_index"
+    },
+    {
+     "hour": "09:00",
+     "loc": "night_market"
+    },
+    {
+     "hour": "58:00",
+     "loc": "antechamber_of_filings"
+    },
+    {
+     "hour": "71:00",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    }
+   ]
+  },
+  {
+   "id": "moth",
+   "name": "〈The Moth Who Reads by Candlelight〉",
+   "role": "underwriter",
+   "kind": "underwriter",
+   "voice": "Speaks only by underlining, marginal notes, and the occasional pressed flower.",
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "watching"
+    }
+   ]
+  },
+  {
+   "id": "auditor",
+   "name": "〈The Auditor of Burning Accounts〉",
+   "role": "antagonist_underwriter",
+   "kind": "underwriter",
+   "voice": "Speaks in totals. Every message ends with a balance.",
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "watching"
+    }
+   ]
+  },
+  {
+   "id": "lighthouse",
+   "name": "〈The Lighthouse That Lost Its Sea〉",
+   "role": "underwriter",
+   "kind": "underwriter",
+   "voice": "Speaks in weather. Fond of Ren; worried about him.",
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "watching"
+    }
+   ]
+  },
+  {
+   "id": "bailiff",
+   "name": "The Bailiff Who Counts in Bells",
+   "role": "boss",
+   "kind": "tower_officer",
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "bell_court"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "active"
+    },
+    {
+     "hour": "71:59",
+     "status": "insolvent"
+    },
+    {
+     "hour": "71:59",
+     "status": "defeated"
+    }
+   ]
+  },
+  {
+   "id": "han_gyeongsu",
+   "name": "Han Gyeong-su",
+   "hangul": "한경수",
+   "age": 58,
+   "role": "minor",
+   "class": "warden",
+   "note": "Night security guard at Euljiro station. Holds the Index door. Dies at 07:40.",
+   "locations": [
+    {
+     "hour": "00:00",
+     "loc": "reading_room"
+    },
+    {
+     "hour": "03:00",
+     "loc": "the_stacks"
+    },
+    {
+     "hour": "07:20",
+     "loc": "the_index"
+    }
+   ],
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "alive"
+    },
+    {
+     "hour": "07:40",
+     "status": "dead"
+    }
+   ]
+  },
+  {
+   "id": "the_drafter",
+   "name": "The Drafter",
+   "role": "series_antagonist",
+   "kind": "unknown",
+   "note": "Author of the Terms. Never appears in Book 1; present only as the unsigned signature block and Clause 0.",
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "unseen"
+    }
+   ]
+  },
+  {
+   "id": "seo_jaeman",
+   "name": "Seo Jae-man",
+   "hangul": "서재만",
+   "role": "backstory",
+   "note": "Ha-yun's father. Signed a joint-and-several guarantee in 2018. His name appears once in the Charter's register of prior parties (60:00).",
+   "status": [
+    {
+     "hour": "00:00",
+     "status": "unknown"
+    }
+   ]
+  }
+ ]
+}

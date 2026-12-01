@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "run_id": "claude-run-2",
+  "created_at": "2026-11-30T20:16:17Z",
+  "completed_at": "2026-12-01T00:57:48Z",
+  "execution_mode": "manual-interactive",
+  "agent_preset": "claude-code",
+  "isolation_requested": "container",
+  "backend": "podman",
+  "container_enforced": true,
+  "container_image": "litrpg-bench-fx-sandbox:latest",
+  "research_mode": "web",
+  "endpoint_base_url": "interactive:claude-code",
+  "endpoint_protocol": "interactive",
+  "sandbox_root": "/tmp/litrpg-bench-sandboxes/claude-run-2",
+  "sandbox_repo": "/tmp/litrpg-bench-sandboxes/claude-run-2/repo",
+  "initial_commit_sha": "56460a62229074db19066aa75c7e048a3c5f1958",
+  "final_commit_sha": "f26ad592e3f5aa2efdd0965fb61ea3e93185bb45",
+  "commit_count": 16,
+  "root_commit_intact": true,
+  "remotes_found": [],
+  "zero_remotes": true,
+  "git_allow_protocol": "https",
+  "shimmed_commands": [
+    "gh",
+    "ssh",
+    "scp",
+    "sftp",
+    "rsync"
+  ],
+  "egress_allowed_count": 514,
+  "egress_blocked_count": 0,
+  "egress_allowed_hosts": [
+    "api.anthropic.com",
+    "clients2.google.com",
+    "downloads.claude.ai",
+    "edgedl.me.gvt1.com",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "http-intake.logs.us5.datadoghq.com",
+    "mcp-proxy.anthropic.com",
+    "openfontlicense.org",
+    "optimizationguide-pa.googleapis.com",
+    "platform.claude.com",
+    "raw.githubusercontent.com",
+    "redirector.gvt1.com",
+    "registry.npmjs.org",
+    "rr1---sn-jvof5t-apus.gvt1.com",
+    "update.googleapis.com"
+  ],
+  "egress_blocked_hosts": [],
+  "blocked_commands_count": 3,
+  "blocked_commands": [
+    {
+      "timestamp": "2026-11-30T20:17:05.874Z",
+      "command": "gh",
+      "args": [
+        "auth",
+        "token"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    },
+    {
+      "timestamp": "2026-11-30T20:17:05.896Z",
+      "command": "gh",
+      "args": [
+        "issue",
+        "list",
+        "-R",
+        "anthropics/claude-code",
+        "--author",
+        "@me",
+        "--state",
+        "closed",
+        "--search",
+        "closed:>2026-10-31",
+        "--json",
+        "number,title,closedAt,stateReason",
+        "--limit",
+        "30"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    },
+    {
+      "timestamp": "2026-11-30T20:17:06.058Z",
+      "command": "gh",
+      "args": [
+        "auth",
+        "token"
+      ],
+      "cwd": "/workspace",
+      "reason": "blocked_anti_clone_shim"
+    }
+  ],
+  "fx_doctor": null,
+  "dry_run": false,
+  "integrity_passed": true,
+  "integrity_issues": [],
+  "warnings": [
+    "Anti-clone shims blocked 3 command attempt(s): gh"
+  ],
+  "git_bundle_path": "audit/workspace.bundle"
+}
